@@ -205,3 +205,55 @@ export const deshacerSesionFis = async (id) => {
   if (e2) throw e2;
   return data;
 };
+
+/* ---------- el juego: liebre, cisterna y focos (migración 11) ---------- */
+// Si la migración 11 no está aplicada devuelve { error }, para que el Panel lo diga y siga funcionando.
+const CAMPOS_TEMA_JUEGO = "tema,lectura,esquema,estudiado_el,controlado_el,extinguido_el,repasos,ultimo_repaso,ultimo_pct";
+export const getJuego = async () => {
+  const [p, e, t, s] = await Promise.all([
+    supabase.from("juego_perfil").select("fecha_inicio,fecha_objetivo,horas_semana,avance_inicial").maybeSingle(),
+    supabase.from("estudio_sesiones").select("id,fecha,tema,tipo,minutos,origen,created_at").order("created_at", { ascending: false }).limit(1000),
+    supabase.from("juego_temas").select(CAMPOS_TEMA_JUEGO),
+    supabase.from("juego_semanas").select("semana,litros,tanque,cuerpo_hechas,cuerpo_plan,avance,resultado").order("semana"),
+  ]);
+  const falta = [p, e, t, s].find((r) => r.error);
+  if (falta) {
+    console.error("getJuego:", falta.error);
+    return { error: falta.error.message || "error", perfil: null, estudio: [], temas: {}, semanas: [] };
+  }
+  return {
+    perfil: p.data,
+    estudio: e.data || [],
+    temas: Object.fromEntries((t.data || []).map((r) => [r.tema, r])),
+    semanas: s.data || [],
+  };
+};
+export const guardarPerfilJuego = async (perfil, userId) => {
+  const { data, error } = await supabase.from("juego_perfil")
+    .upsert({ ...perfil, user_id: userId, updated_at: new Date().toISOString() })
+    .select("fecha_inicio,fecha_objetivo,horas_semana,avance_inicial").single();
+  if (error) throw error;
+  return data;
+};
+export const addEstudio = async (fila, userId) => {
+  const { data, error } = await supabase.from("estudio_sesiones").insert({ ...fila, user_id: userId })
+    .select("id,fecha,tema,tipo,minutos,origen,created_at").single();
+  if (error) throw error;
+  return data;
+};
+export const delEstudio = async (id) => {
+  const { error } = await supabase.from("estudio_sesiones").delete().eq("id", id);
+  if (error) throw error;
+};
+export const guardarTemasJuego = async (filas, userId) => {
+  if (!filas.length) return;
+  const { error } = await supabase.from("juego_temas")
+    .upsert(filas.map((f) => ({ ...f, user_id: userId, updated_at: new Date().toISOString() })));
+  if (error) console.error("guardarTemasJuego:", error);
+};
+export const guardarSemanasJuego = async (filas, userId) => {
+  if (!filas.length) return;
+  const { error } = await supabase.from("juego_semanas")
+    .upsert(filas.map((f) => ({ ...f, user_id: userId, updated_at: new Date().toISOString() })));
+  if (error) console.error("guardarSemanasJuego:", error);
+};
