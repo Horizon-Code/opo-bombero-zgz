@@ -16,6 +16,7 @@ import { Temario, useEstadoTemas } from "./Temario";
 import { Insignia, Marca } from "./Insignia";
 import EntrarConGoogle from "./EntrarConGoogle";
 import Fisicas from "./Fisicas";
+import { useJuego, Hoy, AvisoJuego } from "./Juego";
 import { statsBloques, statsDe, bloquePorId, TOTAL_PREGUNTAS } from "../lib/banco";
 import { C, FONT_DISPLAY, FONT_BODY, hazard, hoy, fmtFecha, fechaLocal, Centro, Card, H2, StripeBar, Vacio, Bolita, inputStyle, btnStyle } from "./ui";
 
@@ -56,6 +57,10 @@ export default function App() {
   }, [user]);
 
   const [errorCarga, setErrorCarga] = useState(false);
+  // El juego (liebre, cisterna y focos) vive aquí para seguir contando mientras se hace un test en otra pestaña
+  const juego = useJuego({ user, progreso, progresoCallejero, resultados, marcas, activo: tab === "panel", listo: ready });
+  const [arranque, setArranque] = useState(null); // test pedido desde el Panel: { temas: [n] } o { simulacro: true }
+  const lanzar = (a) => { setArranque(a); setTab("tests"); setVistaTests("temario"); window.scrollTo({ top: 0 }); };
   const [intentoCarga, setIntentoCarga] = useState(0);
 
   useEffect(() => {
@@ -148,11 +153,13 @@ export default function App() {
         <AvisosRevision />
         {tab === "panel" && (
           <Panel progreso={progreso} resultados={resultados} irATemario={() => setTab("tests")}
+            juego={juego} onTest={(n) => lanzar({ temas: [n] })} onSimulacro={() => lanzar({ simulacro: true })} onFisicas={() => setTab("fisico")}
             avisosResueltos={<AvisosResueltos avisos={avisos} onVer={verMisAvisos} onVistos={onVistos} />} />
         )}
         {tab === "tests" && (
           <Temario user={user} progreso={progreso} setProgreso={setProgreso} resultados={resultados} setResultados={setResultados}
-            avisos={avisos} onAviso={onAviso} onVistos={onVistos} vista={vistaTests} setVista={setVistaTests} />
+            avisos={avisos} onAviso={onAviso} onVistos={onVistos} vista={vistaTests} setVista={setVistaTests}
+            arranque={arranque} onArranque={() => setArranque(null)} />
         )}
         {tab === "callejero" && (
           <Callejero user={user} progreso={progresoCallejero} setProgreso={setProgresoCallejero} resultados={resultados} setResultados={setResultados}
@@ -160,12 +167,13 @@ export default function App() {
         )}
         {tab === "fisico" && <Fisicas user={user} marcas={marcas} setMarcas={setMarcas} />}
       </main>
+      <AvisoJuego aviso={juego.aviso} />
     </div>
   );
 }
 
 /* ============ PANEL ============ */
-function Panel({ progreso, resultados, irATemario, avisosResueltos }) {
+function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTest, onSimulacro, onFisicas }) {
   // Todo sale de lo que ya registra la app: tests hechos y progreso por pregunta (nada a mano)
   const diasConEstudio = new Set([
     ...resultados.map((r) => String(r.fecha)),
@@ -197,9 +205,11 @@ function Panel({ progreso, resultados, irATemario, avisosResueltos }) {
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {avisosResueltos}
+      <Hoy juego={juego} onTest={onTest} onSimulacro={onSimulacro} onFisicas={onFisicas} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
         {[
-          { label: "Racha de estudio", value: `${racha} d`, color: C.red },
+          // con el juego activo, la racha es de semanas y está arriba
+          ...(juego.perfil ? [] : [{ label: "Racha de estudio", value: `${racha} d`, color: C.red }]),
           { label: "Preguntas / 7 días", value: preguntasSemana.toLocaleString("es-ES"), color: C.steel },
           { label: "Temario dominado", value: `${pctDominado.toFixed(pctDominado < 10 ? 1 : 0).replace(".", ",")} %`, color: C.steel },
           { label: "Media tests", value: mediaGlobal != null ? `${mediaGlobal}%` : "—", color: C.ink },
