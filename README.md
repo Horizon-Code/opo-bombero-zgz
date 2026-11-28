@@ -30,11 +30,19 @@ Sin IA ni API de pago: el temario es fijo y las preguntas salen del corpus (`cor
 - Modo **práctica** (corrige cada pregunta con explicación y la frase del temario) o **examen** (corrige al final, 45 s por pregunta, se puede dejar en blanco).
 - **Simulacro oficial**: 20 preguntas de la Parte I y 80 de la Parte II repartidas entre los 40 temas, 75 minutos, +0,10 / −0,025 / 0.
 
+### El Panel: saber si vas al ritmo
+Motor en `src/lib/juego.js` (funciones puras, con tests) y pantalla en `src/components/Juego.jsx`. Tablas: migración 11.
+- **Liebre**: el alumno pone una fecha objetivo y la app le dice cuántos días va por delante o por detrás, y cuándo acabaría a su ritmo.
+- **Cisterna**: el trabajo de la semana en litros (1 por minuto de estudio apuntado, 1,5 por pregunta contestada). Llena es semana hecha.
+- **Mapa de focos**: los 40 temas con su estado. En estudio 20 %, estudiado 40 %, controlado 70 %, extinguido 100 %; si no se repasa, rebrota (50 %).
+- **Racha**: semanas seguidas cumplidas, con comodines. Si el alumno usa el plan de físicas, sus entrenos también cuentan.
+- Sin la migración 11 el Panel lo avisa y el resto de la app funciona igual.
+
 ## Puesta en marcha
 
 ### 1. Supabase
 1. Crea un proyecto en https://supabase.com (el plan gratuito sirve).
-2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_10.sql` (si ya tenías la app, solo las que te falten).
+2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_11.sql` (si ya tenías la app, solo las que te falten).
 3. Project Settings → API: copia la **URL**, la **anon key** y la **service role key** (esta última solo para cargar el banco, nunca en Vercel ni en git).
 
 ### 2. Login con Google
