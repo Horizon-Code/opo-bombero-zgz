@@ -327,6 +327,19 @@ const InfoRacha = () => (
   </Info>
 );
 
+const InfoNiveles = () => (
+  <Info titulo="Niveles de un tema">
+    <P>Cada tema sube de nivel según cuántas de <B>todas sus preguntas</B> tienes bien. Cuenta la última vez que contestaste cada una.</P>
+    <P><B>En estudio.</B> Lo has empezado: has contestado alguna pregunta o has cronometrado estudio. Cuenta un 20 %.</P>
+    <P><B>Estudiado.</B> Has marcado lectura y esquema, o has contestado la mitad de sus preguntas. Cuenta un 40 %, y desde ahí sube con cada pregunta que tienes bien.</P>
+    <P><B>Dominado: el 85 % bien.</B> El tema está terminado y cuenta entero.</P>
+    <P><B>Imbatible: más del 95 % bien.</B> Es un galón: no hace falta para llegar a tu fecha.</P>
+    <P><B>Comandante de bombero: el 99 % bien.</B> El galón más alto.</P>
+    <P><B>Rebrote.</B> Un tema dominado que no has repasado a tiempo, o cuyo repaso has fallado. Cuenta la mitad hasta que lo repases: 10 preguntas o más del tema con el 80 %. Los repasos tocan a los 7 días, a los 30 y luego cada 30.</P>
+    <P>La barrita de cada casilla enseña cuánto llevas hecho de ese tema.</P>
+  </Info>
+);
+
 const Que = ({ children }) => <p style={{ color: C.inkSoft, fontSize: 13, lineHeight: 1.35, margin: "-4px 0 10px" }}>{children}</p>;
 const Cifra = ({ n, children }) => (
   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
@@ -448,7 +461,8 @@ const ESTILO_FOCO = [
   { bg: C.red, bd: C.red, fg: "#fff" },             // rebrote
 ];
 const LEYENDA = [
-  [0, "Sin ver"], [1, "En estudio"], [2, "Estudiado"], [3, "Dominado"], [4, "Imbatible"], [5, "Comandante"], [6, "Rebrote"],
+  [0, "Sin ver", ""], [1, "En estudio", "empezado"], [2, "Estudiado", "leído o medio tema contestado"],
+  [3, "Dominado", "85 % bien"], [4, "Imbatible", "más del 95 %"], [5, "Comandante", "99 %"], [6, "Rebrote", "sin repasar"],
 ];
 const Galon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "58%", height: "58%", marginTop: "14%" }}>
@@ -597,7 +611,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, alignItems: "start" }}>
         <Card>
           <div id="jg-mapa" />
-          <H2>Mapa de focos</H2>
+          <H2>Mapa de focos <InfoNiveles /></H2>
           <Que>Cada casilla es un tema. Estudiarlo lo empieza a apagar y los tests lo rematan. Si no lo repasas, rebrota. Toca uno para ver qué le falta.</Que>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: C.inkSoft, marginBottom: 6 }}>
             <span>Parte I · primera fila</span><span>Parte II · temas 9 a 40</span>
@@ -606,9 +620,10 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
             {j.focos.map((f) => <Foco key={f.n} f={f} elegido={f.n === elegido} onClick={() => setSel(f.n)} />)}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", marginTop: 10, fontSize: 12, color: C.inkSoft }}>
-            {LEYENDA.map(([e, t]) => (
+            {LEYENDA.map(([e, t, cuanto]) => (
               <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <i style={{ width: 11, height: 11, borderRadius: 3, border: `1px solid ${ESTILO_FOCO[e].bd}`, background: ESTILO_FOCO[e].bg }} />{t}
+                <i style={{ width: 11, height: 11, borderRadius: 3, border: `1px solid ${ESTILO_FOCO[e].bd}`, background: ESTILO_FOCO[e].bg, flexShrink: 0 }} />
+                <span><span style={{ color: C.ink, fontWeight: 600 }}>{t}</span>{cuanto ? ` · ${cuanto}` : ""}</span>
               </span>
             ))}
           </div>
@@ -786,7 +801,18 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
         <span style={{ fontSize: 12, color: C.inkSoft }}>llevas hecho el {pc(f.credito)} % de este tema{recomendado ? " · es el recomendado" : ""}</span>
       </div>
       <div style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.3 }}>Tema {f.n} · {f.titulo}</div>
-      <p style={{ fontSize: 14, color: C.inkSoft, margin: "6px 0 10px" }}>{falta}</p>
+      <p style={{ fontSize: 14, color: C.inkSoft, margin: "6px 0 8px" }}>{falta}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }} aria-label="Preguntas bien que pide cada nivel en este tema">
+        {[["Dominado", "85 %", mt.dominado, 3], ["Imbatible", "más del 95 %", mt.imbatible, 4], ["Comandante", "99 %", mt.comandante, 5]].map(([nombre, pct, meta, e]) => {
+          const ok = d.bien >= meta;
+          return (
+            <span key={nombre} style={{ fontSize: 12, borderRadius: 5, padding: "4px 8px", border: `1px solid ${ok ? ESTILO_FOCO[e].bd : C.line}`, background: ok ? ESTILO_FOCO[e].bg : "transparent", color: ok ? ESTILO_FOCO[e].fg : C.inkSoft }}>
+              <strong style={{ color: ok ? ESTILO_FOCO[e].fg : C.ink }}>{nombre}</strong> · {pct} · {fmtN(meta)} bien
+            </span>
+          );
+        })}
+        <span style={{ fontSize: 12, padding: "4px 0", color: C.inkSoft }}>Llevas {fmtN(d.bien)} de {fmtN(d.total)}.</span>
+      </div>
       {f.estado <= E.ESTUDIADO && (
         <div style={{ display: "flex", gap: "6px 16px", flexWrap: "wrap", marginBottom: 10 }}>
           {[["lectura", "Lectura completa"], ["esquema", "Esquema o tarjetas hechas"]].map(([k, t]) => (
