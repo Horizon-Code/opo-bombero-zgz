@@ -152,7 +152,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
 
     return {
       focos, estados, A, perfil, litros, tanque, base, cuerpo, liebre: lb, llegada: lleg, semanas, actual, racha: rc, hitos: hs,
-      siguiente: J.siguienteAccion(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca })), HOY),
+      plan: J.planAcciones(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca, faltan: Math.max(0, f.metas.dominado - f.datos.bien) })), HOY, 4),
       vencida: !!perfil && HOY > perfil.fecha_objetivo,
     };
   }, [focos, d, fis, progreso, progresoCallejero, resultados, marcas, HOY, LUNES]);
@@ -336,7 +336,7 @@ const InfoNiveles = () => (
     <P><B>Imbatible: más del 95 % bien.</B> Es un galón: no hace falta para llegar a tu fecha.</P>
     <P><B>Comandante de bombero: el 99 % bien.</B> El galón más alto.</P>
     <P><B>Rebrote.</B> Un tema dominado que no has repasado a tiempo, o cuyo repaso has fallado. Cuenta la mitad hasta que lo repases: 10 preguntas o más del tema con el 80 %. Los repasos tocan a los 7 días, a los 30 y luego cada 30.</P>
-    <P>La barrita de cada casilla enseña cuánto llevas hecho de ese tema.</P>
+    <P>El porcentaje de cada casilla es cuánto llevas hecho de ese tema.</P>
   </Info>
 );
 
@@ -385,7 +385,7 @@ function Pista({ lb, perfil }) {
         <rect x="19" y="50" width="2" height="16" />
         <text x="20" y="80">{diaMesCorto(perfil.fecha_inicio)}</text>
         <path d={`M${xTemario} 51l5 7-5 7-5-7z`} fill={C.steel} />
-        <text x={Math.min(xTemario, 268)} y="80" textAnchor="middle">{fechaPista(lb.fechaTemario, perfil.fecha_inicio)}</text>
+        <text x={Math.min(xTemario + 18, 270)} y="80" textAnchor="end">{fechaPista(lb.fechaTemario, perfil.fecha_inicio)}</text>
         <rect x="319" y="38" width="2" height="24" fill={C.ink} />
         <path d="M321 38h13v9h-13z" fill={C.yellow} /><path d="M321 38h6.500v4.500H321zM327.500 42.500H334V47h-6.500z" fill={C.ink} />
         <text x="320" y="80" textAnchor="end">{fechaPista(perfil.fecha_objetivo, perfil.fecha_inicio)}</text>
@@ -453,8 +453,8 @@ function Anillo({ hechas, plan }) {
 
 const ESTILO_FOCO = [
   { bg: C.bg, bd: C.line, fg: C.inkSoft },          // sin ver
-  { bg: "#FBE4E2", bd: "#EDA6A0", fg: C.red },      // en estudio
-  { bg: "#FDF0C4", bd: "#F5CF55", fg: AMBAR },      // estudiado
+  { bg: "#FFF8E1", bd: "#F1DFA6", fg: AMBAR },      // en estudio (el rojo queda solo para el rebrote)
+  { bg: "#FCE6A0", bd: "#EDBE2B", fg: "#7A5200" },  // estudiado
   { bg: C.green, bd: C.green, fg: "#fff" },         // dominado
   { bg: C.steel, bd: C.steel, fg: "#fff" },         // imbatible
   { bg: C.ink, bd: C.ink, fg: C.yellow },           // comandante de bombero
@@ -478,12 +478,14 @@ const Estrella = () => (
 function Foco({ f, elegido, onClick }) {
   const s = ESTILO_FOCO[f.estado];
   return (
-    <button type="button" onClick={onClick} aria-pressed={elegido} aria-label={`Tema ${f.n}: ${J.NOMBRE_ESTADO[f.estado]}`} title={`Tema ${f.n} · ${f.titulo}`}
+    <button type="button" onClick={onClick} aria-pressed={elegido} aria-label={`Tema ${f.n}: ${J.NOMBRE_ESTADO[f.estado]}${f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO ? `, ${pc(f.credito)} % hecho` : ""}`} title={`Tema ${f.n} · ${f.titulo}`}
       className={`jg-foco${f.estado === E.REBROTE ? " jg-rebrote" : ""}`}
       style={{ position: "relative", aspectRatio: "1", borderRadius: 5, border: `1px solid ${s.bd}`, background: s.bg, color: s.fg, padding: 0, display: "grid", placeItems: "center", outline: elegido ? `2px solid ${C.ink}` : "none", outlineOffset: 1, minWidth: 0 }}>
       <span style={f.estado === E.SIN_VER ? { fontSize: 13, fontWeight: 600 } : { position: "absolute", top: 2, left: 4, fontSize: 10, fontWeight: 600 }}>{f.n}</span>
-      {(f.estado === E.EN_ESTUDIO || f.estado === E.REBROTE) && <Llama />}
-      {f.estado === E.ESTUDIADO && <Llama size="44%" />}
+      {f.estado === E.REBROTE && <Llama />}
+      {(f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO) && (
+        <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17, lineHeight: 1, marginTop: 6 }}>{pc(f.credito)}<span style={{ fontSize: 11 }}> %</span></span>
+      )}
       {f.estado === E.DOMINADO && <Check />}
       {f.estado === E.IMBATIBLE && <Galon />}
       {f.estado === E.COMANDANTE && <Estrella />}
@@ -515,14 +517,10 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
       </Card>
     );
 
-  const elegido = sel ?? j.siguiente.tema ?? 1;
+  const siguiente = j.plan[0];
+  const elegido = sel ?? siguiente.tema ?? 1;
   const foco = j.focos[elegido - 1];
-  const hacerSiguiente = () => {
-    const s = j.siguiente;
-    if (s.tipo === "simulacro") onSimulacro();
-    else if (s.tipo === "test") onTest(s.tema);
-    else { setSel(s.tema); document.getElementById("jg-mapa")?.scrollIntoView({ behavior: "smooth", block: "center" }); }
-  };
+  const hacer = (a) => (a.tipo === "simulacro" ? onSimulacro() : onTest(a.tema));
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -594,22 +592,42 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         </div>
       )}
 
-      <button type="button" onClick={hacerSiguiente}
+      <button type="button" onClick={() => hacer(siguiente)}
         style={{ width: "100%", border: "none", borderRadius: 6, background: C.red, color: "#fff", padding: "14px 16px", textAlign: "left", display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_BODY }}>
         <span style={{ flex: 1 }}>
           <small style={{ display: "block", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", opacity: 0.85 }}>Siguiente mejor acción</small>
-          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, letterSpacing: 0.5 }}>{j.siguiente.texto}</span>
+          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, letterSpacing: 0.5, display: "block" }}>{siguiente.texto}</span>
+          <span style={{ display: "block", fontSize: 13, marginTop: 4, opacity: 0.95 }}>{siguiente.motivo}</span>
         </span>
         <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0 }}>
           <circle cx="12" cy="12" r="11" fill="#fff" fillOpacity=".18" /><path fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" d="M10 7l5 5-5 5" />
         </svg>
       </button>
 
+      {j.plan.length > 1 && (
+        <Card style={{ padding: "12px 18px" }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Y después</div>
+          <Que>El orden es siempre el mismo: primero apagar rebrotes, luego los repasos que tocan, luego los temas empezados (del más cerca de dominar al más lejos) y, al final, abrir temas nuevos.</Que>
+          <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+            {j.plan.slice(1).map((a, i) => (
+              <li key={`${a.tipo}-${a.tema}`} style={{ display: "flex", gap: 10, alignItems: "center", borderTop: `1px solid ${C.line}`, paddingTop: 6 }}>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 20, color: C.inkSoft, width: 22, flexShrink: 0 }}>{i + 2}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{a.texto}</span>
+                  <span style={{ display: "block", fontSize: 13, color: C.inkSoft }}>{a.motivo}</span>
+                </span>
+                <button type="button" onClick={() => hacer(a)} style={{ ...btnStyle("transparent", C.ink), border: `1px solid ${C.line}`, fontSize: 13, padding: "6px 10px", flexShrink: 0 }}>Hacer</button>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, alignItems: "start" }}>
         <Card>
           <div id="jg-mapa" />
           <H2>Mapa de focos <InfoNiveles /></H2>
-          <Que>Cada casilla es un tema. Estudiarlo lo empieza a apagar y los tests lo rematan. Si no lo repasas, rebrota. Toca uno para ver qué le falta.</Que>
+          <Que>Cada casilla es un tema. El número grande es cuánto llevas hecho de ese tema. En verde, los terminados; en rojo, solo los que hay que repasar ya. Toca uno para ver qué le falta.</Que>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: C.inkSoft, marginBottom: 6 }}>
             <span>Parte I · primera fila</span><span>Parte II · temas 9 a 40</span>
           </div>

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, avance, plan, liebre, llegada,
-  litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, sumarDias,
+  litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, planAcciones, sumarDias,
 } from "../src/lib/juego.js";
 
 const HOY = "2026-12-29";
@@ -240,12 +240,21 @@ test("hitos", () => {
   const r = Object.fromEntries(hitos({ estados: [E.REBROTE, ...Array(39).fill(E.SIN_VER)] }).map((x) => [x.id, x.hecho]));
   assert.equal(r.dom1, false); assert.equal(r.imbatible1, false);
 });
-test("siguiente acción: orden de prioridad", () => {
-  const t = (n, estado, toca = null) => ({ n, estado, toca });
+test("siguiente acción: orden de prioridad y porqué", () => {
+  const t = (n, estado, toca = null, faltan = undefined) => ({ n, estado, toca, faltan });
+  // rebrote antes que nada
   assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05"), t(2, E.ESTUDIADO), t(3, E.REBROTE)], HOY).tema, 3);
+  // repaso que toca, antes que los temas a medias
   assert.equal(siguienteAccion([t(1, E.COMANDANTE, HOY), t(2, E.ESTUDIADO)], HOY).tema, 1);
-  assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05"), t(2, E.EN_ESTUDIO), t(3, E.ESTUDIADO)], HOY).tema, 3);
-  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER), t(3, E.EN_ESTUDIO)], HOY).tema, 3);
-  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER)], HOY).tipo, "tema");
+  // entre los empezados, el que está más cerca de dominarse, sea estudiado o en estudio
+  const p = planAcciones([t(1, E.DOMINADO, "2027-01-05"), t(2, E.EN_ESTUDIO, null, 300), t(3, E.ESTUDIADO, null, 11), t(4, E.SIN_VER), t(5, E.EN_ESTUDIO, null, 40)], HOY);
+  assert.deepEqual(p.map((x) => x.tema), [3, 5, 2, 4]);
+  assert.match(p[0].motivo, /más cerca de dominar: te faltan 11 preguntas bien/);
+  assert.equal(p[3].texto, "Empezar el tema 4");
+  assert.ok(p.every((x) => x.tipo === "test" && x.motivo));
+  // sin temas a medias: el primero sin tocar
+  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER), t(3, E.SIN_VER)], HOY).tema, 2);
+  // todo dominado y sin repasos: simulacro
   assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05")], HOY).tipo, "simulacro");
+  assert.equal(planAcciones([t(1, E.SIN_VER), t(2, E.SIN_VER), t(3, E.SIN_VER)], HOY, 2).length, 2);
 });

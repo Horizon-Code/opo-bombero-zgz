@@ -277,18 +277,27 @@ export function hitos({ estados, notasSimulacro = [], callejero = null, aptasFis
 
 /* ---------- siguiente mejor acción ---------- */
 
-// temas: [{ n, estado, toca }] en orden. Devuelve qué hacer ahora y con qué tema.
-export function siguienteAccion(temas, hoy) {
-  const primero = (f) => temas.find(f);
-  let t = primero((x) => x.estado === ESTADO.REBROTE);
-  if (t) return { tipo: "test", tema: t.n, texto: `Apagar el rebrote del tema ${t.n}` };
-  t = primero((x) => esDominado(x.estado) && x.toca && x.toca <= hoy);
-  if (t) return { tipo: "test", tema: t.n, texto: `Repaso del tema ${t.n}: te toca hoy` };
-  t = primero((x) => x.estado === ESTADO.ESTUDIADO);
-  if (t) return { tipo: "test", tema: t.n, texto: `Test del tema ${t.n} para dominarlo` };
-  t = primero((x) => x.estado === ESTADO.EN_ESTUDIO);
-  if (t) return { tipo: "tema", tema: t.n, texto: `Seguir con el tema ${t.n}` };
-  t = primero((x) => x.estado === ESTADO.SIN_VER);
-  if (t) return { tipo: "tema", tema: t.n, texto: `Abrir el tema ${t.n}` };
-  return { tipo: "simulacro", tema: null, texto: "Simulacro de 100 preguntas" };
+// temas: [{ n, estado, toca, faltan }] en orden (faltan = preguntas bien que le faltan para dominarlo).
+// Devuelve las próximas acciones, por orden, cada una con su porqué:
+//   1.º rebrotes · 2.º repasos que tocan · 3.º temas empezados, del más cerca de dominar al más lejos
+//   4.º temas sin tocar, por orden · y si no queda nada, simulacro.
+export function planAcciones(temas, hoy, cuantas = 4) {
+  const out = [];
+  const num = (x) => Number(x).toLocaleString("es-ES");
+  const test = (t, texto, motivo) => out.push({ tipo: "test", tema: t.n, texto, motivo });
+  for (const t of temas) if (t.estado === ESTADO.REBROTE)
+    test(t, `Apagar el rebrote del tema ${t.n}`, "Se le pasó el repaso o lo fallaste, y ahora cuenta la mitad. Con 10 preguntas al 80 % vuelve a contar entero.");
+  for (const t of temas) if (esDominado(t.estado) && t.toca && t.toca <= hoy)
+    test(t, `Repaso del tema ${t.n}`, "Le toca repaso. Si lo dejas pasar más de una semana, rebrota.");
+  const empezados = temas
+    .filter((t) => t.estado === ESTADO.ESTUDIADO || t.estado === ESTADO.EN_ESTUDIO)
+    .sort((a, b) => (a.faltan ?? Infinity) - (b.faltan ?? Infinity) || a.n - b.n);
+  empezados.forEach((t, i) => {
+    const cuanto = t.faltan != null ? `te faltan ${num(t.faltan)} preguntas bien` : "ya lo tienes empezado";
+    test(t, `Test del tema ${t.n} para dominarlo`, i === 0 ? `Es el tema empezado que tienes más cerca de dominar: ${cuanto}.` : `Empezado: ${cuanto} para dominarlo.`);
+  });
+  for (const t of temas) if (t.estado === ESTADO.SIN_VER) test(t, `Empezar el tema ${t.n}`, "Todavía no lo has tocado.");
+  if (!out.length) out.push({ tipo: "simulacro", tema: null, texto: "Simulacro de 100 preguntas", motivo: "Tienes todo el temario dominado y sin repasos pendientes." });
+  return out.slice(0, cuantas);
 }
+export const siguienteAccion = (temas, hoy) => planAcciones(temas, hoy, 1)[0];
