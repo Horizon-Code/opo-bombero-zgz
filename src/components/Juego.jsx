@@ -19,6 +19,9 @@ const TONO = { ok: C.green, ambar: AMBAR, rojo: C.red };
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const diaMes = (f) => { const [, m, d] = String(f).split("-"); return `${+d} de ${MESES[+m - 1]}`; };
 const diaMesCorto = (f) => { const [, m, d] = String(f).split("-"); return `${+d} ${MESES[+m - 1].slice(0, 3)}`; };
+// Con año, para fechas que pueden caer lejos (la fecha objetivo puede estar a varios años)
+const fechaLarga = (f) => `${diaMes(f)} de ${String(f).slice(0, 4)}`;
+const fechaPista = (f, ref) => (String(f).slice(0, 4) === String(ref).slice(0, 4) ? diaMesCorto(f) : `${diaMesCorto(f)} ${String(f).slice(2, 4)}`);
 const nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 const fmtN = (n) => Math.round(n).toLocaleString("es-ES");
@@ -149,7 +152,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
 
     return {
       focos, estados, A, perfil, litros, tanque, base, cuerpo, liebre: lb, llegada: lleg, semanas, actual, racha: rc, hitos: hs,
-      siguiente: J.siguienteAccion(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca })), HOY),
+      plan: J.planAcciones(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca, faltan: Math.max(0, f.metas.dominado - f.datos.bien) })), HOY, 4),
       vencida: !!perfil && HOY > perfil.fecha_objetivo,
     };
   }, [focos, d, fis, progreso, progresoCallejero, resultados, marcas, HOY, LUNES]);
@@ -282,6 +285,61 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .jg-mov, .jg-agua, .jg-anillo, .jg-foco { transition: none !important; } .jg-ola, .jg-rebrote, .jg-aviso { animation: none !important; } }
 `;
 
+// Botón «i» que abre una explicación en una ventana. Se cierra con el botón, con Escape o tocando fuera.
+function Info({ titulo, children }) {
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    if (!abierto) return;
+    const tecla = (e) => { if (e.key === "Escape") setAbierto(false); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [abierto]);
+  return (
+    <>
+      <button type="button" onClick={() => setAbierto(true)} aria-label={`Explicación: ${titulo}`} title="Ver explicación"
+        style={{ width: 24, height: 24, borderRadius: 99, border: `1.5px solid ${C.steel}`, background: "transparent", color: C.steel, fontFamily: "Georgia, serif", fontStyle: "italic", fontWeight: 700, fontSize: 14, lineHeight: 1, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", textTransform: "none", flexShrink: 0 }}>
+        i
+      </button>
+      {abierto && (
+        <div onClick={() => setAbierto(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(22,25,29,.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}
+            style={{ background: C.panel, color: C.ink, borderRadius: 8, borderTop: `6px solid ${C.yellow}`, padding: "18px 18px 16px", width: "min(460px, 100%)", maxHeight: "85vh", overflowY: "auto", fontFamily: FONT_BODY, fontSize: 14, fontWeight: 400, letterSpacing: 0, textTransform: "none", lineHeight: 1.45, boxShadow: "0 12px 40px rgba(0,0,0,.35)" }}>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, marginBottom: 10 }}>{titulo}</div>
+            <div style={{ display: "grid", gap: 8, color: C.inkSoft }}>{children}</div>
+            <button type="button" autoFocus onClick={() => setAbierto(false)} style={{ ...btnStyle(), marginTop: 14 }}>Entendido</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+const P = ({ children }) => <p style={{ margin: 0 }}>{children}</p>;
+const B = ({ children }) => <strong style={{ color: C.ink }}>{children}</strong>;
+const InfoRacha = () => (
+  <Info titulo="Por qué con el 70 % no pierdes la racha">
+    <P>La racha cuenta las semanas seguidas en las que llenas la cisterna entera. Cada semana acaba de una de estas tres formas:</P>
+    <P><B>Llenas el 100 %.</B> La racha sube una semana.</P>
+    <P><B>Te quedas entre el 70 % y el 99 %.</B> La racha se queda como estaba: ni sube ni se pierde.</P>
+    <P><B>No llegas al 70 %.</B> La racha vuelve a cero, salvo que tengas un comodín.</P>
+    <P><B>Para qué sirve el tramo del medio.</B> Si llevas ocho semanas cumpliendo y una te sale al 85 % porque has tenido un imprevisto, no sería justo borrarlo todo. Y así, aunque la semana venga torcida, sigue mereciendo la pena estudiar para salvar lo que llevas.</P>
+    <P><B>Por qué no suma.</B> Porque una semana al 70 % no es una semana cumplida. Si sumara, bastaría con hacer siempre el 70 %.</P>
+  </Info>
+);
+
+const InfoNiveles = () => (
+  <Info titulo="Niveles de un tema">
+    <P>Cada tema sube de nivel según cuántas de <B>todas sus preguntas</B> tienes bien. Cuenta la última vez que contestaste cada una.</P>
+    <P><B>En estudio.</B> Lo has empezado: has contestado alguna pregunta o has cronometrado estudio. Cuenta un 20 %.</P>
+    <P><B>Estudiado.</B> Has marcado lectura y esquema, o has contestado la mitad de sus preguntas. Cuenta un 40 %, y desde ahí sube con cada pregunta que tienes bien.</P>
+    <P><B>Dominado: el 85 % bien.</B> El tema está terminado y cuenta entero.</P>
+    <P><B>Imbatible: más del 95 % bien.</B> Es un galón: no hace falta para llegar a tu fecha.</P>
+    <P><B>Comandante de bombero: el 99 % bien.</B> El galón más alto.</P>
+    <P><B>Rebrote.</B> Un tema dominado que no has repasado a tiempo, o cuyo repaso has fallado. Cuenta la mitad hasta que lo repases: 10 preguntas o más del tema con el 80 %. Los repasos tocan a los 7 días, a los 30 y luego cada 30.</P>
+    <P>El porcentaje de cada casilla es cuánto llevas hecho de ese tema.</P>
+  </Info>
+);
+
 const Que = ({ children }) => <p style={{ color: C.inkSoft, fontSize: 13, lineHeight: 1.35, margin: "-4px 0 10px" }}>{children}</p>;
 const Cifra = ({ n, children }) => (
   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
@@ -327,10 +385,10 @@ function Pista({ lb, perfil }) {
         <rect x="19" y="50" width="2" height="16" />
         <text x="20" y="80">{diaMesCorto(perfil.fecha_inicio)}</text>
         <path d={`M${xTemario} 51l5 7-5 7-5-7z`} fill={C.steel} />
-        <text x={Math.min(xTemario, 278)} y="80" textAnchor="middle">{diaMesCorto(lb.fechaTemario)}</text>
+        <text x={Math.min(xTemario + 18, 270)} y="80" textAnchor="end">{fechaPista(lb.fechaTemario, perfil.fecha_inicio)}</text>
         <rect x="319" y="38" width="2" height="24" fill={C.ink} />
         <path d="M321 38h13v9h-13z" fill={C.yellow} /><path d="M321 38h6.500v4.500H321zM327.500 42.500H334V47h-6.500z" fill={C.ink} />
-        <text x="320" y="80" textAnchor="end">{diaMesCorto(perfil.fecha_objetivo)}</text>
+        <text x="320" y="80" textAnchor="end">{fechaPista(perfil.fecha_objetivo, perfil.fecha_inicio)}</text>
       </g>
       <g className="jg-mov" style={{ transform: `translate(${xl}px, 0px)` }}>
         <text y="-1" textAnchor="middle" fontSize="8" fontWeight="600" fill={C.inkSoft} letterSpacing=".8" fontFamily={FONT_BODY}>LIEBRE</text>
@@ -395,15 +453,16 @@ function Anillo({ hechas, plan }) {
 
 const ESTILO_FOCO = [
   { bg: C.bg, bd: C.line, fg: C.inkSoft },          // sin ver
-  { bg: "#FBE4E2", bd: "#EDA6A0", fg: C.red },      // en estudio
-  { bg: "#FDF0C4", bd: "#F5CF55", fg: AMBAR },      // estudiado
+  { bg: "#FFF8E1", bd: "#F1DFA6", fg: AMBAR },      // en estudio (el rojo queda solo para el rebrote)
+  { bg: "#FCE6A0", bd: "#EDBE2B", fg: "#7A5200" },  // estudiado
   { bg: C.green, bd: C.green, fg: "#fff" },         // dominado
   { bg: C.steel, bd: C.steel, fg: "#fff" },         // imbatible
   { bg: C.ink, bd: C.ink, fg: C.yellow },           // comandante de bombero
   { bg: C.red, bd: C.red, fg: "#fff" },             // rebrote
 ];
 const LEYENDA = [
-  [0, "Sin ver"], [1, "En estudio"], [2, "Estudiado"], [3, "Dominado"], [4, "Imbatible"], [5, "Comandante"], [6, "Rebrote"],
+  [0, "Sin ver", ""], [1, "En estudio", "empezado"], [2, "Estudiado", "leído o medio tema contestado"],
+  [3, "Dominado", "85 % bien"], [4, "Imbatible", "más del 95 %"], [5, "Comandante", "99 %"], [6, "Rebrote", "sin repasar"],
 ];
 const Galon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "58%", height: "58%", marginTop: "14%" }}>
@@ -419,12 +478,14 @@ const Estrella = () => (
 function Foco({ f, elegido, onClick }) {
   const s = ESTILO_FOCO[f.estado];
   return (
-    <button type="button" onClick={onClick} aria-pressed={elegido} aria-label={`Tema ${f.n}: ${J.NOMBRE_ESTADO[f.estado]}`} title={`Tema ${f.n} · ${f.titulo}`}
+    <button type="button" onClick={onClick} aria-pressed={elegido} aria-label={`Tema ${f.n}: ${J.NOMBRE_ESTADO[f.estado]}${f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO ? `, ${pc(f.credito)} % hecho` : ""}`} title={`Tema ${f.n} · ${f.titulo}`}
       className={`jg-foco${f.estado === E.REBROTE ? " jg-rebrote" : ""}`}
       style={{ position: "relative", aspectRatio: "1", borderRadius: 5, border: `1px solid ${s.bd}`, background: s.bg, color: s.fg, padding: 0, display: "grid", placeItems: "center", outline: elegido ? `2px solid ${C.ink}` : "none", outlineOffset: 1, minWidth: 0 }}>
       <span style={f.estado === E.SIN_VER ? { fontSize: 13, fontWeight: 600 } : { position: "absolute", top: 2, left: 4, fontSize: 10, fontWeight: 600 }}>{f.n}</span>
-      {(f.estado === E.EN_ESTUDIO || f.estado === E.REBROTE) && <Llama />}
-      {f.estado === E.ESTUDIADO && <Llama size="44%" />}
+      {f.estado === E.REBROTE && <Llama />}
+      {(f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO) && (
+        <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17, lineHeight: 1, marginTop: 6 }}>{pc(f.credito)}<span style={{ fontSize: 11 }}> %</span></span>
+      )}
       {f.estado === E.DOMINADO && <Check />}
       {f.estado === E.IMBATIBLE && <Galon />}
       {f.estado === E.COMANDANTE && <Estrella />}
@@ -444,8 +505,6 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
   const j = juego;
   const [sel, setSel] = useState(null);
   const [ajustes, setAjustes] = useState(false);
-  const refEstudio = useRef(null);
-  const [temaEstudio, setTemaEstudio] = useState(null);
 
   if (j.cargando) return null;
   if (j.error)
@@ -458,15 +517,10 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
       </Card>
     );
 
-  const elegido = sel ?? j.siguiente.tema ?? 1;
+  const siguiente = j.plan[0];
+  const elegido = sel ?? siguiente.tema ?? 1;
   const foco = j.focos[elegido - 1];
-  const estudiar = (tema) => { setTemaEstudio(tema); refEstudio.current?.scrollIntoView({ behavior: "smooth", block: "center" }); };
-  const hacerSiguiente = () => {
-    const s = j.siguiente;
-    if (s.tipo === "simulacro") onSimulacro();
-    else if (s.tipo === "test") onTest(s.tema);
-    else { setSel(s.tema); document.getElementById("jg-mapa")?.scrollIntoView({ behavior: "smooth", block: "center" }); }
-  };
+  const hacer = (a) => (a.tipo === "simulacro" ? onSimulacro() : onTest(a.tema));
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -483,15 +537,23 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 36, lineHeight: 1, margin: 0, color: TONO[j.liebre.tono] }}>
               {j.liebre.dias === 0 ? "Vas al paso de la liebre" : `Vas ${nDias(Math.abs(j.liebre.dias))} por ${j.liebre.dias > 0 ? "delante" : "detrás"}`}
             </p>
-            <p style={{ fontSize: 14, margin: "6px 0 4px" }}>
-              {j.llegada.hecho ? "Temario dominado. Quedan los simulacros. "
-                : j.llegada.fecha ? <>A tu ritmo acabas el temario el <strong>{diaMes(j.llegada.fecha)}</strong>. </>
-                : j.llegada.motivo === "parado" ? "En las últimas semanas no has avanzado en el mapa. " : "En dos semanas te diremos cuándo acabas a tu ritmo. "}
-              Objetivo: {diaMes(j.liebre.fechaTemario)}.
+            <p style={{ fontSize: 14, margin: "8px 0 2px" }}>
+              Tu fecha es el <strong>{fechaLarga(j.perfil.fecha_objetivo)}</strong>. Para llegar bien, el temario tiene que estar dominado el <strong>{fechaLarga(j.liebre.fechaTemario)}</strong>; lo que queda después es para simulacros.
+            </p>
+            <p style={{ fontSize: 14, margin: "0 0 6px", color: C.inkSoft }}>
+              {j.llegada.hecho ? "Ya tienes el temario dominado."
+                : j.llegada.fecha ? <>Al ritmo que llevas, lo acabarías el <strong style={{ color: C.ink }}>{fechaLarga(j.llegada.fecha)}</strong>.</>
+                : j.llegada.motivo === "parado" ? "En las últimas semanas no has avanzado, así que todavía no hay fecha estimada."
+                : "Dentro de dos semanas, cuando haya datos, te diremos en qué fecha lo acabarías al ritmo que llevas."}
             </p>
             <Pista lb={j.liebre} perfil={j.perfil} />
+            <p style={{ color: C.inkSoft, fontSize: 12, margin: "2px 0 0", display: "flex", gap: "2px 14px", flexWrap: "wrap" }}>
+              <span><span style={{ color: C.steel }}>◆</span> temario dominado</span>
+              <span><span style={{ color: C.ink }}>⚑</span> tu fecha</span>
+              <span>arriba, la liebre; abajo, tú</span>
+            </p>
             <p style={{ color: C.inkSoft, fontSize: 13, margin: "4px 0 0" }}>
-              Día {Math.min(j.liebre.dia + 1, j.liebre.total)} de {j.liebre.total} · avance {Math.round(j.A * 100)} % · cada tema dominado son {f1(j.liebre.diasPorTema)} días
+              Día {fmtN(Math.min(j.liebre.dia + 1, j.liebre.total))} de {fmtN(j.liebre.total)} hasta tu fecha · llevas hecho el {Math.round(j.A * 100)} % del temario · cada tema que dominas te adelanta {fmtN(j.liebre.diasPorTema)} día{Math.round(j.liebre.diasPorTema) === 1 ? "" : "s"}
             </p>
             {(j.vencida || j.liebre.recalcular) && (
               <p style={{ fontSize: 13, margin: "8px 0 0", padding: "8px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 5 }}>
@@ -503,7 +565,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
 
           <div style={{ display: "grid", gridTemplateColumns: j.cuerpo.plan ? "1.55fr 1fr" : "1fr", gap: 14 }}>
             <Card style={{ display: "grid", gap: 6, alignContent: "start" }}>
-              <H2>Cisterna</H2>
+              <H2>Cisterna <InfoRacha /></H2>
               <Que>Tu trabajo de la semana. Cada minuto de estudio y cada pregunta echan litros. Llena es semana hecha.</Que>
               <Cisterna p={j.litros.total / j.tanque} />
               <Cifra n={fmtN(j.litros.total)}>de {fmtN(j.tanque)} litros</Cifra>
@@ -530,22 +592,42 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         </div>
       )}
 
-      <button type="button" onClick={hacerSiguiente}
+      <button type="button" onClick={() => hacer(siguiente)}
         style={{ width: "100%", border: "none", borderRadius: 6, background: C.red, color: "#fff", padding: "14px 16px", textAlign: "left", display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_BODY }}>
         <span style={{ flex: 1 }}>
           <small style={{ display: "block", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", opacity: 0.85 }}>Siguiente mejor acción</small>
-          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, letterSpacing: 0.5 }}>{j.siguiente.texto}</span>
+          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, letterSpacing: 0.5, display: "block" }}>{siguiente.texto}</span>
+          <span style={{ display: "block", fontSize: 13, marginTop: 4, opacity: 0.95 }}>{siguiente.motivo}</span>
         </span>
         <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0 }}>
           <circle cx="12" cy="12" r="11" fill="#fff" fillOpacity=".18" /><path fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" d="M10 7l5 5-5 5" />
         </svg>
       </button>
 
+      {j.plan.length > 1 && (
+        <Card style={{ padding: "12px 18px" }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Y después</div>
+          <Que>El orden es siempre el mismo: primero apagar rebrotes, luego los repasos que tocan, luego los temas empezados (del más cerca de dominar al más lejos) y, al final, abrir temas nuevos.</Que>
+          <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+            {j.plan.slice(1).map((a, i) => (
+              <li key={`${a.tipo}-${a.tema}`} style={{ display: "flex", gap: 10, alignItems: "center", borderTop: `1px solid ${C.line}`, paddingTop: 6 }}>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 20, color: C.inkSoft, width: 22, flexShrink: 0 }}>{i + 2}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{a.texto}</span>
+                  <span style={{ display: "block", fontSize: 13, color: C.inkSoft }}>{a.motivo}</span>
+                </span>
+                <button type="button" onClick={() => hacer(a)} style={{ ...btnStyle("transparent", C.ink), border: `1px solid ${C.line}`, fontSize: 13, padding: "6px 10px", flexShrink: 0 }}>Hacer</button>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, alignItems: "start" }}>
         <Card>
           <div id="jg-mapa" />
-          <H2>Mapa de focos</H2>
-          <Que>Cada casilla es un tema. Estudiarlo lo empieza a apagar y los tests lo rematan. Si no lo repasas, rebrota. Toca uno para ver qué le falta.</Que>
+          <H2>Mapa de focos <InfoNiveles /></H2>
+          <Que>Cada casilla es un tema. El número grande es cuánto llevas hecho de ese tema. En verde, los terminados; en rojo, solo los que hay que repasar ya. Toca uno para ver qué le falta.</Que>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: C.inkSoft, marginBottom: 6 }}>
             <span>Parte I · primera fila</span><span>Parte II · temas 9 a 40</span>
           </div>
@@ -553,23 +635,25 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
             {j.focos.map((f) => <Foco key={f.n} f={f} elegido={f.n === elegido} onClick={() => setSel(f.n)} />)}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", marginTop: 10, fontSize: 12, color: C.inkSoft }}>
-            {LEYENDA.map(([e, t]) => (
+            {LEYENDA.map(([e, t, cuanto]) => (
               <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <i style={{ width: 11, height: 11, borderRadius: 3, border: `1px solid ${ESTILO_FOCO[e].bd}`, background: ESTILO_FOCO[e].bg }} />{t}
+                <i style={{ width: 11, height: 11, borderRadius: 3, border: `1px solid ${ESTILO_FOCO[e].bd}`, background: ESTILO_FOCO[e].bg, flexShrink: 0 }} />
+                <span><span style={{ color: C.ink, fontWeight: 600 }}>{t}</span>{cuanto ? ` · ${cuanto}` : ""}</span>
               </span>
             ))}
           </div>
         </Card>
 
         <div style={{ display: "grid", gap: 14 }}>
-          <DetalleTema f={foco} j={j} recomendado={sel == null} onTest={() => onTest(foco.n)} onEstudiar={() => estudiar(foco.n)} />
-          <div ref={refEstudio}><Estudio j={j} temaInicial={temaEstudio ?? elegido} key={temaEstudio ?? "x"} /></div>
+          <DetalleTema f={foco} j={j} recomendado={sel == null} onTest={() => onTest(foco.n)} />
+          {/* el cronómetro se pone solo en el tema elegido arriba */}
+          <Estudio j={j} temaInicial={elegido} key={elegido} />
         </div>
       </div>
 
       {j.perfil && (
         <Card>
-          <H2>Racha e hitos</H2>
+          <H2>Racha e hitos <InfoRacha /></H2>
           <Que>Semanas seguidas con la cisterna llena{j.cuerpo.plan ? " y los entrenos hechos" : ""}. Un comodín salva una semana mala.</Que>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Escudo />
@@ -711,7 +795,7 @@ function ResumenSemana({ j }) {
 }
 
 /* ---------- detalle del tema elegido ---------- */
-function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
+function DetalleTema({ f, j, recomendado, onTest }) {
   const d = f.datos;
   const reg = f.reg;
   const mt = f.metas;
@@ -733,9 +817,22 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
         <span style={{ fontSize: 12, color: C.inkSoft }}>llevas hecho el {pc(f.credito)} % de este tema{recomendado ? " · es el recomendado" : ""}</span>
       </div>
       <div style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.3 }}>Tema {f.n} · {f.titulo}</div>
-      <p style={{ fontSize: 14, color: C.inkSoft, margin: "6px 0 10px" }}>{falta}</p>
-      {f.estado <= E.ESTUDIADO && (
-        <div style={{ display: "flex", gap: "6px 16px", flexWrap: "wrap", marginBottom: 10 }}>
+      <p style={{ fontSize: 14, color: C.inkSoft, margin: "6px 0 8px" }}>{falta}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }} aria-label="Preguntas bien que pide cada nivel en este tema">
+        {[["Dominado", "85 %", mt.dominado, 3], ["Imbatible", "más del 95 %", mt.imbatible, 4], ["Comandante", "99 %", mt.comandante, 5]].map(([nombre, pct, meta, e]) => {
+          const ok = d.bien >= meta;
+          return (
+            <span key={nombre} style={{ fontSize: 12, borderRadius: 5, padding: "4px 8px", border: `1px solid ${ok ? ESTILO_FOCO[e].bd : C.line}`, background: ok ? ESTILO_FOCO[e].bg : "transparent", color: ok ? ESTILO_FOCO[e].fg : C.inkSoft }}>
+              <strong style={{ color: ok ? ESTILO_FOCO[e].fg : C.ink }}>{nombre}</strong> · {pct} · {fmtN(meta)} bien
+            </span>
+          );
+        })}
+        <span style={{ fontSize: 12, padding: "4px 0", color: C.inkSoft }}>Llevas {fmtN(d.bien)} de {fmtN(d.total)}.</span>
+      </div>
+      {/* Las casillas solo salen cuando sirven: antes de que el tema esté estudiado, o si ya se marcaron */}
+      {(f.estado < E.ESTUDIADO || (f.estado === E.ESTUDIADO && (reg.lectura || reg.esquema))) && (
+        <div style={{ display: "flex", gap: "6px 16px", flexWrap: "wrap", marginBottom: 10, padding: "8px 10px", background: C.bg, borderRadius: 5 }}>
+          <span style={{ flexBasis: "100%", fontSize: 13, color: C.inkSoft }}>¿Ya lo has leído y le has hecho el esquema? Márcalo y el tema pasa a Estudiado, que cuenta un 40 %.</span>
           {[["lectura", "Lectura completa"], ["esquema", "Esquema o tarjetas hechas"]].map(([k, t]) => (
             <label key={k} htmlFor={`jg-${k}-${f.n}`} style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: 14, minHeight: 32 }}>
               <input id={`jg-${k}-${f.n}`} type="checkbox" checked={!!reg[k]} onChange={(e) => j.marcarCasilla(f.n, k, e.target.checked)} style={{ width: 18, height: 18 }} />{t}
@@ -745,7 +842,6 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" onClick={onTest} style={btnStyle()}>Test de este tema</button>
-        <button type="button" onClick={onEstudiar} style={{ ...btnStyle("transparent", C.ink), border: `2px solid ${C.ink}`, padding: "7px 16px" }}>Estudiar con cronómetro</button>
       </div>
     </Card>
   );
@@ -792,7 +888,7 @@ function Estudio({ j, temaInicial }) {
   return (
     <Card>
       <H2>Estudiar con cronómetro</H2>
-      <Que>Leer, hacer esquemas o tarjetas también cuenta: 1 litro por minuto. Solo cuenta lo que cronometres aquí.</Que>
+      <Que>Mide el tiempo que estudias y lo suma a la cisterna de la semana: 1 litro por minuto. Solo cuenta lo que cronometres aquí.</Que>
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 8 }}>
         <select id="jg-est-tema" aria-label="Tema" value={tema} disabled={!!crono} onChange={(e) => setTema(e.target.value)} style={{ ...inputStyle, minWidth: 0 }}>
           {j.focos.map((f) => <option key={f.n} value={f.n}>Tema {f.n} · {f.titulo}</option>)}
