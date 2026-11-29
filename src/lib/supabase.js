@@ -211,7 +211,7 @@ export const deshacerSesionFis = async (id) => {
 const CAMPOS_TEMA_JUEGO = "tema,lectura,esquema,estudiado_el,dominado_el,imbatible_el,comandante_el,repasos,ultimo_repaso,ultimo_pct";
 export const getJuego = async () => {
   const [p, e, t, s] = await Promise.all([
-    supabase.from("juego_perfil").select("fecha_inicio,fecha_objetivo,horas_semana,avance_inicial").maybeSingle(),
+    supabase.from("juego_perfil").select("*").maybeSingle(),
     supabase.from("estudio_sesiones").select("id,fecha,tema,tipo,minutos,created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("juego_temas").select(CAMPOS_TEMA_JUEGO),
     supabase.from("juego_semanas").select("semana,litros,tanque,cuerpo_hechas,cuerpo_plan,avance,resultado").order("semana"),
@@ -228,10 +228,18 @@ export const getJuego = async () => {
     semanas: s.data || [],
   };
 };
+// Las columnas de la ruta son de la migración 12. Si aún no está aplicada, guarda lo demás y
+// devuelve la ruta tal como se pidió, para que funcione durante la sesión aunque no quede guardada.
 export const guardarPerfilJuego = async (perfil, userId) => {
-  const { data, error } = await supabase.from("juego_perfil")
-    .upsert({ ...perfil, user_id: userId, updated_at: new Date().toISOString() })
-    .select("fecha_inicio,fecha_objetivo,horas_semana,avance_inicial").single();
+  const guardar = (fila) => supabase.from("juego_perfil")
+    .upsert({ ...fila, user_id: userId, updated_at: new Date().toISOString() }).select("*").single();
+  let { data, error } = await guardar(perfil);
+  if (error && ("ruta_tipo" in perfil || "medida" in perfil)) {
+    console.error("guardarPerfilJuego (¿falta la migración 12?):", error);
+    const { ruta_tipo, ruta, medida, ...resto } = perfil;
+    ({ data, error } = await guardar(resto));
+    if (!error) data = { ...data, ruta_tipo, ruta, medida, sinMigracion12: true };
+  }
   if (error) throw error;
   return data;
 };

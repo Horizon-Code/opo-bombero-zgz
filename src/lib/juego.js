@@ -135,8 +135,59 @@ export function evaluarTema(datos, regGuardado, hoy) {
   return { estado, credito, reg: r, cambiado, ...info };
 }
 
-// creditos: lo que cuenta cada tema (0 a 1), los 40
-export const avance = (creditos) => creditos.reduce((a, c) => a + c, 0) / (creditos.length || 1);
+// creditos: lo que cuenta cada tema (0 a 1), los 40.
+// pesos: el trabajo que pide cada tema (preguntas bien para dominarlo). Con pesos, el avance mide
+// trabajo hecho y no número de temas: un tema de 2.000 preguntas pesa más que uno de 150. Así la
+// liebre no engaña cuando se estudian primero los temas cortos.
+export function avance(creditos, pesos = null) {
+  if (!pesos) return creditos.reduce((a, c) => a + c, 0) / (creditos.length || 1);
+  const total = pesos.reduce((a, p) => a + p, 0);
+  return total ? creditos.reduce((a, c, i) => a + c * pesos[i], 0) / total : 0;
+}
+
+/* ---------- ruta: en qué orden se estudian los temas ---------- */
+
+// Qué tema conviene tener hecho antes de cuál. Sale de los apartados compartidos de estructura.json
+// (comparten 80 preguntas o más, o el 10 % del tema), más dos de criterio: hidráulica antes que
+// bombas (29 → 30) y vehículos I antes que vehículos II (12 → 13).
+export const REQUISITOS = { 13: [12], 14: [17], 15: [14], 16: [14], 19: [14], 24: [21, 33], 30: [29], 38: [8], 39: [9], 40: [9] };
+
+// Ruta recomendada: primero los temas cortos, respetando los requisitos. En cada paso elige el tema
+// disponible que menos preguntas NUEVAS pide para dominarse (las compartidas con temas ya hechos no
+// cuentan). Así, a igual trabajo, se llevan dominados muchos más temas.
+// temas: [{ n, ids: [ids de sus preguntas] }]
+export function rutaCortosPrimero(temas, requisitos = REQUISITOS) {
+  const hechas = new Set();
+  const pend = new Map(temas.map((t) => [t.n, { n: t.n, ids: [...t.ids] }]));
+  const ruta = [];
+  while (pend.size) {
+    let mejor = null;
+    for (const t of pend.values()) {
+      if ((requisitos[t.n] || []).some((r) => pend.has(r))) continue;
+      let ya = 0;
+      for (const id of t.ids) if (hechas.has(id)) ya++;
+      const nuevas = Math.max(0, Math.ceil(CFG.DOMINADO * t.ids.length) - ya);
+      if (!mejor || nuevas < mejor.nuevas || (nuevas === mejor.nuevas && t.n < mejor.t.n)) mejor = { t, nuevas };
+    }
+    if (!mejor) mejor = { t: pend.values().next().value }; // requisitos en círculo: no debería pasar
+    for (const id of mejor.t.ids) hechas.add(id);
+    pend.delete(mejor.t.n);
+    ruta.push(mejor.t.n);
+  }
+  return ruta;
+}
+export const rutaOficial = (n = CFG.TEMAS) => Array.from({ length: n }, (_, i) => i + 1);
+// Una ruta vale si tiene los 40 temas, una vez cada uno
+export function rutaValida(ruta, n = CFG.TEMAS) {
+  return Array.isArray(ruta) && ruta.length === n && new Set(ruta).size === n && ruta.every((x) => Number.isInteger(x) && x >= 1 && x <= n);
+}
+// Temas que en esa ruta van antes de uno que conviene haber hecho primero: [{ tema, antes }]
+export function avisosRuta(ruta, requisitos = REQUISITOS) {
+  const pos = Object.fromEntries(ruta.map((n, i) => [n, i]));
+  const out = [];
+  for (const [t, reqs] of Object.entries(requisitos)) for (const r of reqs) if (pos[t] < pos[r]) out.push({ tema: Number(t), antes: r });
+  return out.sort((a, b) => pos[a.tema] - pos[b.tema]);
+}
 
 /* ---------- liebre ---------- */
 
@@ -278,10 +329,11 @@ export function hitos({ estados, notasSimulacro = [], callejero = null, aptasFis
 /* ---------- siguiente mejor acción ---------- */
 
 // temas: [{ n, estado, toca, faltan }] en orden (faltan = preguntas bien que le faltan para dominarlo).
+// ruta: el orden de estudio del alumno (números de tema). Sin ruta, el orden oficial.
 // Devuelve las próximas acciones, por orden, cada una con su porqué:
-//   1.º rebrotes · 2.º repasos que tocan · 3.º temas empezados, del más cerca de dominar al más lejos
-//   4.º temas sin tocar, por orden · y si no queda nada, simulacro.
-export function planAcciones(temas, hoy, cuantas = 4) {
+//   1.º rebrotes · 2.º repasos que tocan · 3.º el primer tema sin dominar de la ruta, y los siguientes
+//   y si no queda nada, simulacro.
+export function planAcciones(temas, hoy, cuantas = 4, ruta = null) {
   const out = [];
   const num = (x) => Number(x).toLocaleString("es-ES");
   const test = (t, texto, motivo) => out.push({ tipo: "test", tema: t.n, texto, motivo });
@@ -289,15 +341,17 @@ export function planAcciones(temas, hoy, cuantas = 4) {
     test(t, `Apagar el rebrote del tema ${t.n}`, "Se le pasó el repaso o lo fallaste, y ahora cuenta la mitad. Con 10 preguntas al 80 % vuelve a contar entero.");
   for (const t of temas) if (esDominado(t.estado) && t.toca && t.toca <= hoy)
     test(t, `Repaso del tema ${t.n}`, "Le toca repaso. Si lo dejas pasar más de una semana, rebrota.");
-  const empezados = temas
-    .filter((t) => t.estado === ESTADO.ESTUDIADO || t.estado === ESTADO.EN_ESTUDIO)
-    .sort((a, b) => (a.faltan ?? Infinity) - (b.faltan ?? Infinity) || a.n - b.n);
-  empezados.forEach((t, i) => {
-    const cuanto = t.faltan != null ? `te faltan ${num(t.faltan)} preguntas bien` : "ya lo tienes empezado";
-    test(t, `Test del tema ${t.n} para dominarlo`, i === 0 ? `Es el tema empezado que tienes más cerca de dominar: ${cuanto}.` : `Empezado: ${cuanto} para dominarlo.`);
-  });
-  for (const t of temas) if (t.estado === ESTADO.SIN_VER) test(t, `Empezar el tema ${t.n}`, "Todavía no lo has tocado.");
+  const por = Object.fromEntries(temas.map((t) => [t.n, t]));
+  const orden = (ruta || temas.map((t) => t.n)).map((n) => por[n]).filter(Boolean);
+  let primero = true;
+  for (const t of orden) {
+    if (t.estado !== ESTADO.SIN_VER && t.estado !== ESTADO.EN_ESTUDIO && t.estado !== ESTADO.ESTUDIADO) continue;
+    const cuanto = t.faltan != null ? `Te faltan ${num(t.faltan)} preguntas bien para dominarlo.` : "";
+    test(t, t.estado === ESTADO.SIN_VER ? `Empezar el tema ${t.n}` : `Test del tema ${t.n} para dominarlo`,
+      `${primero ? "Es el siguiente de tu ruta." : "Va después en tu ruta."} ${cuanto}`.trim());
+    primero = false;
+  }
   if (!out.length) out.push({ tipo: "simulacro", tema: null, texto: "Simulacro de 100 preguntas", motivo: "Tienes todo el temario dominado y sin repasos pendientes." });
   return out.slice(0, cuantas);
 }
-export const siguienteAccion = (temas, hoy) => planAcciones(temas, hoy, 1)[0];
+export const siguienteAccion = (temas, hoy, ruta = null) => planAcciones(temas, hoy, 1, ruta)[0];

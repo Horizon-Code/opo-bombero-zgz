@@ -1,9 +1,11 @@
 // Tests del motor del juego (focos, liebre, cisterna, racha). Ejecutar con: npm test
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import {
   CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, avance, plan, liebre, llegada,
   litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, planAcciones, sumarDias,
+  rutaCortosPrimero, rutaOficial, rutaValida, avisosRuta, REQUISITOS,
 } from "../src/lib/juego.js";
 
 const HOY = "2026-12-29";
@@ -240,21 +242,61 @@ test("hitos", () => {
   const r = Object.fromEntries(hitos({ estados: [E.REBROTE, ...Array(39).fill(E.SIN_VER)] }).map((x) => [x.id, x.hecho]));
   assert.equal(r.dom1, false); assert.equal(r.imbatible1, false);
 });
-test("siguiente acción: orden de prioridad y porqué", () => {
+test("siguiente acción: rebrotes, repasos y luego la ruta del alumno", () => {
   const t = (n, estado, toca = null, faltan = undefined) => ({ n, estado, toca, faltan });
   // rebrote antes que nada
   assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05"), t(2, E.ESTUDIADO), t(3, E.REBROTE)], HOY).tema, 3);
-  // repaso que toca, antes que los temas a medias
+  // repaso que toca, antes que seguir la ruta
   assert.equal(siguienteAccion([t(1, E.COMANDANTE, HOY), t(2, E.ESTUDIADO)], HOY).tema, 1);
-  // entre los empezados, el que está más cerca de dominarse, sea estudiado o en estudio
-  const p = planAcciones([t(1, E.DOMINADO, "2027-01-05"), t(2, E.EN_ESTUDIO, null, 300), t(3, E.ESTUDIADO, null, 11), t(4, E.SIN_VER), t(5, E.EN_ESTUDIO, null, 40)], HOY);
-  assert.deepEqual(p.map((x) => x.tema), [3, 5, 2, 4]);
-  assert.match(p[0].motivo, /más cerca de dominar: te faltan 11 preguntas bien/);
-  assert.equal(p[3].texto, "Empezar el tema 4");
-  assert.ok(p.every((x) => x.tipo === "test" && x.motivo));
-  // sin temas a medias: el primero sin tocar
-  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER), t(3, E.SIN_VER)], HOY).tema, 2);
+  const temas = [t(1, E.DOMINADO, "2027-01-05"), t(2, E.EN_ESTUDIO, null, 300), t(3, E.ESTUDIADO, null, 11), t(4, E.SIN_VER, null, 200), t(5, E.EN_ESTUDIO, null, 40)];
+  // sin ruta: orden oficial, saltando los dominados
+  assert.deepEqual(planAcciones(temas, HOY).map((x) => x.tema), [2, 3, 4, 5]);
+  // con ruta: manda la ruta, aunque haya temas más avanzados
+  const p = planAcciones(temas, HOY, 4, [4, 1, 5, 3, 2]);
+  assert.deepEqual(p.map((x) => x.tema), [4, 5, 3, 2]);
+  assert.equal(p[0].texto, "Empezar el tema 4");
+  assert.equal(p[0].motivo, "Es el siguiente de tu ruta. Te faltan 200 preguntas bien para dominarlo.");
+  assert.equal(p[1].texto, "Test del tema 5 para dominarlo");
+  assert.match(p[1].motivo, /^Va después en tu ruta\./);
   // todo dominado y sin repasos: simulacro
   assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05")], HOY).tipo, "simulacro");
-  assert.equal(planAcciones([t(1, E.SIN_VER), t(2, E.SIN_VER), t(3, E.SIN_VER)], HOY, 2).length, 2);
+  assert.equal(planAcciones(temas, HOY, 2).length, 2);
+});
+
+/* ---------- ruta ---------- */
+test("avance por trabajo: un tema largo pesa más que uno corto", () => {
+  cerca(avance([1, 0], [100, 900]), 0.1, 0.0001);
+  cerca(avance([0, 1], [100, 900]), 0.9, 0.0001);
+  cerca(avance([1, 0]), 0.5, 0.0001); // sin pesos, cada tema cuenta igual
+});
+test("ruta: cortos primero, respetando requisitos y descontando lo compartido", () => {
+  const ids = (a, n) => Array.from({ length: n }, (_, i) => `${a}${i}`);
+  const temas = [
+    { n: 1, ids: ids("a", 300) },
+    { n: 2, ids: ids("b", 100) },
+    { n: 3, ids: ids("c", 50) },                       // el más corto, pero pide el 1 antes
+    { n: 4, ids: [...ids("a", 300), ...ids("d", 40)] }, // largo, pero casi todo compartido con el 1
+  ];
+  assert.deepEqual(rutaCortosPrimero(temas, { 3: [1] }), [2, 1, 4, 3]);
+  assert.deepEqual(rutaCortosPrimero(temas, {}), [3, 2, 1, 4]);
+});
+test("ruta recomendada del temario real", () => {
+  const e = JSON.parse(readFileSync(new URL("../src/data/estructura.json", import.meta.url), "utf8"));
+  const bloque = {};
+  for (const t of e.temas) for (const nd of t.nodos) for (const b of nd.bloques) bloque[b.id] = b.ids;
+  const temas = e.temas.map((t) => ({ n: t.n, ids: [...new Set([...t.nodos.flatMap((nd) => nd.bloques.flatMap((b) => b.ids)), ...t.compartidos.flatMap((c) => bloque[c.id] || [])])] }));
+  const ruta = rutaCortosPrimero(temas);
+  assert.ok(rutaValida(ruta));
+  assert.deepEqual(avisosRuta(ruta), []);
+  assert.deepEqual(ruta.slice(0, 5), [32, 33, 20, 1, 34]); // empieza por los más cortos
+  assert.equal(ruta[39], 23);                              // y acaba por el más largo
+});
+test("ruta: validez y avisos", () => {
+  assert.ok(rutaValida(rutaOficial()));
+  assert.ok(!rutaValida([1, 2, 3]));
+  assert.ok(!rutaValida([...rutaOficial().slice(0, 39), 1]));
+  assert.ok(!rutaValida(null));
+  // en el orden oficial, el 14 va antes que el 17, que conviene hacer primero
+  assert.deepEqual(avisosRuta(rutaOficial()), [{ tema: 14, antes: 17 }, { tema: 24, antes: 33 }]);
+  assert.deepEqual(REQUISITOS[24], [21, 33]);
 });

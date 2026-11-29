@@ -27,6 +27,10 @@ const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 const fmtN = (n) => Math.round(n).toLocaleString("es-ES");
 const TOTAL_CALLEJERO = todasLasPreguntas().length;
 const pc = (x) => Math.round(x * 100);
+// La ruta: en qué orden se estudian los temas
+const RUTA_RECOMENDADA = J.rutaCortosPrimero(estructura.temas.map((t) => ({ n: t.n, ids: idsDeBloques(bloquesDeTema(t.n)) })));
+const rutaDeTipo = (tipo, propia) => (tipo === "oficial" ? J.rutaOficial() : tipo === "propia" && J.rutaValida(propia) ? propia : RUTA_RECOMENDADA);
+const NOMBRE_RUTA = { recomendada: "Recomendada: primero los temas cortos", oficial: "Orden oficial, del 1 al 40", propia: "A mi manera" };
 const TIPOS_ESTUDIO = [["lectura", "Lectura"], ["esquema", "Esquema"], ["tarjetas", "Tarjetas"], ["otro", "Otro"]];
 
 /* ============================================================
@@ -90,7 +94,12 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
   const m = useMemo(() => {
     if (!focos) return null;
     const estados = focos.map((f) => f.estado);
-    const A = J.avance(focos.map((f) => f.credito));
+    // El avance mide trabajo (preguntas), no número de temas: así da igual por qué temas se empiece
+    const pesos = focos.map((f) => f.metas.dominado);
+    const trabajo = pesos.reduce((a, p) => a + p, 0);
+    const A = J.avance(focos.map((f) => f.credito), pesos);
+    const rutaTipo = NOMBRE_RUTA[d.perfil?.ruta_tipo] ? d.perfil.ruta_tipo : "recomendada";
+    const ruta = rutaDeTipo(rutaTipo, d.perfil?.ruta);
     const perfil = d.perfil;
     const regs = focos.map((f) => f.reg);
     const fin = J.sumarDias(LUNES, 6);
@@ -152,7 +161,8 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
 
     return {
       focos, estados, A, perfil, litros, tanque, base, cuerpo, liebre: lb, llegada: lleg, semanas, actual, racha: rc, hitos: hs,
-      plan: J.planAcciones(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca, faltan: Math.max(0, f.metas.dominado - f.datos.bien) })), HOY, 4),
+      plan: J.planAcciones(focos.map((f) => ({ n: f.n, estado: f.estado, toca: f.toca, faltan: Math.max(0, f.metas.dominado - f.datos.bien) })), HOY, 4, ruta),
+      ruta, rutaTipo, trabajo,
       vencida: !!perfil && HOY > perfil.fecha_objetivo,
     };
   }, [focos, d, fis, progreso, progresoCallejero, resultados, marcas, HOY, LUNES]);
@@ -183,6 +193,21 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
     }, 1200);
     return () => clearTimeout(t);
   }, [m, d, fis, uid, LUNES]);
+
+  // Perfiles de la primera versión (avance medido por número de temas): la liebre vuelve a salir
+  // de donde está hoy el alumno, ya medido por trabajo. Se hace una sola vez.
+  const alDia = useRef(false);
+  useEffect(() => {
+    if (!m || !m.perfil || !uid || m.perfil.medida === 2 || alDia.current) return;
+    alDia.current = true;
+    const p = m.perfil;
+    const fila = {
+      fecha_inicio: p.fecha_inicio, fecha_objetivo: p.fecha_objetivo, horas_semana: p.horas_semana,
+      avance_inicial: Math.round(m.A * 10000) / 10000, ruta_tipo: p.ruta_tipo || "recomendada", ruta: p.ruta || null, medida: 2,
+    };
+    setD((x) => ({ ...x, perfil: { ...x.perfil, ...fila } }));
+    guardarPerfilJuego(fila, uid).catch((e) => console.error("poner al día el perfil:", e));
+  }, [m, uid]);
 
   // ---- avisos: lo que acaba de pasar, en una línea ----
   const previo = useRef(null);
@@ -222,6 +247,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
         fecha_inicio: nuevo ? HOY : d.perfil.fecha_inicio,
         avance_inicial: nuevo ? Math.round((m?.A || 0) * 10000) / 10000 : d.perfil.avance_inicial,
         fecha_objetivo, horas_semana,
+        ruta_tipo: d.perfil?.ruta_tipo || "recomendada", ruta: d.perfil?.ruta || null, medida: 2,
       };
       const perfil = await guardarPerfilJuego(fila, uid);
       const cambiaHoras = !d.perfil || Number(d.perfil.horas_semana) !== Number(horas_semana);
@@ -230,6 +256,14 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
         // con otras horas, la cisterna de esta semana vuelve a su tamaño base
         semanas: cambiaHoras ? x.semanas.map((s) => (s.semana === LUNES ? { ...s, tanque: J.cisternaBase(horas_semana) } : s)) : x.semanas,
       }));
+    },
+    async guardarRuta({ tipo, ruta }) {
+      const p = d.perfil;
+      const perfil = await guardarPerfilJuego({
+        fecha_inicio: p.fecha_inicio, fecha_objetivo: p.fecha_objetivo, horas_semana: p.horas_semana, avance_inicial: p.avance_inicial,
+        ruta_tipo: tipo, ruta: tipo === "propia" ? ruta : null, medida: p.medida === 2 ? 2 : 1,
+      }, uid);
+      setD((x) => ({ ...x, perfil }));
     },
     async apuntarEstudio({ tema, tipo, minutos }) {
       const fila = await addEstudio({ fecha: HOY, tema: tema || null, tipo, minutos }, uid);
@@ -505,6 +539,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
   const j = juego;
   const [sel, setSel] = useState(null);
   const [ajustes, setAjustes] = useState(false);
+  const [verRuta, setVerRuta] = useState(false);
 
   if (j.cargando) return null;
   if (j.error)
@@ -553,7 +588,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
               <span>arriba, la liebre; abajo, tú</span>
             </p>
             <p style={{ color: C.inkSoft, fontSize: 13, margin: "4px 0 0" }}>
-              Día {fmtN(Math.min(j.liebre.dia + 1, j.liebre.total))} de {fmtN(j.liebre.total)} hasta tu fecha · llevas hecho el {Math.round(j.A * 100)} % del temario · cada tema que dominas te adelanta {fmtN(j.liebre.diasPorTema)} día{Math.round(j.liebre.diasPorTema) === 1 ? "" : "s"}
+              Día {fmtN(Math.min(j.liebre.dia + 1, j.liebre.total))} de {fmtN(j.liebre.total)} hasta tu fecha · llevas hecho el {Math.round(j.A * 100)} % del trabajo. Cuenta las preguntas que tienes bien, no el número de temas: un tema largo pesa más que uno corto.
             </p>
             {(j.vencida || j.liebre.recalcular) && (
               <p style={{ fontSize: 13, margin: "8px 0 0", padding: "8px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 5 }}>
@@ -604,10 +639,14 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         </svg>
       </button>
 
-      {j.plan.length > 1 && (
+      {verRuta && <RutaEditor j={j} onCerrar={() => setVerRuta(false)} />}
+      {(j.plan.length > 1 || j.perfil) && (
         <Card style={{ padding: "12px 18px" }}>
-          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Y después</div>
-          <Que>El orden es siempre el mismo: primero apagar rebrotes, luego los repasos que tocan, luego los temas empezados (del más cerca de dominar al más lejos) y, al final, abrir temas nuevos.</Que>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 2 }}>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, letterSpacing: 1, textTransform: "uppercase", flex: 1 }}>Y después</div>
+            {j.perfil && <button type="button" id="jg-ver-ruta" onClick={() => setVerRuta(true)} style={{ ...btnStyle("transparent", C.ink), border: `1px solid ${C.line}`, fontSize: 13, padding: "6px 10px" }}>Ver o cambiar mi ruta</button>}
+          </div>
+          <Que>Primero se apagan los rebrotes y se hacen los repasos que tocan. Después se sigue tu ruta, tema a tema, hasta dominar cada uno. Tu ruta: <strong style={{ color: C.ink }}>{NOMBRE_RUTA[j.rutaTipo]}</strong>.</Que>
           <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
             {j.plan.slice(1).map((a, i) => (
               <li key={`${a.tipo}-${a.tema}`} style={{ display: "flex", gap: 10, alignItems: "center", borderTop: `1px solid ${C.line}`, paddingTop: 6 }}>
@@ -685,7 +724,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
             <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Repasos.</strong> Un tema dominado se repasa a los 7 días y a los 30, y luego cada 30: 10 preguntas o más del tema con el 80 %. Si fallas el repaso o lo dejas pasar más de una semana, rebrota y cuenta la mitad hasta que lo repases.</p>
             <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Litros.</strong> 1 por minuto de estudio cronometrado aquí, 1,5 por pregunta contestada, 50 más por simulacro completo, 20 por repaso superado, 30 cuando un tema pasa a Estudiado, 60 cuando lo dominas y 30 por cada galón.</p>
             <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>La semana.</strong> Va de lunes a domingo. Cisterna llena{j.cuerpo?.plan ? " y entrenos hechos" : ""}: suma a la racha. Con el 70 %, ni suma ni rompe. Por debajo, la racha vuelve a cero salvo que tengas un comodín.</p>
-            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>La liebre.</strong> Sale de donde estabas el día que empezaste y llega al 100 % del mapa unas semanas antes de tu fecha, para dejar el final a los simulacros. Si vas más de 7 días por detrás, la cisterna de la semana siguiente crece un 10 %.</p>
+            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>La liebre.</strong> Sale de donde estabas el día que empezaste y llega al 100 % del trabajo unas semanas antes de tu fecha, para dejar el final a los simulacros. Mide trabajo (preguntas que tienes bien), no número de temas, así que da igual por qué temas empieces. Si vas más de 7 días por detrás, la cisterna de la semana siguiente crece un 10 %.</p>
           </div>
         </details>
         {j.perfil && (
@@ -696,6 +735,89 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+/* ---------- la ruta: verla, elegir una o hacerla a mano ---------- */
+function RutaEditor({ j, onCerrar }) {
+  const [tipo, setTipo] = useState(j.rutaTipo);
+  const [propia, setPropia] = useState(j.ruta);
+  const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  useEffect(() => {
+    const tecla = (e) => { if (e.key === "Escape") onCerrar(); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [onCerrar]);
+  const lista = tipo === "propia" ? propia : rutaDeTipo(tipo);
+  const elegir = (t) => { if (t === "propia") setPropia(lista); setTipo(t); }; // «a mi manera» parte de lo que se esté viendo
+  const mover = (i, d) => {
+    const k = i + d;
+    if (k < 0 || k >= propia.length) return;
+    const x = [...propia]; [x[i], x[k]] = [x[k], x[i]]; setPropia(x);
+  };
+  const avisos = J.avisosRuta(lista);
+  const guardar = async () => {
+    setError(""); setGuardando(true);
+    try { await j.guardarRuta({ tipo, ruta: propia }); onCerrar(); }
+    catch (e) { console.error(e); setError("No se pudo guardar. Inténtalo otra vez."); setGuardando(false); }
+  };
+  const OPCIONES = [
+    ["recomendada", "Recomendada", "Primero los temas cortos, respetando lo que conviene saber antes. Con el mismo trabajo llevas dominados muchos más temas."],
+    ["oficial", "Orden oficial", "Del 1 al 40, como viene en las bases."],
+    ["propia", "A mi manera", "Ordénalos tú con las flechas."],
+  ];
+  const flecha = { width: 36, height: 32, border: `1px solid ${C.line}`, borderRadius: 4, background: C.panel, color: C.ink, fontSize: 14, padding: 0 };
+  return (
+    <div onClick={onCerrar} style={{ position: "fixed", inset: 0, background: "rgba(22,25,29,.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+      <div role="dialog" aria-modal="true" aria-label="Tu ruta" onClick={(e) => e.stopPropagation()}
+        style={{ background: C.panel, color: C.ink, borderRadius: 8, borderTop: `6px solid ${C.yellow}`, width: "min(560px, 100%)", maxHeight: "92vh", display: "flex", flexDirection: "column", fontFamily: FONT_BODY, fontSize: 14, boxShadow: "0 12px 40px rgba(0,0,0,.35)" }}>
+        <div style={{ padding: "16px 16px 10px" }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1 }}>Tu ruta</div>
+          <p style={{ margin: "4px 0 10px", color: C.inkSoft, fontSize: 13 }}>Es el orden en que la app te va proponiendo los temas. Cambiarla no toca lo que llevas hecho ni tu posición frente a la liebre: solo lo que viene después.</p>
+          <div style={{ display: "grid", gap: 6 }}>
+            {OPCIONES.map(([v, nombre, que]) => (
+              <label key={v} htmlFor={`jg-ruta-${v}`} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "8px 10px", border: `1px solid ${tipo === v ? C.ink : C.line}`, borderRadius: 5, background: tipo === v ? C.bg : "transparent" }}>
+                <input id={`jg-ruta-${v}`} type="radio" name="jg-ruta" checked={tipo === v} onChange={() => elegir(v)} style={{ marginTop: 3 }} />
+                <span><strong>{nombre}.</strong> <span style={{ color: C.inkSoft }}>{que}</span></span>
+              </label>
+            ))}
+          </div>
+          {avisos.length > 0 && (
+            <p style={{ margin: "8px 0 0", fontSize: 13, padding: "6px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 5 }}>
+              En este orden, {avisos.slice(0, 3).map((a) => `el ${a.tema} va antes que el ${a.antes}`).join(", ")}{avisos.length > 3 ? ` y ${avisos.length - 3} más` : ""}. Comparten preguntas y conviene hacerlos al revés, pero puedes dejarlo así.
+            </p>
+          )}
+        </div>
+        <ol style={{ margin: 0, padding: "0 16px", listStyle: "none", overflowY: "auto", flex: 1, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
+          {lista.map((n, i) => {
+            const f = j.focos[n - 1];
+            const st = ESTILO_FOCO[f.estado];
+            return (
+              <li key={n} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: i < lista.length - 1 ? `1px solid ${C.line}` : "none" }}>
+                <span style={{ width: 24, textAlign: "right", fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 16, color: C.inkSoft, flexShrink: 0 }}>{i + 1}</span>
+                <i title={J.NOMBRE_ESTADO[f.estado]} style={{ width: 12, height: 12, borderRadius: 3, background: st.bg, border: `1px solid ${st.bd}`, flexShrink: 0 }} />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontWeight: 600, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Tema {n} · {f.titulo}</span>
+                  <span style={{ display: "block", fontSize: 12, color: C.inkSoft }}>{J.esDominado(f.estado) ? J.NOMBRE_ESTADO[f.estado] : `${fmtN(Math.max(0, f.metas.dominado - f.datos.bien))} preguntas bien para dominarlo`}</span>
+                </span>
+                {tipo === "propia" && (
+                  <span style={{ display: "inline-flex", gap: 4, flexShrink: 0 }}>
+                    <button type="button" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir el tema ${n}`} style={{ ...flecha, opacity: i === 0 ? 0.35 : 1 }}>▲</button>
+                    <button type="button" onClick={() => mover(i, 1)} disabled={i === lista.length - 1} aria-label={`Bajar el tema ${n}`} style={{ ...flecha, opacity: i === lista.length - 1 ? 0.35 : 1 }}>▼</button>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <div style={{ padding: "10px 16px 14px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <button type="button" id="jg-ruta-guardar" onClick={guardar} disabled={guardando} style={{ ...btnStyle(), opacity: guardando ? 0.6 : 1 }}>Guardar</button>
+          <button type="button" onClick={onCerrar} style={{ ...btnStyle("transparent", C.inkSoft), border: `1px solid ${C.line}` }}>Cancelar</button>
+          {error && <span style={{ color: C.red, fontSize: 13 }}>{error}</span>}
+        </div>
+      </div>
     </div>
   );
 }
