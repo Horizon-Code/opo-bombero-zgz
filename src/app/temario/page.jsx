@@ -4,6 +4,7 @@ import { TEMAS, miles } from "../../lib/temario";
 import { TOTAL_TXT } from "../../lib/site";
 import { FUENTES } from "../../lib/paginas";
 import { K } from "../../components/landing/estilos";
+import { rutaTema } from "../../lib/temas";
 
 const RUTA = "/temario";
 
@@ -19,7 +20,7 @@ function Parte({ parte, titulo }) {
       <h2>{titulo}</h2>
       {TEMAS.filter((t) => t.parte === parte).map((t) => (
         <section key={t.n} aria-labelledby={`t${t.n}`} style={{ background: "#fff", border: `1px solid ${K.linea}`, borderLeft: `5px solid ${parte === 1 ? K.azul : K.rojo}`, borderRadius: 6, padding: "14px 18px", margin: "10px 0" }}>
-          <h3 id={`t${t.n}`} style={{ margin: "0 0 6px", fontSize: 18 }}>Tema {t.n}. {t.titulo}</h3>
+          <h3 id={`t${t.n}`} style={{ margin: "0 0 6px", fontSize: 18 }}><a href={rutaTema(t.n)}>Tema {t.n}. {t.titulo}</a></h3>
           <p style={{ margin: "0 0 6px", fontSize: 14, color: K.gris }}>{miles(t.preguntas)} preguntas en la aplicación</p>
           {t.apartados.length > 1 && (
             <ul style={{ margin: 0, fontSize: 15 }}>
@@ -49,7 +50,7 @@ export default function Temario() {
         <li><strong>Parte II, técnico (temas 9 a 40):</strong> seguridad en la conducción, mecánica, vehículos del servicio, incendios, materiales, primeros auxilios, Código Técnico de la Edificación, protección civil y normativa de bomberos de Aragón.</li>
       </ul>
       <p style={aviso}>La Parte II pesa mucho más: en la convocatoria de 2019 fueron 80 de las 100 preguntas. Pero la Parte I es más corta y más fija, así que es donde antes se gana nota. Más detalles en <a href="/examen">cómo es el examen</a>.</p>
-      <p>En la aplicación hay {TOTAL_TXT} preguntas repartidas entre los 40 temas. Cada una dice de qué frase de la norma o del manual sale, para que puedas comprobarla.</p>
+      <p>En la aplicación hay {TOTAL_TXT} preguntas repartidas entre los 40 temas. Cada una dice de qué frase de la norma o del manual sale, para que puedas comprobarla. Pulsa en un tema para ver sus fuentes y 5 preguntas resueltas.</p>
 
       <Parte parte={1} titulo="Parte I · Legislación (temas 1 a 8)" />
       <Parte parte={2} titulo="Parte II · Técnico (temas 9 a 40)" />

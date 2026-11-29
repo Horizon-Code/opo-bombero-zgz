@@ -10,18 +10,19 @@ import { K, DISPLAY, btnRojo } from "./landing/estilos";
 const fecha = (iso) =>
   new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 
-export default function PaginaInfo({ ruta, titulo, entradilla, jsonLdExtra = [], children }) {
+// `migas` (opcional) son los niveles intermedios entre Inicio y la página actual,
+// p. ej. [{ nombre: "Temario", ruta: "/temario" }]. `actualizado` sustituye a ACTUALIZADO[ruta].
+export default function PaginaInfo({ ruta, titulo, entradilla, migas = [], corto, actualizado, jsonLdExtra = [], children }) {
   const actual = PAGINAS_INFO.find((p) => p.ruta === ruta);
   const otras = PAGINAS_INFO.filter((p) => p.ruta !== ruta);
+  const nombre = corto || actual?.corto || titulo;
+  const niveles = [{ nombre: "Inicio", ruta: "/" }, ...migas, { nombre, ruta }];
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE}/` },
-          { "@type": "ListItem", position: 2, name: actual?.corto || titulo, item: `${SITE}${ruta}` },
-        ],
+        itemListElement: niveles.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.nombre, item: `${SITE}${m.ruta}` })),
       },
       ...jsonLdExtra,
     ],
@@ -32,11 +33,14 @@ export default function PaginaInfo({ ruta, titulo, entradilla, jsonLdExtra = [],
       <Cabecera />
       <main className={`${s.wrap} ${s.legal}`} style={{ maxWidth: 900 }}>
         <nav aria-label="Migas de pan" style={{ fontSize: 14, marginBottom: 16, color: K.gris }}>
-          <a href="/">Inicio</a> <span aria-hidden="true">›</span> <span>{actual?.corto || titulo}</span>
+          {niveles.slice(0, -1).map((m) => (
+            <React.Fragment key={m.ruta}><a href={m.ruta}>{m.nombre}</a> <span aria-hidden="true">›</span>{" "}</React.Fragment>
+          ))}
+          <span aria-current="page">{nombre}</span>
         </nav>
         <h1>{titulo}</h1>
         {entradilla && <p style={{ fontSize: 19, lineHeight: 1.55, color: K.tinta2, marginTop: 0 }}>{entradilla}</p>}
-        <p style={{ fontSize: 14, color: K.gris }}>Última actualización: {fecha(ACTUALIZADO[ruta])}</p>
+        <p style={{ fontSize: 14, color: K.gris }}>Última actualización: {fecha(actualizado || ACTUALIZADO[ruta])}</p>
 
         {children}
 

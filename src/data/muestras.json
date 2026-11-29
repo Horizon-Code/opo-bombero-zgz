@@ -1,0 +1,2682 @@
+{
+ "1": [
+  {
+   "id": "C001-0056",
+   "nodo": "1.2",
+   "pregunta": "¿Cuántas disposiciones transitorias tiene la Constitución Española?",
+   "opciones": [
+    "Cuatro",
+    "Ocho",
+    "Nueve"
+   ],
+   "correcta": 2,
+   "explicacion": "Las disposiciones transitorias son nueve, el grupo más numeroso de la parte final. La a) (cuatro) es el número de disposiciones adicionales, la pareja que siempre se intercambia, y la b) (ocho) no corresponde a ningún valor previsto.",
+   "cita": "- NUEVE DISPOSICIONES TRANSITORIAS."
+  },
+  {
+   "id": "C001-0182",
+   "nodo": "1.6",
+   "pregunta": "En un acto oficial celebrado en un edificio público de la Comunidad Autónoma de Aragón se quiere utilizar la bandera aragonesa. Según el art. 4.2 de la Constitución Española:",
+   "opciones": [
+    "Podrá sustituir a la bandera de España",
+    "Se utilizará solo si no ondea la bandera de España",
+    "Se utilizará junto a la bandera de España"
+   ],
+   "correcta": 2,
+   "explicacion": "Las banderas autonómicas se utilizarán junto a la de España en sus edificios públicos y en sus actos oficiales.",
+   "cita": "ESTAS SE UTILIZARÁN JUNTO A LA BANDERA DE ESPAÑA en sus edificios públicos y en sus actos oficiales."
+  },
+  {
+   "id": "C001-0155",
+   "nodo": "1.4",
+   "pregunta": "Según el art. 1.2 de la Constitución Española, la soberanía nacional reside:",
+   "opciones": [
+    "En las Cortes Generales, que representan al pueblo español",
+    "En la Nación española, de la que emanan los poderes del Estado",
+    "En el pueblo español, del que emanan los poderes del Estado"
+   ],
+   "correcta": 2,
+   "explicacion": "El art. 1.2 sitúa la soberanía nacional en el pueblo español, y de él emanan los poderes del Estado. La a) la traslada a las Cortes, que son representantes pero no titulares de la soberanía, y la b) cambia el sujeto por la Nación española, que es el término del art. 2 (unidad de la Nación), no del 1.2.",
+   "cita": "ARTÍCULO 1.2: LA SOBERANÍA NACIONAL RESIDE EN EL PUEBLO ESPAÑOL, DEL QUE EMANAN LOS PODERES DEL ESTADO."
+  },
+  {
+   "id": "C001-0243",
+   "nodo": "1.5",
+   "pregunta": "En un test aparece la serie «libertad, justicia, igualdad y pluralismo político». Según la Constitución Española, son:",
+   "opciones": [
+    "Los valores superiores del ordenamiento jurídico (art. 1.1)",
+    "Los fundamentos del orden político y de la paz social (art. 10.1)",
+    "Los principios garantizados por el art. 9.3"
+   ],
+   "correcta": 0,
+   "explicacion": "La serie libertad, justicia, igualdad y pluralismo político son, en ese orden, los cuatro valores superiores del ordenamiento jurídico del art. 1.1. La b) corresponde a otra lista de cuatro (dignidad, derechos inviolables, libre desarrollo de la personalidad y respeto a la ley) y la c) a los siete principios del art. 9.3, como la legalidad o la seguridad jurídica.",
+   "cita": "ARTÍCULO 1.1, literal:\n«ESPAÑA SE CONSTITUYE EN UN ESTADO SOCIAL Y DEMOCRÁTICO DE DERECHO, QUE PROPUGNA COMO VALORES SUPERIORES DE SU ORDENAMIENTO JURÍDICO LA LIBERTAD, LA JUSTICIA, LA IGUALDAD Y EL PLURALISMO POLÍTICO.»"
+  },
+  {
+   "id": "C001-0124",
+   "nodo": "1.3",
+   "pregunta": "Según el art. 10.1 de la Constitución Española, la dignidad de la persona, los derechos inviolables que le son inherentes, el libre desarrollo de la personalidad y el respeto a la ley y a los derechos de los demás son:",
+   "opciones": [
+    "Valores superiores del ordenamiento jurídico",
+    "Fundamento del orden político y de la paz social",
+    "Fundamento de la soberanía nacional y de la convivencia democrática"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 10.1 los define como fundamento del orden político y de la paz social; los valores superiores son los del art. 1.1.",
+   "cita": "SON FUNDAMENTO DEL ORDEN POLÍTICO Y DE LA PAZ SOCIAL."
+  }
+ ],
+ "2": [
+  {
+   "id": "C002-0094",
+   "nodo": "2.3",
+   "pregunta": "Según el artículo 147.1 de la Constitución, los Estatutos serán:",
+   "opciones": [
+    "La norma fundamental de cada Comunidad Autónoma",
+    "La ley institucional básica de cada nacionalidad o región",
+    "La norma institucional básica de cada Comunidad Autónoma"
+   ],
+   "correcta": 2,
+   "explicacion": "El término literal del art. 147.1 es «norma institucional básica de cada Comunidad Autónoma», y se pregunta por esa literalidad. La a) cambia «institucional básica» por «fundamental», calificativo que el precepto no usa; la b) cambia «norma» por «ley» y el sujeto por «nacionalidad o región», cuando el artículo habla de Comunidad Autónoma.",
+   "cita": "LOS ESTATUTOS SERÁN LA NORMA INSTITUCIONAL BÁSICA DE CADA COMUNIDAD AUTÓNOMA"
+  },
+  {
+   "id": "C002-0223",
+   "nodo": "2.5",
+   "pregunta": "Según el artículo 48.2 del Estatuto de Autonomía de Aragón, si el candidato no obtiene mayoría absoluta en primera votación, la nueva votación se celebrará:",
+   "opciones": [
+    "Cuarenta y ocho horas después, bastando mayoría simple",
+    "Veinticuatro horas después, bastando mayoría simple",
+    "Veinticuatro horas después, exigiéndose de nuevo mayoría absoluta"
+   ],
+   "correcta": 1,
+   "explicacion": "Si en la primera votación no hay mayoría absoluta, el art. 48.2 prevé una segunda veinticuatro horas después, en la que ya basta la mayoría simple. La a) dobla el plazo a cuarenta y ocho horas, cifra que no corresponde a ningún valor previsto, y la c) acierta en las horas pero mantiene la mayoría absoluta, que la segunda votación rebaja a simple.",
+   "cita": "NUEVA VOTACIÓN VEINTICUATRO HORAS DESPUÉS, en la que basta MAYORÍA SIMPLE."
+  },
+  {
+   "id": "C003-0027",
+   "nodo": "2.7",
+   "pregunta": "¿Cuál de estas materias es competencia EJECUTIVA de Aragón según el artículo 77 del Estatuto de Autonomía de Aragón?",
+   "opciones": [
+    "Gestión de la asistencia sanitaria de la Seguridad Social",
+    "Enseñanza en toda su extensión, niveles, grados y modalidades",
+    "Energía"
+   ],
+   "correcta": 0,
+   "explicacion": "La gestión de la asistencia sanitaria de la Seguridad Social es la 1.ª ejecutiva; enseñanza y energía son compartidas.",
+   "cita": "1.ª GESTIÓN DE LA ASISTENCIA SANITARIA DE LA SEGURIDAD SOCIAL."
+  },
+  {
+   "id": "C002-0269",
+   "nodo": "2.6",
+   "pregunta": "Según el artículo 62.2 del Estatuto de Autonomía de Aragón, en su actuación la Administración respetará los principios de:",
+   "opciones": [
+    "Lealtad institucional y cooperación",
+    "Buena fe y confianza legítima",
+    "Jerarquía y coordinación"
+   ],
+   "correcta": 1,
+   "explicacion": "La Administración aragonesa actúa conforme a la buena fe y la confianza legítima (art. 62.2); la lealtad institucional, del mismo apartado, rige sus relaciones con otras Administraciones. La a) saca de contexto la lealtad institucional y añade una «cooperación» que no figura, y la c) toma jerarquía y coordinación del art. 103.1 CE.",
+   "cita": "En su actuación respetará los principios de BUENA FE Y DE CONFIANZA LEGÍTIMA"
+  },
+  {
+   "id": "C003-0110",
+   "nodo": "2.8",
+   "pregunta": "Según el artículo 85.1 del Estatuto de Autonomía de Aragón, la actividad de las entidades territoriales aragonesas se desarrollará bajo los principios de:",
+   "opciones": [
+    "Subsidiariedad, proporcionalidad y coordinación",
+    "Solidaridad, proporcionalidad y diferenciación",
+    "Subsidiariedad, proporcionalidad y diferenciación"
+   ],
+   "correcta": 2,
+   "explicacion": "Los tres principios del 85.1 son subsidiariedad, proporcionalidad y diferenciación.",
+   "cita": "1. La actividad de las entidades territoriales aragonesas se desarrollará bajo los principios de SUBSIDIARIEDAD, PROPORCIONALIDAD Y DIFERENCIACIÓN."
+  }
+ ],
+ "3": [
+  {
+   "id": "C006-0135",
+   "nodo": "3.5",
+   "pregunta": "Indique la INCORRECTA según el art. 63 de la Ley 39/2015:",
+   "opciones": [
+    "Por razones de urgencia puede imponerse una sanción sin tramitar el procedimiento",
+    "Los procedimientos sancionadores se inician siempre de oficio por acuerdo del órgano competente",
+    "La fase instructora y la sancionadora se encomiendan a órganos distintos"
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 63.2 es tajante: en ningún caso cabe imponer una sanción sin haber tramitado el oportuno procedimiento, y la urgencia no está prevista como excepción; por eso la a) es la falsa. La b) es cierta, pues el sancionador se inicia siempre de oficio por acuerdo del órgano competente, y la c) también: instrucción y sanción se encomiendan a órganos distintos.",
+   "cita": "2. EN NINGÚN CASO SE PODRÁ IMPONER UNA SANCIÓN SIN QUE SE HAYA TRAMITADO EL OPORTUNO PROCEDIMIENTO."
+  },
+  {
+   "id": "C005-0012",
+   "nodo": "3.3",
+   "pregunta": "Según el art. 27 de la Ley 40/2015, las normas definidoras de infracciones y sanciones:",
+   "opciones": [
+    "Admiten aplicación analógica si lo prevé el reglamento",
+    "No son susceptibles de aplicación analógica",
+    "Admiten aplicación analógica solo si favorece al infractor"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 27 excluye sin matices la aplicación analógica de las normas definidoras de infracciones y sanciones.",
+   "cita": "LAS NORMAS DEFINIDORAS DE INFRACCIONES Y SANCIONES NO SON SUSCEPTIBLES DE APLICACIÓN ANALÓGICA"
+  },
+  {
+   "id": "C004-0029",
+   "nodo": "3.1",
+   "pregunta": "Según el artículo 105.a) de la Constitución, la ley regulará la audiencia de los ciudadanos:",
+   "opciones": [
+    "En el procedimiento a través del cual deben producirse los actos administrativos",
+    "En el procedimiento de elaboración de las disposiciones administrativas que les afecten",
+    "En la tramitación de los recursos administrativos contra disposiciones generales"
+   ],
+   "correcta": 1,
+   "explicacion": "La letra a) se refiere a la audiencia en la elaboración de disposiciones (normas); la audiencia del interesado en los actos es la letra c).",
+   "cita": "EN EL PROCEDIMIENTO DE ELABORACIÓN DE LAS DISPOSICIONES ADMINISTRATIVAS QUE LES AFECTEN"
+  },
+  {
+   "id": "C005-0216",
+   "nodo": "3.4",
+   "pregunta": "Conforme al art. 4.3 de la Ley 39/2015, la sucesión del derecho-habiente en la condición de interesado se produce cuando dicha condición derive de:",
+   "opciones": [
+    "Un apoderamiento apud acta",
+    "Una relación jurídica transmisible",
+    "Un interés legítimo colectivo"
+   ],
+   "correcta": 1,
+   "explicacion": "La sucesión del art. 4.3 exige un título transmisible: la condición de interesado pasa al derecho-habiente si deriva de una relación jurídica transmisible. La a) confunde sucesión con representación: el apoderamiento apud acta acredita al representante (art. 5.4), no es algo que se herede; la c) toma el interés legítimo colectivo del art. 4.2.",
+   "cita": "Cuando la condición de interesado derive de una RELACIÓN JURÍDICA TRANSMISIBLE"
+  },
+  {
+   "id": "C004-0063",
+   "nodo": "3.2",
+   "pregunta": "Según el artículo 1.1 de la Ley 39/2015, el procedimiento administrativo común a todas las Administraciones Públicas incluye:",
+   "opciones": [
+    "El sancionador y el de reclamación de responsabilidad de las Administraciones Públicas",
+    "El de reclamación de responsabilidad, pero no el sancionador, que se regula como procedimiento especial",
+    "El sancionador, pero no el de reclamación de responsabilidad, que se regula como procedimiento especial"
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 1.1 incluye en el procedimiento común el sancionador y el de reclamación de responsabilidad, que dejan de ser procedimientos separados.",
+   "cita": "EL PROCEDIMIENTO ADMINISTRATIVO COMÚN A TODAS LAS ADMINISTRACIONES PÚBLICAS, INCLUYENDO EL SANCIONADOR Y EL DE RECLAMACIÓN DE RESPONSABILIDAD"
+  }
+ ],
+ "4": [
+  {
+   "id": "C010-0261",
+   "nodo": "4.2",
+   "pregunta": "¿Cuál de las siguientes calificaciones NO atribuye el artículo 16.1 de la LBRL al Padrón o a sus datos?",
+   "opciones": [
+    "Registro administrativo donde constan los vecinos",
+    "Prueba de la residencia en el municipio y del domicilio habitual",
+    "Registro de carácter tributario"
+   ],
+   "correcta": 2,
+   "explicacion": "El art. 16.1 da tres calificaciones: el Padrón es registro administrativo, sus datos son prueba de la residencia y del domicilio habitual, y sus certificaciones son documento público y fehaciente para todos los efectos administrativos. El carácter tributario de la c) no aparece entre ellas; la a) y la b) son dos de las tres.",
+   "cita": "El Padrón municipal es el REGISTRO ADMINISTRATIVO donde constan los vecinos de un municipio."
+  },
+  {
+   "id": "C011-0083",
+   "nodo": "4.4",
+   "pregunta": "Según el art. 22.2.p) LBRL, corresponden también al Pleno aquellas otras atribuciones que:",
+   "opciones": [
+    "No atribuyan las leyes a otros órganos municipales",
+    "Le delegue el Alcalde por decreto",
+    "Deban corresponderle por exigir su aprobación una mayoría especial"
+   ],
+   "correcta": 2,
+   "explicacion": "La letra p) del art. 22.2 es una cláusula de cierre: si una ley exige mayoría especial para aprobar algo, la decisión es del Pleno aunque no esté en la lista. La a) describe la cláusula residual, que en régimen común es del Alcalde (art. 21.1.s), y la b) invierte la delegación: es el Pleno quien puede delegar en el Alcalde, no al revés.",
+   "cita": "p) Aquellas otras que deban corresponder al Pleno por exigir su aprobación UNA MAYORÍA ESPECIAL."
+  },
+  {
+   "id": "C010-0159",
+   "nodo": "4.3",
+   "pregunta": "Entre los efectos de la fusión, el artículo 13.4 de la LBRL incluye:",
+   "opciones": [
+    "La integración de territorios, poblaciones y organizaciones",
+    "La integración de territorios, sin alterar las poblaciones",
+    "La pérdida de la condición de vecino de los inscritos"
+   ],
+   "correcta": 0,
+   "explicacion": "La fusión integra los tres elementos del municipio: territorios, poblaciones y organizaciones, según enumera el art. 13.4 de la LBRL entre sus efectos. La b) integra el territorio pero deja fuera las poblaciones, que la ley incluye expresamente; la c) inventa una pérdida de la condición de vecino que el precepto no contempla en ningún momento.",
+   "cita": "La fusión conlleva, entre otros efectos: integración de territorios, poblaciones y organizaciones"
+  },
+  {
+   "id": "C010-0039",
+   "nodo": "4.1",
+   "pregunta": "¿Qué principio NO enumera el artículo 6.1 de la LBRL entre los que rigen la actuación de las entidades locales?",
+   "opciones": [
+    "Desconcentración",
+    "Jerarquía",
+    "Coordinación"
+   ],
+   "correcta": 1,
+   "explicacion": "La LBRL deja fuera la jerarquía: son eficacia, descentralización, desconcentración y coordinación.",
+   "cita": "EFICACIA, DESCENTRALIZACIÓN, DESCONCENTRACIÓN Y COORDINACIÓN, con sometimiento pleno a la ley y al Derecho"
+  },
+  {
+   "id": "C012-0002",
+   "nodo": "4.5",
+   "pregunta": "Conforme al art. 124 LBRL, en los municipios de gran población el Alcalde es responsable de su gestión política:",
+   "opciones": [
+    "Ante la Junta de Gobierno Local",
+    "Ante el Pleno",
+    "Ante el Pleno y la Junta de Gobierno Local, solidariamente"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 124.1-3 LBRL: el Alcalde ostenta la máxima representación del municipio y responde de su gestión política ante el Pleno.",
+   "cita": "El Alcalde ostenta la MÁXIMA REPRESENTACIÓN DEL MUNICIPIO, es RESPONSABLE DE SU GESTIÓN POLÍTICA ANTE EL PLENO"
+  }
+ ],
+ "5": [
+  {
+   "id": "C016-0116",
+   "nodo": "5.2",
+   "pregunta": "Según el art. 83 del TRLHL, son sujetos pasivos del IAE las personas físicas o jurídicas y las entidades del art. 35.4 LGT:",
+   "opciones": [
+    "siempre que realicen en territorio nacional alguna de las actividades que originan el hecho imponible",
+    "siempre que obtengan beneficio por actividades realizadas en territorio nacional",
+    "siempre que tengan su domicilio fiscal en el municipio en que se ejerce la actividad gravada"
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 83 solo exige realizar en territorio nacional alguna de las actividades gravadas.",
+   "cita": "35.4 LGT SIEMPRE QUE REALICEN EN TERRITORIO NACIONAL cualquiera de las actividades que originan el hecho imponible."
+  },
+  {
+   "id": "C014-0062",
+   "nodo": "5.1",
+   "pregunta": "Según el art. 168.4 del TRLHL, el presidente remitirá el presupuesto general al Pleno:",
+   "opciones": [
+    "Antes del 15 de octubre",
+    "Antes del 15 de septiembre",
+    "Antes del 31 de octubre"
+   ],
+   "correcta": 0,
+   "explicacion": "El presidente forma el presupuesto general y lo remite al Pleno, informado por la Intervención, antes del 15 de octubre. El 15 de septiembre de la b) es el plazo de los organismos autónomos y sociedades para remitir a la entidad, y el 31 de octubre de la c) no corresponde a ningún plazo previsto.",
+   "cita": "al PLENO antes del 15 DE OCTUBRE para su aprobación, enmienda o devolución"
+  },
+  {
+   "id": "C017-0145",
+   "nodo": "5.3",
+   "pregunta": "Según el art. 18.2 de la Ordenanza de transparencia de Zaragoza, el catálogo incluirá la información sujeta a publicación según esta Ordenanza, las demás normas aplicables y la de:",
+   "opciones": [
+    "Protección de datos",
+    "Administración electrónica",
+    "Contratación pública"
+   ],
+   "correcta": 1,
+   "explicacion": "Incluye la información sujeta a publicación según la normativa de administración electrónica.",
+   "cita": "Incluirá toda la información sujeta a publicación según esta Ordenanza, la de ADMINISTRACIÓN ELECTRÓNICA"
+  },
+  {
+   "id": "C014-0093",
+   "nodo": "5.1",
+   "pregunta": "Según el art. 173.1 del TRLHL, las obligaciones de pago de la hacienda local solo serán exigibles cuando resulten de:",
+   "opciones": [
+    "La ejecución de sus presupuestos o de sentencia judicial firme",
+    "La ejecución de sus presupuestos o de cualquier resolución judicial",
+    "Un acuerdo del Pleno o de sentencia judicial firme"
+   ],
+   "correcta": 0,
+   "explicacion": "Solo son exigibles las que derivan de la ejecución presupuestaria o de sentencia judicial firme.",
+   "cita": "Las obligaciones de pago SOLO serán exigibles cuando resulten de la ejecución de sus respectivos presupuestos o de SENTENCIA JUDICIAL FIRME."
+  },
+  {
+   "id": "C016-0328",
+   "nodo": "5.2",
+   "pregunta": "Según el TRLHL, la cuota líquida del IIVTNU resulta de:",
+   "opciones": [
+    "Aplicar a la base imponible el tipo de gravamen",
+    "Aplicar sobre la cuota íntegra las bonificaciones que procedan",
+    "Sumar a la cuota íntegra los recargos"
+   ],
+   "correcta": 1,
+   "explicacion": "La cuota íntegra es base × tipo (108.2); la líquida, íntegra menos bonificaciones (108.3).",
+   "cita": "La cuota líquida del impuesto será el resultado de aplicar sobre la cuota íntegra, en su caso, las bonificaciones"
+  }
+ ],
+ "6": [
+  {
+   "id": "C019-0166",
+   "nodo": "6.2",
+   "pregunta": "Conforme al art. 90.1 de la LBRL, las plantillas se establecerán de acuerdo con la ordenación general de la economía y:",
+   "opciones": [
+    "Con un incremento máximo anual fijado por el Pleno",
+    "Sin que los gastos de personal puedan rebasar los límites que se fijen con carácter general",
+    "Sin que los gastos de personal puedan superar el 10 % del presupuesto"
+   ],
+   "correcta": 1,
+   "explicacion": "Los gastos de personal no pueden rebasar los límites que se fijen con carácter general.",
+   "cita": "SIN QUE LOS GASTOS DE PERSONAL PUEDAN REBASAR LOS LÍMITES que se fijen con carácter general"
+  },
+  {
+   "id": "C019-0075",
+   "nodo": "6.1",
+   "pregunta": "Conforme al art. 69.1 del TREBEP, la planificación de los recursos humanos en las Administraciones Públicas tiene como objetivo contribuir a:",
+   "opciones": [
+    "La eficacia en la prestación de los servicios",
+    "La racionalidad y economía de las plantillas",
+    "La reducción de los gastos de personal"
+   ],
+   "correcta": 0,
+   "explicacion": "El objetivo es la eficacia en la prestación de los servicios y la eficiencia en los recursos.",
+   "cita": "OBJETIVO de la planificación: contribuir a la consecución de la EFICACIA en la prestación de los servicios"
+  },
+  {
+   "id": "C019-0315",
+   "nodo": "6.2",
+   "pregunta": "El art. 92.1 de la LBRL remite, en lo no dispuesto en ella, a la Ley 7/2007 del Estatuto Básico del Empleado Público, de fecha:",
+   "opciones": [
+    "12 de abril",
+    "13 de marzo",
+    "12 de mayo"
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 92.1 cita la Ley 7/2007, de 12 de abril (la de 13 de marzo es la LO 2/1986 del art. 3.2 TREBEP).",
+   "cita": "por la Ley 7/2007, de 12 de abril, del Estatuto Básico del Empleado Público"
+  },
+  {
+   "id": "C019-0071",
+   "nodo": "6.1",
+   "pregunta": "Según el art. 1.3 del TREBEP, ¿cuál de los siguientes NO es fundamento de actuación?",
+   "opciones": [
+    "Igualdad de trato entre funcionarios y personal laboral",
+    "Igualdad de trato entre mujeres y hombres",
+    "Transparencia"
+   ],
+   "correcta": 0,
+   "explicacion": "La letra d) recoge la igualdad de trato entre mujeres y hombres, no entre funcionarios y laborales.",
+   "cita": "d) Igualdad de trato entre mujeres y hombres."
+  },
+  {
+   "id": "C019-0268",
+   "nodo": "6.1",
+   "pregunta": "Según el art. 7 del TREBEP, ¿por cuál de las siguientes normas NO se rige con carácter general el personal laboral de las AAPP?",
+   "opciones": [
+    "Por todos los preceptos del Estatuto, en bloque",
+    "Por las normas convencionalmente aplicables",
+    "Por la legislación laboral"
+   ],
+   "correcta": 0,
+   "explicacion": "Se rige por la legislación laboral, las normas convencionales y los preceptos del Estatuto que así lo dispongan.",
+   "cita": "El personal laboral al servicio de las AAPP se rige, además de por la LEGISLACIÓN LABORAL y por las demás normas convencionalmente aplicables"
+  }
+ ],
+ "7": [
+  {
+   "id": "C022-0188",
+   "nodo": "7.4",
+   "pregunta": "Conforme al art. 96.1.b) del TREBEP, el despido disciplinario del personal laboral comportará:",
+   "opciones": [
+    "La inhabilitación absoluta para cualquier empleo público durante seis años",
+    "La inhabilitación para ser titular de un nuevo contrato de trabajo con funciones similares",
+    "La pérdida de la condición de personal laboral fijo, sin otros efectos"
+   ],
+   "correcta": 1,
+   "explicacion": "El despido disciplinario inhabilita para ser titular de un nuevo contrato con funciones similares. No es una inhabilitación absoluta para cualquier empleo público (a), y sí tiene ese efecto añadido (c).",
+   "cita": "que SOLO PODRÁ SANCIONAR FALTAS MUY GRAVES y comportará la INHABILITACIÓN PARA SER TITULAR DE UN NUEVO CONTRATO DE TRABAJO con funciones similares."
+  },
+  {
+   "id": "C025-0125",
+   "nodo": "7.6",
+   "pregunta": "La disposición final tercera de la Ley 7/2018 de Aragón modifica la Ley 2/1993, de 19 de febrero, del Instituto Aragonés de la Mujer, para:",
+   "opciones": [
+    "Adscribirlo al departamento competente en materia de igualdad y política social",
+    "Atribuirle la potestad sancionadora en materia de igualdad",
+    "Adscribirlo al Departamento de Presidencia o al primero del orden de prelación"
+   ],
+   "correcta": 2,
+   "explicacion": "La DF tercera modifica el art. 1.1 de la Ley 2/1993 para adscribir el Instituto Aragonés de la Mujer al Departamento de Presidencia o al primero en el orden de prelación. La a) lo adscribe a un departamento sectorial y la b) le atribuye una potestad sancionadora que la ley reparte entre el órgano directivo, el departamento y el Gobierno.",
+   "cita": "art. 1.1, para adscribirlo al Departamento de Presidencia o al primero del orden de prelación"
+  },
+  {
+   "id": "C022-0278",
+   "nodo": "7.5",
+   "pregunta": "Una sociedad municipal sin plan de igualdad propio se ha adherido al acuerdo de condiciones de trabajo comunes. Según el II PIEEM:",
+   "opciones": [
+    "Queda fuera, porque el plan solo alcanza al Ayuntamiento",
+    "Su personal queda dentro del ámbito personal del plan",
+    "Solo se le da traslado a efectos de conocimiento"
+   ],
+   "correcta": 1,
+   "explicacion": "El ámbito personal del II PIEEM alcanza a los organismos autónomos, patronatos y sociedades, que no tengan plan propio y se adhieran al acuerdo de condiciones de trabajo comunes, y esta sociedad cumple ambos requisitos. La a) limita el plan al Ayuntamiento y la c) le da el trato de las empresas contratadas, que solo reciben traslado.",
+   "cita": "organismos autónomos (patronatos y sociedades) que no tengan plan propio y se adhieran"
+  },
+  {
+   "id": "C021-0109",
+   "nodo": "7.2",
+   "pregunta": "Según el art. 6.2 de la Ley 53/1984, de Incompatibilidades, el personal investigador de Organismos Públicos de Investigación y universidades públicas podrá ser autorizado a prestar servicios en:",
+   "opciones": [
+    "Cualquier empresa privada del sector",
+    "Sociedades creadas o participadas por ellos",
+    "Fundaciones privadas sin ánimo de lucro"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 6.2 permite autorizar al personal investigador de Organismos Públicos de Investigación y universidades públicas a trabajar en sociedades creadas o participadas por esas mismas entidades. La a) lo abre a cualquier empresa privada y la c) a fundaciones privadas, que quedan fuera de esa previsión.",
+   "cita": "podrá ser autorizado a prestar servicios en SOCIEDADES CREADAS O PARTICIPADAS por ellos"
+  },
+  {
+   "id": "C022-0005",
+   "nodo": "7.3",
+   "pregunta": "Un bombero se niega a ejecutar una orden de su superior que constituye una infracción manifiesta, clara y terminante de un precepto de Ley. Conforme al art. 410 del Código Penal:",
+   "opciones": [
+    "Comete desobediencia, aunque la pena se impone en su mitad inferior",
+    "No incurre en responsabilidad criminal por no dar cumplimiento al mandato",
+    "Solo queda exento si antes suspendió la orden y el superior no la desaprobó"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 410.2 CP excluye la responsabilidad criminal por no cumplir un mandato que constituya infracción manifiesta, clara y terminante de un precepto de Ley.",
+   "cita": "NO INCURRIRÁN EN RESPONSABILIDAD CRIMINAL las autoridades o funcionarios por no dar cumplimiento a un mandato"
+  }
+ ],
+ "8": [
+  {
+   "id": "C026-0054",
+   "nodo": "8.1",
+   "pregunta": "Según el art. 60.2 del TREBEP, ¿cuál de las siguientes personas SÍ podría formar parte de un órgano de selección?",
+   "opciones": [
+    "Un funcionario de carrera",
+    "Un funcionario interino",
+    "Un miembro del personal eventual"
+   ],
+   "correcta": 0,
+   "explicacion": "No pueden formar parte el personal de elección o designación política, los funcionarios interinos y el personal eventual.",
+   "cita": "LOS FUNCIONARIOS INTERINOS Y EL PERSONAL EVENTUAL NO PODRÁN FORMAR PARTE DE LOS ÓRGANOS DE SELECCIÓN."
+  },
+  {
+   "id": "C026-0140",
+   "nodo": "8.2",
+   "pregunta": "Un bombero de Zaragoza obtiene por concurso un puesto en la Diputación Provincial y permanece allí cuatro años. Según el art. 88.3 del TREBEP, ese tiempo:",
+   "opciones": [
+    "No le computa en su Administración de origen mientras no reingrese",
+    "Le computa solo a efectos de trienios, no de carrera",
+    "Se le computa como servicio activo en su cuerpo o escala de origen"
+   ],
+   "correcta": 2,
+   "explicacion": "Ha obtenido el puesto por concurso, un sistema de provisión, y por eso el art. 88.3 TREBEP le computa esos cuatro años como servicio activo en su cuerpo o escala de origen. La a) niega el cómputo y la b) lo limita a trienios, cuando la ley lo equipara al servicio activo sin restricciones.",
+   "cita": "EL TIEMPO SE LES COMPUTA COMO SERVICIO ACTIVO en su cuerpo o escala de origen."
+  },
+  {
+   "id": "C027-0017",
+   "nodo": "8.3",
+   "pregunta": "Según el art. 69 de la LGSS, los órganos de participación en el control y vigilancia de la gestión estarán integrados fundamentalmente por partes iguales por representantes de:",
+   "opciones": [
+    "Las organizaciones sindicales y las organizaciones empresariales",
+    "Las organizaciones sindicales, las organizaciones empresariales y la Administración Pública",
+    "Las organizaciones sindicales, las empresariales y las mutuas colaboradoras"
+   ],
+   "correcta": 1,
+   "explicacion": "La participación en el control y vigilancia de la gestión del art. 69 es tripartita y fundamentalmente por partes iguales: sindicatos, organizaciones empresariales y Administración Pública. La a) olvida a la Administración y la c) la sustituye por las mutuas colaboradoras, que no forman parte de esos órganos de participación.",
+   "cita": "FUNDAMENTALMENTE POR PARTES IGUALES representantes de las ORGANIZACIONES SINDICALES, de las ORGANIZACIONES EMPRESARIALES y de la ADMINISTRACIÓN PÚBLICA."
+  },
+  {
+   "id": "C028-0117",
+   "nodo": "8.4",
+   "pregunta": "Según el art. 32 bis.1.b) de la LPRL, la presencia de recursos preventivos es necesaria cuando se realicen actividades o procesos:",
+   "opciones": [
+    "Que el empresario considere peligrosos según su evaluación",
+    "Reglamentariamente considerados peligrosos o con riesgos especiales",
+    "Que afecten a trabajadores especialmente sensibles"
+   ],
+   "correcta": 1,
+   "explicacion": "La letra b) exige recursos preventivos cuando se hacen actividades o procesos que el reglamento considera peligrosos o con riesgos especiales. No depende de lo que el empresario considere (a), y los trabajadores especialmente sensibles (c) son otro supuesto distinto.",
+   "cita": "b) cuando se realicen ACTIVIDADES O PROCESOS REGLAMENTARIAMENTE CONSIDERADOS PELIGROSOS O CON RIESGOS ESPECIALES"
+  },
+  {
+   "id": "C026-0004",
+   "nodo": "8.1",
+   "pregunta": "¿Cuántos principios añade el art. 55.2 del TREBEP, en sus letras, a los tres principios constitucionales del apartado 1?",
+   "opciones": [
+    "Tres",
+    "Seis",
+    "Nueve"
+   ],
+   "correcta": 1,
+   "explicacion": "Las letras a) a f) del art. 55.2 recogen seis principios que se suman a igualdad, mérito y capacidad (nueve en total).",
+   "cita": "ASÍ COMO LOS ESTABLECIDOS A CONTINUACIÓN:\na) PUBLICIDAD DE LAS CONVOCATORIAS Y DE SUS BASES.\nb) TRANSPARENCIA.\nc) IMPARCIALIDAD Y PROFESIONALIDAD de los miembros de los órganos de selección.\nd) INDEPENDENCIA Y DISCRECIONALIDAD TÉCNICA en la actuación de los órganos de selección.\ne) ADECUACIÓN ENTRE EL CONTENIDO DE LOS PROCESOS SELECTIVOS Y LAS FUNCIONES O TAREAS a desarrollar.\nf) AGILIDAD, SIN PERJUICIO DE LA OBJETIVIDAD, en los procesos"
+  }
+ ],
+ "9": [
+  {
+   "id": "C029-0268",
+   "nodo": "9.2",
+   "pregunta": "La DA séptima.3.a) de la Ley 1/2013 prevé el desarrollo reglamentario de las bases de selección comunes para el acceso por:",
+   "opciones": [
+    "Oposición o concurso-oposición",
+    "Concurso de méritos",
+    "Libre designación"
+   ],
+   "correcta": 0,
+   "explicacion": "La DA séptima.3.a) remite al reglamento las bases de selección comunes para el acceso por oposición o concurso-oposición. El concurso de méritos de la b) y la libre designación de la c) son otras formas de provisión que la disposición no menciona para el acceso.",
+   "cita": "a) las bases de selección comunes para el acceso por oposición o concurso-oposición"
+  },
+  {
+   "id": "C029-0076",
+   "nodo": "9.1",
+   "pregunta": "¿Cuál de las siguientes NO figura entre las funciones de la Unidad de Asistencia Médica?",
+   "opciones": [
+    "La impartición de los cursos de la escuela de formación",
+    "La realización de campañas preventivas de vacunación",
+    "La consulta médica en los consultorios ubicados en los parques"
+   ],
+   "correcta": 0,
+   "explicacion": "La UAM realiza vacunación, consulta y presencia preventiva en formación, pero no imparte los cursos.",
+   "cita": "- Realización de campañas preventivas de vacunación."
+  },
+  {
+   "id": "C029-0174",
+   "nodo": "9.4",
+   "pregunta": "Las especialidades, la escala auxiliar y la UAM subsisten al amparo de:",
+   "opciones": [
+    "El art. 2 de la Ley 1/2013",
+    "La disposición adicional séptima de la Ley 1/2013",
+    "La disposición adicional segunda del Decreto 158/2014"
+   ],
+   "correcta": 2,
+   "explicacion": "Las especialidades, la Escala Auxiliar y la Unidad de Asistencia Médica se mantienen gracias a la disposición adicional segunda del Decreto 158/2014, que respeta las situaciones anteriores a su entrada en vigor. El art. 2 de la Ley 1/2013 (a) solo ancla las funciones del buceador, y la DA séptima de la Ley (b) trata de la clasificación en grupos.",
+   "cita": "PERVIVENCIA: las especialidades, la escala auxiliar y la UAM subsisten al amparo de la DISPOSICIÓN ADICIONAL SEGUNDA DEL DECRETO 158/2014"
+  },
+  {
+   "id": "C029-0114",
+   "nodo": "9.3",
+   "pregunta": "En la zonificación del Servicio de bomberos de Zaragoza, los recursos de cada parque:",
+   "opciones": [
+    "Son idénticos en todos los parques para garantizar la equivalencia de respuesta",
+    "Los asigna cada día el Parque Central según las llamadas recibidas",
+    "Suelen estar acordes a los riesgos presentes en su zona"
+   ],
+   "correcta": 2,
+   "explicacion": "Cada parque funciona de forma independiente y sus recursos se ajustan a los riesgos de su zona (por ejemplo, la autoescala de 18 m del Parque 2 para calles estrechas). La a) impone una uniformidad que no existe; la b) convierte al Parque Central en asignador diario de recursos, cuando solo distribuye llamadas.",
+   "cita": "y sus recursos suelen estar acordes a los riesgos presentes en su zona"
+  },
+  {
+   "id": "C029-0137",
+   "nodo": "9.3",
+   "pregunta": "La zona de actuación del Parque 2, el centro urbano con el casco antiguo, exige estar equipado con medios adecuados para:",
+   "opciones": [
+    "Rescates acuáticos en el Canal Imperial",
+    "Actuaciones en calles estrechas",
+    "Intervenciones en edificios de gran altura"
+   ],
+   "correcta": 1,
+   "explicacion": "El centro urbano y el casco antiguo exigen medios para actuar en calles estrechas, de ahí la autoescala de 18 m, la más pequeña del Servicio. La a) es propia de la zona del Parque 3 (Canal Imperial y Huerva); la c) no es el rasgo que define la zona ni el equipamiento del Parque 2.",
+   "cita": "equipado con los medios adecuados para ACTUACIONES EN CALLES ESTRECHAS"
+  }
+ ],
+ "10": [
+  {
+   "id": "C031-0079",
+   "nodo": "10.3",
+   "pregunta": "Según el RGC, la inmovilización se dejará sin efecto tan pronto desaparezca la causa que la motivó, salvo que:",
+   "opciones": [
+    "La autoridad judicial hubiera ordenado su depósito o intervención",
+    "El conductor haya sido denunciado por infracción muy grave",
+    "El vehículo transporte mercancías peligrosas"
+   ],
+   "correcta": 0,
+   "explicacion": "La inmovilización es una medida provisional que cae en cuanto desaparece su causa, salvo que la autoridad judicial haya ordenado el depósito o la intervención del vehículo. La b) y la c) proponen excepciones (infracción muy grave, mercancías peligrosas) que no están previstas.",
+   "cita": "Salvo que la autoridad judicial hubiera ordenado su depósito o intervención, la inmovilización se dejará sin efecto tan pronto desaparezca la causa que la motivó"
+  },
+  {
+   "id": "C031-0248",
+   "nodo": "10.7",
+   "pregunta": "Debe realizarse el traslado programado, no urgente, de varios pacientes sin enfermedades infecto-contagiosas a un centro de rehabilitación. Según el RD 836/2012, la ambulancia adecuada es la de clase:",
+   "opciones": [
+    "A1, o convencional",
+    "A2, o de transporte colectivo",
+    "B, de soporte vital básico"
+   ],
+   "correcta": 1,
+   "explicacion": "La A2 está acondicionada para el transporte conjunto de enfermos no urgentes ni infecto-contagiosos.",
+   "cita": "1.2 Clase A2, o de transporte colectivo: acondicionadas para el transporte conjunto de enfermos cuyo traslado no revista carácter de urgencia"
+  },
+  {
+   "id": "C031-0134",
+   "nodo": "10.4",
+   "pregunta": "Según el mapa de equivalencias, el «Art. 25 del texto articulado» citado en el artículo 67.1 del RGC equivale al artículo ____ del texto refundido:",
+   "opciones": [
+    "27",
+    "25",
+    "76"
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 67.1 del RGC sigue remitiendo al art. 25 del texto articulado, que en el texto refundido vigente es el art. 27, sobre vehículos en servicio de urgencia. La b) mantiene el número antiguo como si no hubiera cambiado y la c), art. 76, es la equivalencia de las infracciones graves.",
+   "cita": "«Art. 25 del texto articulado» (citado en RGC art. 67.1) = artículo 27 del texto refundido"
+  },
+  {
+   "id": "C031-0027",
+   "nodo": "10.1",
+   "pregunta": "La dotación sale hacia un incendio de vivienda con personas bloqueadas en el interior. El conductor:",
+   "opciones": [
+    "Puede prescindir de los límites de la Seguridad Vial por existir personas en peligro",
+    "Valorará la mayor exigencia de rapidez, pero siempre dentro de los límites de la Seguridad Vial",
+    "Debe circular igual que en cualquier otro servicio, sin valorar la naturaleza de la emergencia"
+   ],
+   "correcta": 1,
+   "explicacion": "Un incendio con personas bloqueadas está en lo alto de la escala de valores y justifica más exigencia de rapidez, pero esa valoración se hace siempre dentro de los límites de la Seguridad Vial. La a) rompe ese límite por haber personas en peligro y la c) niega que el conductor deba valorar la naturaleza del servicio, que es justo lo que se le pide.",
+   "cita": "Esa diferencia debe ser valorada por el conductor a la hora del traslado, pero siempre dentro de los límites de la Seguridad Vial"
+  },
+  {
+   "id": "C031-0199",
+   "nodo": "10.6",
+   "pregunta": "Según el artículo 383 del Código Penal, para que la negativa a someterse a las pruebas sea delito el conductor debe haber sido:",
+   "opciones": [
+    "Requerido por la autoridad judicial",
+    "Requerido por un agente de la autoridad",
+    "Implicado en un accidente con víctimas"
+   ],
+   "correcta": 1,
+   "explicacion": "El tipo exige que el conductor haya sido «requerido por un agente de la autoridad».",
+   "cita": "El conductor que, requerido por un agente de la autoridad, se negare a someterse a las pruebas legalmente establecidas"
+  }
+ ],
+ "11": [
+  {
+   "id": "C033-0224",
+   "nodo": "11.2",
+   "pregunta": "El límite de llenado del depósito de GLP es del:",
+   "opciones": [
+    "80% de la capacidad del depósito.",
+    "85% de la capacidad del depósito.",
+    "90% de la capacidad del depósito."
+   ],
+   "correcta": 0,
+   "explicacion": "El depósito de GLP solo se llena hasta el 80 % de su capacidad, dejando espacio para la expansión del gas. El 85 % de la b) y el 90 % de la c) no corresponden a ningún valor previsto.",
+   "cita": "con LÍMITE DE LLENADO DEL 80% de la capacidad del depósito"
+  },
+  {
+   "id": "C033-0034",
+   "nodo": "11.1",
+   "pregunta": "El sistema de encendido se define como el sistema de producción y distribución de:",
+   "opciones": [
+    "La chispa de alta tensión necesaria en la bujía.",
+    "La corriente de baja tensión necesaria en la bobina.",
+    "El combustible necesario en el carburador."
+   ],
+   "correcta": 0,
+   "explicacion": "El encendido produce y reparte la chispa de alta tensión que salta en la bujía. La b) se queda en la baja tensión, que es la de la batería que la bobina transforma; la c) describe la función del sistema de alimentación, no la del encendido.",
+   "cita": "Sistema de producción y distribución de la CHISPA DE ALTA TENSIÓN necesaria en la BUJÍA"
+  },
+  {
+   "id": "C033-0454",
+   "nodo": "11.2",
+   "pregunta": "Un vehículo usa el motor eléctrico a velocidades bajas y el térmico a velocidades altas, reutilizando la energía del térmico para recargar la batería. Es un híbrido:",
+   "opciones": [
+    "Paralelo.",
+    "En serie.",
+    "Combinado."
+   ],
+   "correcta": 2,
+   "explicacion": "El dato que decide es el reparto por velocidad: eléctrico en bajas, térmico en altas y el térmico recargando la batería, que es el funcionamiento conjunto del híbrido combinado. En el paralelo de la a) el térmico manda siempre y el eléctrico solo ayuda en arrancadas y aceleraciones; en el de serie de la b) mueve el coche solo el eléctrico.",
+   "cita": "el eléctrico a VELOCIDADES BAJAS, el térmico a ALTAS, reutilizando la energía del térmico para RECARGAR la batería"
+  },
+  {
+   "id": "C033-0142",
+   "nodo": "11.1",
+   "pregunta": "En el common rail, el gasóleo se aspira del depósito a una bomba de alta presión que lo envía a:",
+   "opciones": [
+    "Un conducto común para todos los inyectores.",
+    "Una bomba unitaria por cada cilindro.",
+    "Un inyector bomba instalado en la culata."
+   ],
+   "correcta": 0,
+   "explicacion": "En el common rail la bomba de alta presión llena un conducto común (rail) del que beben todos los inyectores. La b) describe el sistema UPS, con una bomba por cilindro, y la c) el UIS o inyector bomba, montado en la culata.",
+   "cita": "El gasóleo se aspira del depósito a una BOMBA DE ALTA PRESIÓN que lo envía a un CONDUCTO COMÚN PARA TODOS LOS INYECTORES."
+  },
+  {
+   "id": "C033-0080",
+   "nodo": "11.1",
+   "pregunta": "En un motor, el árbol de levas:",
+   "opciones": [
+    "Abre y cierra las válvulas y va siempre en la tapa de cilindros.",
+    "Regula el giro del cigüeñal y va unido al embrague.",
+    "Abre y cierra las válvulas; va en el lateral o en la tapa de cilindros."
+   ],
+   "correcta": 2,
+   "explicacion": "El árbol de levas es el encargado de abrir y cerrar las válvulas, y su posición admite dos variantes: en el lateral o en la tapa de cilindros (a la cabeza), simple o doble. La a) lo fija «siempre» en la culata, olvidando la posición lateral; la b) mezcla la función del volante de inercia y su unión con el embrague.",
+   "cita": "- ÁRBOL DE LEVAS: abre y cierra las válvulas; puede ir en el lateral o en la tapa de cilindros (a la cabeza), doble o simple."
+  }
+ ],
+ "12": [
+  {
+   "id": "C035-0038",
+   "nodo": "12.7",
+   "pregunta": "En la BUL T-51, la manguera en plegado americano se encuentra en:",
+   "opciones": [
+    "El armario 5",
+    "El armario 4",
+    "El cofre 5"
+   ],
+   "correcta": 1,
+   "explicacion": "La manguera en plegado americano va en el armario 4 de la BUL T-51, junto al monitor, dos ERA y la saca de incendio de piso. El armario 5 de la a) lleva mangueras con devanaderas y la lanza de cortina, y el cofre 5 de la c), solo mangueras.",
+   "cita": "extintores; manguera en plegado americano; saca de incendio de piso"
+  },
+  {
+   "id": "C035-0073",
+   "nodo": "12.7",
+   "pregunta": "En la BNP T-50, la válvula de pie (alcachofa) se ubica en:",
+   "opciones": [
+    "El armario 2",
+    "El techo",
+    "El armario 1"
+   ],
+   "correcta": 0,
+   "explicacion": "La válvula de pie de la BNP T-50 está en el armario 2, con conos, trípode y foco, aunque los mangotes vayan en el techo. El techo de la b) solo lleva bidones de espumógeno, mangotes y escalera corredera, y el armario 1 de la c), lanzas, mangueras y monitor.",
+   "cita": "ARMARIO 2: bifurcaciones; conos; trípode; válvula de pie (alcachofa); foco; alargadera eléctrica; BARRETA Y HACHA; caja de herramientas; EQUIPOS ERA (2); botellas de aire."
+  },
+  {
+   "id": "C035-0072",
+   "nodo": "12.7",
+   "pregunta": "En la BNP T-50, la barreta y el hacha se encuentran en:",
+   "opciones": [
+    "El armario 1",
+    "El techo",
+    "El armario 2"
+   ],
+   "correcta": 2,
+   "explicacion": "Barreta y hacha están en el armario 2 de la BNP T-50, con la caja de herramientas, el foco y los dos ERA del vehículo. El armario 1 de la a) lleva el material hidráulico y el monitor, y el techo de la b), bidones de espumógeno, mangotes y escalera corredera.",
+   "cita": "foco; alargadera eléctrica; BARRETA Y HACHA; caja de herramientas; EQUIPOS ERA (2); botellas de aire."
+  },
+  {
+   "id": "C035-0085",
+   "nodo": "12.7",
+   "pregunta": "¿Qué armarios de la BUP T-32 contienen solo mangueras (y devanaderas)?",
+   "opciones": [
+    "El 3 y el 4",
+    "El 5 y el 6",
+    "El 3 y el 5"
+   ],
+   "correcta": 0,
+   "explicacion": "En la BUP T-32 los armarios 3 y 4 son exclusivamente de mangueras (el 3, también con devanaderas). El 5 y el 6 de la b) llevan además monitor, turbobomba, lanzas o proporcionador, y la c) incluye el armario 5, que no es solo de mangueras.",
+   "cita": "ARMARIO 3: mangueras y devanaderas de mangueras.\n\nARMARIO 4: mangueras."
+  },
+  {
+   "id": "C035-0046",
+   "nodo": "12.7",
+   "pregunta": "Entre las herramientas manuales del techo de la BUL T-51 figuran:",
+   "opciones": [
+    "Gancho remolachero y bichero",
+    "Cizalla y hacha",
+    "Gancho remolachero y cizalla"
+   ],
+   "correcta": 0,
+   "explicacion": "Techo: herramientas manuales (gancho remolachero, BICHERO…); cizalla y hacha van en el armario 2; gancho y cizalla, en el techo de la BRP T-37.",
+   "cita": "TECHO: ESCALERAS PLEGABLES; herramientas manuales (gancho remolachero, BICHERO…); mangotes de aspiración; GATO DEL VEHÍCULO."
+  }
+ ],
+ "13": [
+  {
+   "id": "C036-0017",
+   "nodo": "13.3",
+   "pregunta": "La «bolsa de bombero ratón» del FSV S-9 se encuentra en:",
+   "opciones": [
+    "El armario 5",
+    "La cabina",
+    "El cofre 1"
+   ],
+   "correcta": 1,
+   "explicacion": "La bolsa de bombero ratón, uno de los elementos únicos del FSV S-9, va en la cabina. La a), armario 5, guarda eslingas de carraca, cuerdas y pasta tapafugas, y la c), cofre 1, los estampidores LUKAS, el apoyo escalonado y la mini cizalla.",
+   "cita": "llave de corte de gas; sacos de cadáveres; BOLSA DE BOMBERO RATÓN."
+  },
+  {
+   "id": "C036-0074",
+   "nodo": "13.4",
+   "pregunta": "¿Cuál de los siguientes elementos NO figura en el techo de la AEA E-14?",
+   "opciones": [
+    "Bichero",
+    "Rollo de alambre",
+    "Bidón de gasolina"
+   ],
+   "correcta": 1,
+   "explicacion": "El rollo de alambre no va en el techo sino en el armario 3, con calces, conos y extintores; por eso la b) es la que no figura. El bichero de la a) y el bidón de gasolina de la c) sí están en el techo.",
+   "cita": "TECHO: BICHERO; bidón de gasolina; CAMILLA NIDO PLEGABLE Y PLATAFORMA; escaleras; generador eléctrico con prolongador de escape; MONITOR; lanza y manguera corta en el cajón de la cesta."
+  },
+  {
+   "id": "C036-0007",
+   "nodo": "13.1",
+   "pregunta": "Respecto al bloqueo diferencial de las autoescalas, ¿cuál de ellas NO lo lleva?",
+   "opciones": [
+    "E-7",
+    "E-12",
+    "E-15"
+   ],
+   "correcta": 0,
+   "explicacion": "El bloqueo diferencial es común a las autoescalas con una sola excepción, la E-7, que lleva en cambio bloqueo longitudinal y transversal. La b), E-12, y la c), E-15, sí lo llevan, como el resto de la flota.",
+   "cita": "lanzamiento de agua máximo a 70º y bloqueo diferencial, salvo la E-7."
+  },
+  {
+   "id": "C036-0020",
+   "nodo": "13.3",
+   "pregunta": "En el FSV S-9, el plástico de protección de víctimas, el gato y las botellas de aire están en:",
+   "opciones": [
+    "El armario 6",
+    "La cabina",
+    "El techo"
+   ],
+   "correcta": 1,
+   "explicacion": "Plástico de protección de víctimas, botellas de aire y gato forman parte de la cabina, junto a la llave de corte de gas y los sacos de cadáveres. El armario 6 de la a) también lleva botellas de aire, pero no el gato ni el plástico, y el techo de la c) guarda camilla, escaleras, puntales y tablones.",
+   "cita": "plástico de protección de víctimas; botellas de aire; gato; llave de corte de gas; sacos de cadáveres; BOLSA DE BOMBERO RATÓN."
+  },
+  {
+   "id": "C036-0019",
+   "nodo": "13.3",
+   "pregunta": "Entre el material de cabina del FSV S-9 figuran:",
+   "opciones": [
+    "Rachet rope, sobre de nipones y bridas",
+    "Rachet rope, cizalla aislante y bridas",
+    "Sobre de nipones, pértiga de catenaria y bridas"
+   ],
+   "correcta": 0,
+   "explicacion": "Rachet rope, sobre de nipones y bridas van seguidos en la cabina del FSV S-9. La b) mete la cizalla aislante, que es del armario 4, el eléctrico, y la c) la pértiga de catenaria, que va en el techo.",
+   "cita": "CABINA: mando cabestrante; cinta americana y de balizar; rachet rope; sobre de nipones; bridas; guantes de nitrilo; caja de llaves de ascensor; collarines; mantas térmicas; mascarillas; EQUIPOS ERA (5); DESCONECTADOR DE VEHÍCULOS ELÉCTRICOS; plástico de protección de víctimas; botellas de aire; gato; llave de corte de gas; sacos de cadáveres; BOLSA DE BOMBERO RATÓN."
+  }
+ ],
+ "14": [
+  {
+   "id": "C037-0081",
+   "nodo": "14.3",
+   "pregunta": "En la combustión del metano, CH₄ + X O₂ → CO₂ + 2 H₂O + ΔE, el valor de X es:",
+   "opciones": [
+    "1",
+    "3",
+    "2"
+   ],
+   "correcta": 2,
+   "explicacion": "Para quemar una molécula de metano hacen falta 2 de oxígeno: CH₄ + 2 O₂ da CO₂ y 2 H₂O, y así cuadran los 4 oxígenos de los productos (2 en el CO₂ y 2 en el agua). Con 1 de la a) faltan oxígenos y con 3 de la b) sobran.",
+   "cita": "METANO: CH₄ + 2 O₂ → CO₂ + 2 H₂O + ΔE."
+  },
+  {
+   "id": "C037-0123",
+   "nodo": "14.4",
+   "pregunta": "Los combustibles se clasifican por afinidades con la finalidad de:",
+   "opciones": [
+    "Determinar la tasa de calor liberado del incendio",
+    "Calcular los límites de inflamabilidad",
+    "Elegir el agente extintor o el método de extinción"
+   ],
+   "correcta": 2,
+   "explicacion": "Los combustibles se agrupan por afinidades para decidir qué agente extintor o qué método de extinción conviene en cada caso. La a), la tasa de calor liberado, sirve para medir el tamaño del incendio, y la b), los límites de inflamabilidad, no es la finalidad de esta clasificación.",
+   "cita": "Se clasifican los combustibles por afinidades para elegir AGENTE EXTINTOR o MÉTODO DE EXTINCIÓN."
+  },
+  {
+   "id": "C037-0144",
+   "nodo": "14.5",
+   "pregunta": "Los tres factores que condicionan los productos determinan si la oxidación:",
+   "opciones": [
+    "Es endotérmica o exotérmica",
+    "Es con llama o sin llama",
+    "Es completa, incompleta o se detiene"
+   ],
+   "correcta": 2,
+   "explicacion": "Tipo de combustión, aire disponible y retardantes químicos deciden si la oxidación es completa, incompleta o se detiene, y de ahí qué productos salen. La a) habla de endotérmica o exotérmica, cuando toda combustión es exotérmica, y la b) de llama o sin llama, que es parte de uno de los factores, no su efecto.",
+   "cita": "Determinan si la oxidación es completa, incompleta o se detiene."
+  },
+  {
+   "id": "C037-0312",
+   "nodo": "14.8",
+   "pregunta": "El enfriamiento consiste en:",
+   "opciones": [
+    "Disminuir el oxígeno aportado al incendio",
+    "Separar el combustible del incendio",
+    "Restar calor/energía de las llamas y/o del combustible"
+   ],
+   "correcta": 2,
+   "explicacion": "El enfriamiento quita energía a las llamas, al combustible o a ambos hasta que no queda calor suficiente para mantener la combustión. La a) describe la sofocación, que actúa sobre el oxígeno; la b) describe la eliminación del combustible, que lo separa del incendio.",
+   "cita": "ENFRIAMIENTO: restar calor/energía de las llamas y/o del combustible."
+  },
+  {
+   "id": "C037-0051",
+   "nodo": "14.2",
+   "pregunta": "La combustión latente genera grandes cantidades de productos de pirólisis que:",
+   "opciones": [
+    "Se oxidan todos a la vez",
+    "No llegan a ser combustibles",
+    "No se oxidan todos a la vez"
+   ],
+   "correcta": 2,
+   "explicacion": "La combustión latente produce muchos productos de pirólisis y, al faltar oxígeno, no se oxidan todos a la vez; por eso quedan gases que pueden inflamarse después. La a) dice lo contrario, y la b) los presenta como no combustibles, cuando precisamente pueden desplazarse e inflamarse en otro lugar.",
+   "cita": "Genera grandes cantidades de productos de pirólisis que no se oxidan todos a la vez."
+  }
+ ],
+ "15": [
+  {
+   "id": "C039-0041",
+   "nodo": "15.1",
+   "pregunta": "Como norma general, el orden de la velocidad de propagación, de MAYOR a MENOR, es:",
+   "opciones": [
+    "Lateral horizontal, ascendente, descendente",
+    "Ascendente, descendente, lateral horizontal",
+    "Ascendente, lateral horizontal, descendente"
+   ],
+   "correcta": 2,
+   "explicacion": "Las llamas suben mucho más deprisa de lo que avanzan en horizontal, y en horizontal más que hacia abajo: ascendente, lateral horizontal, descendente. La a) coloca la horizontal por delante de la ascendente; la b) pone la descendente por delante de la horizontal, cuando es la más lenta.",
+   "cita": "Norma general: la propagación ASCENDENTE es mucho más rápida que la LATERAL HORIZONTAL, y esta más que la DESCENDENTE."
+  },
+  {
+   "id": "C039-0185",
+   "nodo": "15.3",
+   "pregunta": "La auto-ignición de los gases al abrir una puerta en un incendio controlado por ventilación se produce:",
+   "opciones": [
+    "En la mayoría de los casos",
+    "Siempre que el recinto esté cerrado",
+    "En raras ocasiones"
+   ],
+   "correcta": 2,
+   "explicacion": "La autoinflamación de los gases al abrir es poco frecuente, porque exige temperaturas altas, habitualmente de 500 a 600 °C. La a) la presenta como lo habitual y la b) añade un «siempre» que no se sostiene, pues un recinto cerrado no basta si los gases no están lo bastante calientes.",
+   "cita": "En RARAS OCASIONES los gases se auto-inflaman, p. ej. al ABRIR UNA PUERTA; necesitan temperatura ALTA, habitualmente 500 a 600 °C (supera la «temperatura de ignición térmica»)."
+  },
+  {
+   "id": "C039-0126",
+   "nodo": "15.2",
+   "pregunta": "A la llegada de las dotaciones, en el escenario habitual es muy importante determinar:",
+   "opciones": [
+    "La temperatura exacta del cojín",
+    "Si el incendio está controlado por el combustible o por la ventilación",
+    "El tipo de llama, premezclada o de difusión"
+   ],
+   "correcta": 1,
+   "explicacion": "A la llegada de las dotaciones, lo decisivo es saber si el incendio está controlado por el combustible o por la ventilación, porque de ello depende cómo actuar. La a) y la c) son datos concretos (temperatura del cojín, tipo de llama) que no condicionan la actuación como lo hace el régimen.",
+   "cita": "Escenario HABITUAL a la llegada de las dotaciones: es entonces muy importante determinar si el incendio está controlado por el combustible o por la ventilación, porque condiciona la actuación."
+  },
+  {
+   "id": "C039-0196",
+   "nodo": "15.4",
+   "pregunta": "Un incendio sofocado en un recinto mediano cerrado puede, según el oxígeno disponible:",
+   "opciones": [
+    "Autoextinguirse o arder muy lentamente",
+    "Pasar a flashover o a backdraught",
+    "Arder más rápido por la acumulación de calor"
+   ],
+   "correcta": 0,
+   "explicacion": "En un recinto mediano cerrado o con pocas aberturas, el incendio se sofoca y queda controlado por la ventilación, de modo que se autoextingue o arde muy lentamente según el oxígeno. La b) y la c) suponen un desarrollo más intenso, que no es compatible con un fuego sofocado por falta de oxígeno.",
+   "cita": "puede AUTOEXTINGUIRSE o arder MUY LENTAMENTE según el oxígeno."
+  },
+  {
+   "id": "C039-0111",
+   "nodo": "15.2",
+   "pregunta": "¿Cuál NO es una de las etapas de Walton y Thomas?",
+   "opciones": [
+    "Flashover",
+    "Pulsación",
+    "Decaimiento"
+   ],
+   "correcta": 1,
+   "explicacion": "Las cinco son ignición, crecimiento, flashover, incendio totalmente desarrollado y decaimiento.",
+   "cita": "IGNICIÓN · CRECIMIENTO · FLASHOVER · INCENDIO TOTALMENTE DESARROLLADO · DECAIMIENTO."
+  }
+ ],
+ "16": [
+  {
+   "id": "C041-0217",
+   "nodo": "16.3",
+   "pregunta": "En los ensayos del NIST sobre VPP, ¿qué efecto tuvo el ventilador sobre el pasillo?",
+   "opciones": [
+    "Creó pronto condiciones soportables, invirtiendo el flujo del pasillo",
+    "Creó condiciones soportables solo tras consumirse el combustible",
+    "Empeoró el pasillo, llevando los gases hacia él hasta pararse"
+   ],
+   "correcta": 0,
+   "explicacion": "El ventilador mejoró el pasillo casi de inmediato: al invertir el flujo y empujarlo hacia la ventana, las condiciones se hicieron soportables poco después de arrancar y los bomberos pudieron extinguir sin problemas. La b) retrasa la mejora hasta consumirse el combustible y la c) atribuye a la VPP el efecto contrario, llevar los gases al pasillo.",
+   "cita": "El ventilador creó condiciones SOPORTABLES poco después de arrancar, INVIRTIENDO el flujo del pasillo hacia la ventana; los bomberos extinguieron sin problemas."
+  },
+  {
+   "id": "C040-0270",
+   "nodo": "16.2",
+   "pregunta": "El efecto de extinguir directamente el foco es:",
+   "opciones": [
+    "Enfría el material e interrumpe la emisión de gases inflamables; es muy efectiva con pocos objetos y buena accesibilidad",
+    "Enfría los gases del cojín y eleva el plano neutro; es muy efectiva con muchos objetos y poca accesibilidad",
+    "Sofoca el incendio por la sobrepresión del vapor generado; es muy efectiva en recintos cerrados y sin víctimas"
+   ],
+   "correcta": 0,
+   "explicacion": "Al mojar el combustible, el ataque directo lo enfría y corta la emisión de gases inflamables, y rinde mejor con pocos objetos y buen acceso. La b) toma efectos de la técnica 3D (enfriar el cojín, elevar el plano neutro) e invierte las condiciones; la c) describe la sofocación por sobrepresión de la técnica de generación de vapor.",
+   "cita": "EFECTO: enfría el material e interrumpe la emisión de gases inflamables; muy efectiva con POCOS OBJETOS y buena accesibilidad."
+  },
+  {
+   "id": "C040-0199",
+   "nodo": "16.1",
+   "pregunta": "Si se ventila un recinto contiguo con gases acumulados, el factor más peligroso de todos es:",
+   "opciones": [
+    "El agua pulverizada",
+    "Provocar chispas",
+    "La entrada de aire"
+   ],
+   "correcta": 1,
+   "explicacion": "Al ventilar un recinto contiguo con gases acumulados, lo más peligroso es provocar chispas, porque una fuente de ignición mínima basta para inflamar la mezcla. El agua pulverizada (a) es poco eficaz pero no es el riesgo principal, y la entrada de aire (c) es justo lo que se busca al ventilar.",
+   "cita": "Si se ventila, NO PROVOCAR CHISPAS, el factor más peligroso de todos; practicar un agujero puede ser difícil."
+  },
+  {
+   "id": "C041-0173",
+   "nodo": "16.3",
+   "pregunta": "Un mando coloca un ventilador de VPP en el acceso a una vivienda, pero no se practica ninguna abertura de escape. ¿Qué ocurrirá?",
+   "opciones": [
+    "El incendio se extinguirá por la sobrepresión",
+    "No saldrán humo ni calor: falta la abertura de escape",
+    "Los gases saldrán por el acceso a mayor velocidad"
+   ],
+   "correcta": 1,
+   "explicacion": "La salida de humo y calor se produce por la abertura de escape gracias a la diferencia de presión; sin ella no hay evacuación.",
+   "cita": "una ABERTURA DE ESCAPE (ventana, techo) permite la salida por la diferencia de presión"
+  },
+  {
+   "id": "C041-0109",
+   "nodo": "16.2",
+   "pregunta": "Según la lista de consideraciones, los gases del techo deben observarse:",
+   "opciones": [
+    "Solo enfrente y encima",
+    "Enfrente y a ras de suelo",
+    "Enfrente, encima y detrás"
+   ],
+   "correcta": 2,
+   "explicacion": "Los gases del techo se vigilan en tres direcciones: enfrente, encima y también detrás, para no dejar a la espalda gases que puedan reinflamarse. La a) excluye con «solo» precisamente la parte de detrás y la b) cambia la observación del techo por el nivel del suelo.",
+   "cita": "observar los gases del techo enfrente, encima y DETRÁS · comunicación constante · avance con estos principios"
+  }
+ ],
+ "17": [
+  {
+   "id": "C043-0234",
+   "nodo": "17.7",
+   "pregunta": "Se plantea atacar con extintores de polvo un incendio plenamente desarrollado en un almacén. Esta opción:",
+   "opciones": [
+    "No es adecuada: los polvos solo sirven para fuegos en fase de conato",
+    "Es adecuada por su gran rapidez de actuación sobre las llamas",
+    "Es adecuada si se emplea polvo polivalente antibrasa"
+   ],
+   "correcta": 0,
+   "explicacion": "El polvo solo es eficaz en fuegos de volumen limitado, en fase de conato; un incendio desarrollado lo supera. La b) se basa en su rapidez, que no compensa esa limitación, y la c) confunde la capacidad antibrasa (sirve para clase A) con poder atacar un fuego grande.",
+   "cita": "SÓLO SIRVEN PARA FUEGOS LIMITADOS EN VOLUMEN (FUEGOS EN FASE DE CONATO), por lo que son EXCELENTES PARA EL INICIO DE UN INCENDIO"
+  },
+  {
+   "id": "C042-0216",
+   "nodo": "17.3",
+   "pregunta": "En cuanto a la jerarquía de mecanismos de los polvos, indique la INCORRECTA:",
+   "opciones": [
+    "La sofocación es el mecanismo principal en el polvo ABC",
+    "La inhibición es el mecanismo principal",
+    "La sofocación es un mecanismo secundario"
+   ],
+   "correcta": 0,
+   "explicacion": "La inhibición es el principal; la sofocación es secundaria, aunque más relevante en el ABC.",
+   "cita": "SOFOCACIÓN (secundario): desplazan el oxígeno del aire de la zona de combustión"
+  },
+  {
+   "id": "C042-0290",
+   "nodo": "17.4",
+   "pregunta": "Al extraerlo del recipiente, el CO2:",
+   "opciones": [
+    "Se convierte en gas y desprende gran cantidad de calor",
+    "Se convierte en gas y absorbe gran cantidad de calor",
+    "Permanece líquido y absorbe calor"
+   ],
+   "correcta": 1,
+   "explicacion": "Al salir del recipiente el CO2 pasa de líquido a gas y en ese cambio absorbe gran cantidad de calor, que es lo que produce su efecto de enfriamiento. La a) invierte el proceso (desprender en vez de absorber) y la c) niega el cambio de estado: al extraerlo se convierte en gas.",
+   "cita": "- Al extraerlo se convierte en gas y ABSORBE GRAN CANTIDAD DE CALOR."
+  },
+  {
+   "id": "C043-0260",
+   "nodo": "17.8",
+   "pregunta": "Tras extinguir con CO2 un fuego en un pequeño almacén, el gas comienza a disiparse. ¿Qué conviene hacer?",
+   "opciones": [
+    "Finalizar la extinción con polvo polivalente",
+    "Finalizar la extinción enfriando con agua",
+    "Nada, porque al no dejar residuos no hay reignición"
+   ],
+   "correcta": 1,
+   "explicacion": "El CO2 tiene peligro de reignición al disiparse, por lo que conviene finalizar la extinción enfriando con agua.",
+   "cita": "Tiene PELIGRO DE REIGNICIÓN al disiparse; conviene FINALIZAR LA EXTINCIÓN ENFRIANDO CON AGUA"
+  },
+  {
+   "id": "C043-0109",
+   "nodo": "17.5",
+   "pregunta": "El agua tampoco es adecuada para extinguir:",
+   "opciones": [
+    "Líquidos hidrosolubles más densos que el agua",
+    "Líquidos no hidrosolubles más densos que el agua",
+    "Líquidos no hidrosolubles menos densos que el agua, que flotan en ella"
+   ],
+   "correcta": 2,
+   "explicacion": "Gasolina, gasóleo o aceites no se mezclan con el agua y son menos densos, así que flotan sobre ella y el agua no consigue apagarlos. La a) y la b) cambian alguna de esas dos condiciones: un líquido hidrosoluble o más denso no flota encima, que es lo que impide la extinción.",
+   "cita": "Tampoco es adecuada para la extinción de LÍQUIDOS NO HIDROSOLUBLES MENOS DENSOS QUE EL AGUA, que flotan en ella (GASOLINA, GASÓLEO, ACEITES, etc.)"
+  }
+ ],
+ "18": [
+  {
+   "id": "C046-0023",
+   "nodo": "18.9",
+   "pregunta": "Indique la afirmación INCORRECTA sobre el uso del generador de espuma:",
+   "opciones": [
+    "El espacio que se vaya a llenar debe permanecer cerrado para que no escape la espuma.",
+    "El espacio que se vaya a llenar de espuma debe estar suficientemente ventilado.",
+    "La abertura de ventilación ha de estar más elevada que el nivel previsto de la espuma."
+   ],
+   "correcta": 0,
+   "explicacion": "El espacio que se vaya a llenar de espuma debe estar suficientemente ventilado, con la abertura por encima del nivel previsto de la espuma.",
+   "cita": "PRECAUCIÓN: el espacio que se vaya a llenar de espuma debe estar SUFICIENTEMENTE VENTILADO"
+  },
+  {
+   "id": "C046-0184",
+   "nodo": "18.13",
+   "pregunta": "Los tapafugas también se llaman:",
+   "opciones": [
+    "Camisas de manguera.",
+    "Racores ciegos.",
+    "Muñequeras de racor."
+   ],
+   "correcta": 0,
+   "explicacion": "Tapafugas y camisas de manguera son el mismo accesorio: una pieza de cuero o caucho tipo muñequera que envuelve una manguera perforada. La b), racores ciegos, son tapones sin salida para el extremo de la manguera, y la c) inventa unas muñequeras de racor que no existen como accesorio.",
+   "cita": "También llamadas CAMISAS DE MANGUERA."
+  },
+  {
+   "id": "C046-0037",
+   "nodo": "18.10",
+   "pregunta": "Un bombero intercala el proporcionador en la línea en sentido contrario al de la flecha. ¿Qué ocurre?",
+   "opciones": [
+    "No funcionaría.",
+    "Funcionaría, pero con menor dosificación.",
+    "Funcionaría, pero con mayor pérdida de carga."
+   ],
+   "correcta": 0,
+   "explicacion": "Los proporcionadores llevan una flecha que indica el sentido de colocación; si se colocan al revés, no funcionan.",
+   "cita": "LLEVAN UNA FLECHA QUE INDICA EL SENTIDO EN EL QUE DEBEN SER COLOCADOS, YA QUE SI SE COLOCAN AL REVÉS NO FUNCIONARÍAN."
+  },
+  {
+   "id": "C045-0173",
+   "nodo": "18.4",
+   "pregunta": "El adaptador formado por un trozo corto de manguera con dos racores diferentes se usó mucho en las colaboraciones entre cuerpos de bomberos hasta la entrada en vigor del:",
+   "opciones": [
+    "RD 842/1982",
+    "RD 824/1992",
+    "RD 824/1982"
+   ],
+   "correcta": 2,
+   "explicacion": "Ese sistema se usó hasta la entrada en vigor del RD 824/1982, que normalizó el racor.",
+   "cita": "este sistema se usó mucho en las colaboraciones entre cuerpos de bomberos HASTA LA ENTRADA EN VIGOR DEL RD 824/1982."
+  },
+  {
+   "id": "C045-0389",
+   "nodo": "18.8",
+   "pregunta": "Señale la INCORRECTA sobre la lanza tipo pistola:",
+   "opciones": [
+    "Es de 25 mm de diámetro",
+    "Puede trabajar en media presión con manguera de 45 mm",
+    "Su ergonomía facilita un buen control"
+   ],
+   "correcta": 1,
+   "explicacion": "La lanza tipo pistola trabaja siempre en alta presión, por encima de 18 atmósferas, así que la b), que la sitúa en media presión con manguera de 45 mm, es la falsa. La a) es cierta (25 mm de diámetro) y la c) también: su ergonomía facilita un buen control.",
+   "cita": "Son lanzas de 25 mm de diámetro que SIEMPRE TRABAJAN EN ALTA PRESIÓN."
+  }
+ ],
+ "19": [
+  {
+   "id": "C047-0008",
+   "nodo": "19.1",
+   "pregunta": "Indique la afirmación INCORRECTA sobre el aparato respiratorio como intercambiador ideal:",
+   "opciones": [
+    "La membrana de separación aire-sangre es muy delgada.",
+    "Al ser el aporte de O₂ proporcional al consumo, no necesita mecanismo regulador.",
+    "El aire inspirado se limpia en las vías aéreas superiores."
+   ],
+   "correcta": 1,
+   "explicacion": "Que el aporte de O₂ sea proporcional al consumo es justo lo que obliga a tener un mecanismo regulador, así que la b) invierte la consecuencia y es la falsa. La a) es cierta (membrana aire-sangre muy delgada) y la c) también: el aire se limpia, humedece y templa en las vías aéreas superiores.",
+   "cita": "4) El aporte de oxígeno es PROPORCIONAL a su consumo, lo que requiere un MECANISMO REGULADOR."
+  },
+  {
+   "id": "C049-0146",
+   "nodo": "19.3",
+   "pregunta": "A MEDIO RENDIMIENTO los 1.500 litros dan 30 minutos, con un consumo de:",
+   "opciones": [
+    "40 l/min.",
+    "50 l/min.",
+    "90 l/min."
+   ],
+   "correcta": 1,
+   "explicacion": "Para que 1.500 litros duren 30 minutos el consumo ha de ser de 50 l/min, el de medio rendimiento. Los 90 l/min de la c) son el consumo de alto rendimiento (16 minutos) y los 40 l/min de la a) son los valores normales citados para el equipo de rescate, no este ejemplo.",
+   "cita": "a MEDIO RENDIMIENTO, con 50 l/min, 1.500/50 = 30 MINUTOS"
+  },
+  {
+   "id": "C048-0309",
+   "nodo": "19.2",
+   "pregunta": "La capucha de rescate está homologada:",
+   "opciones": [
+    "CE 0088 según EN 137",
+    "CE según EN 149:2001",
+    "CE 0088 según EN 1146"
+   ],
+   "correcta": 2,
+   "explicacion": "La capucha de rescate está homologada con el marcado CE 0088 conforme a la EN 1146, la norma de los equipos de escape. La a) conserva el CE 0088 pero cambia la norma, y la b) cita otra norma con otro marcado; ninguna de las dos es la que se aplica a este equipo.",
+   "cita": "homologación CE 0088 según EN 1146"
+  },
+  {
+   "id": "C047-0010",
+   "nodo": "19.1",
+   "pregunta": "En el árbol bronquial cada bronquio se divide en:",
+   "opciones": [
+    "Tres ramas hijas, y así sucesivamente.",
+    "Dos ramas hijas, y así sucesivamente.",
+    "Un número variable de ramas según el lóbulo pulmonar."
+   ],
+   "correcta": 1,
+   "explicacion": "La ramificación del árbol bronquial es dicotómica: cada bronquio da dos ramas hijas, y cada una de ellas otras dos, durante unas 23 generaciones. La a) habla de tres ramas y la c) de un número variable según el lóbulo, ninguno de los cuales responde a esa división regular en dos.",
+   "cita": "Cada bronquio se divide en DOS RAMAS HIJAS, y así sucesivamente."
+  },
+  {
+   "id": "C049-0198",
+   "nodo": "19.3",
+   "pregunta": "En la zona de reposición de ERA se usan lonas para:",
+   "opciones": [
+    "Señalizar el límite de la zona caliente.",
+    "Proteger del calor al equipo S.O.S.",
+    "Ordenar las botellas y los equipos."
+   ],
+   "correcta": 2,
+   "explicacion": "En la zona de reposición, dentro de la zona logística, se separan botellas vacías y equipos usados de botellas llenas y equipos completos, y las lonas sirven para ordenarlos. La a) les da una función de balizamiento de la zona caliente y la b) de protección térmica, que no tienen.",
+   "cita": "2) ZONA LOGÍSTICA: REPOSICIÓN DE ERA (botellas vacías y equipos usados, botellas llenas y equipos completos; las LONAS ayudan a ordenar)"
+  }
+ ],
+ "20": [
+  {
+   "id": "C050-0133",
+   "nodo": "20.5",
+   "pregunta": "La I.P.F. 39 (boca de salida en planta) dispone de salida siamesa en forma de Y de:",
+   "opciones": [
+    "45 mm Ø, racor Barcelona.",
+    "70 mm Ø, racor Barcelona.",
+    "38 mm Ø, racor Barcelona."
+   ],
+   "correcta": 0,
+   "explicacion": "La boca de salida en planta (I.P.F. 39) tiene salida siamesa en Y de 45 mm con racor Barcelona, porque desde ella se conectan los tendidos interiores. Los 70 mm de la b) son los de la toma de fachada I.P.F. 41; los 38 mm de la c) son los del tendido de ataque, no los de la boca.",
+   "cita": "SALIDA SIAMESA EN FORMA DE Y DE 45 mm Ø, RACOR BARCELONA."
+  },
+  {
+   "id": "C050-0079",
+   "nodo": "20.3",
+   "pregunta": "El Oficial del Equipo 3 puede intervenir en el Equipo 4, en cesta de A.E.A., para:",
+   "opciones": [
+    "Salvamento o acceso por fachada para la extinción.",
+    "Ataque ofensivo exterior por iniciativa propia.",
+    "Colocar el ventilador en la fachada."
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando el Mando lo requiere en la cesta del Equipo 4, el Oficial del Equipo 3 interviene para rescatar o para acceder por fachada a extinguir. La b) habla de iniciativa propia, y el ataque ofensivo exterior solo se hace por orden del Jefe de la Intervención; la c) confunde con su función de poner el ventilador, que va en la puerta del inmueble.",
+   "cita": "en cesta de A.E.A., para salvamento o acceso por fachada para la extinción."
+  },
+  {
+   "id": "C050-0120",
+   "nodo": "20.4",
+   "pregunta": "¿Cuál de estas funciones NO corresponde al Subjefe de Intervención?",
+   "opciones": [
+    "Poner en funcionamiento el ventilador o presurizador.",
+    "Mantener contacto con agentes externos al servicio que participan en la intervención.",
+    "Realizar la inspección final."
+   ],
+   "correcta": 0,
+   "explicacion": "Poner en marcha el ventilador o presurizador corresponde al Oficial de Conductores, a indicación del Mando; el Subjefe da la indicación, pero no lo acciona. Por eso la a) es la que no le corresponde. La b) y la c) sí: mantiene contacto con agentes externos al servicio y hace la inspección final.",
+   "cita": "Mantiene contacto con los miembros de la intervención y con el resto de agentes externos al servicio que participan en ella."
+  },
+  {
+   "id": "C050-0205",
+   "nodo": "20.2",
+   "pregunta": "¿Qué elemento NO forma parte del equipamiento personal del personal sanitario del tren de ataque?",
+   "opciones": [
+    "EPI Nivel 1.",
+    "Chaleco de intervención.",
+    "Casco."
+   ],
+   "correcta": 0,
+   "explicacion": "Los sanitarios llevan mono polivalente, botas, casco, guantes de nitrilo, chaleco, radio, linterna y móvil; no EPI Nivel 1.",
+   "cita": "EQUIPAMIENTO: mono polivalente, botas, casco, guantes de nitrilo, chaleco de intervención"
+  },
+  {
+   "id": "C050-0016",
+   "nodo": "20.1",
+   "pregunta": "Aplicado al tren de ataque de incendio de piso, el EQUIPO 3 corresponde a:",
+   "opciones": [
+    "La A.E.A., formado por el Oficial y un Bombero.",
+    "La A.E.A., formado por dos Bomberos.",
+    "La B.U.L., formado por dos Bomberos."
+   ],
+   "correcta": 0,
+   "explicacion": "La A.E.A. aporta el Equipo 3 (Oficial y un Bombero) y el Equipo 4 (dos Bomberos).",
+   "cita": "A.E.A.: EQUIPO 3 (Oficial y un Bombero) y EQUIPO 4 (dos Bomberos)."
+  }
+ ],
+ "21": [
+  {
+   "id": "C051-0450",
+   "nodo": "21.1",
+   "pregunta": "¿Cuál NO es una medida de seguridad de la motorradial?",
+   "opciones": [
+    "Mantener las empuñaduras limpias y secas.",
+    "Valorar el uso de EPR ante gases tóxicos en lugares reducidos.",
+    "Transportar la máquina funcionando en tramos cortos."
+   ],
+   "correcta": 2,
+   "explicacion": "La motorradial nunca se transporta funcionando, ni siquiera en tramos cortos, por lo que la c) es la falsa. La a) y la b) sí son medidas previstas: empuñaduras limpias y secas para un buen agarre y valorar el EPR cuando hay gases tóxicos en lugares reducidos.",
+   "cita": "OTRAS MEDIDAS: empuñaduras limpias y secas"
+  },
+  {
+   "id": "C052-0076",
+   "nodo": "21.2",
+   "pregunta": "Antes de una intervención, un bombero detecta que el mango de un martillo está astillado. Debe:",
+   "opciones": [
+    "Lijar el mango in situ y continuar el trabajo",
+    "Retirarlo inmediatamente para repararlo o sustituirlo",
+    "Usarlo con guantes y comunicarlo en la próxima revisión periódica"
+   ],
+   "correcta": 1,
+   "explicacion": "Un mango astillado es una deficiencia, y ante cualquier deficiencia la herramienta se retira de inmediato para repararla o sustituirla. La a) improvisa una reparación in situ y sigue trabajando; la c) la sigue usando hasta la revisión periódica, cuando la retirada es inmediata.",
+   "cita": "si hay deficiencia, retirar inmediatamente para reparar o sustituir; REVISIONES PERIÓDICAS."
+  },
+  {
+   "id": "C052-0363",
+   "nodo": "21.2",
+   "pregunta": "¿En cuál de estos ámbitos NO se emplea el abrepuertas hidráulico?",
+   "opciones": [
+    "Rescates en incendios en hoteles",
+    "Rescates de accidentes en casas",
+    "Apertura de ascensores bloqueados"
+   ],
+   "correcta": 2,
+   "explicacion": "El abrepuertas se usa en rescates de accidentes e incendios en casas, hoteles y edificios comerciales; los ascensores tienen su llave específica.",
+   "cita": "en rescates de accidentes e incendios en casas, hoteles y edificios comerciales"
+  },
+  {
+   "id": "C053-0213",
+   "nodo": "21.1",
+   "pregunta": "Sobre la llave de ascensores, ¿cuál es INCORRECTA?",
+   "opciones": [
+    "Puede usarla cualquier persona si el ascensor está detenido",
+    "Es de acero inoxidable",
+    "Puede reiniciar el sistema o pasarlo a modo manual"
+   ],
+   "correcta": 0,
+   "explicacion": "Ninguna persona sin autorización debe usar la llave de ascensores, esté o no detenido el ascensor, por lo que la a) es la falsa. La b) es cierta (es de acero inoxidable) y la c) también: sirve para reiniciar el sistema o pasarlo a modo manual.",
+   "cita": "Ninguna persona sin autorización debe usarla; a veces se requiere que esté en un lugar conocido por el personal de emergencia."
+  },
+  {
+   "id": "C051-0323",
+   "nodo": "21.1",
+   "pregunta": "En los mantenimientos periódicos del equipo de oxicorte se verifica que las mangueras no tienen fugas en:",
+   "opciones": [
+    "Boquilla, inyector y cámara de mezcla.",
+    "Juntas, racores y grifos.",
+    "Manorreductores y botellas."
+   ],
+   "correcta": 1,
+   "explicacion": "La revisión periódica de las mangueras busca fugas en sus puntos de unión y cierre: juntas, racores y grifos. La a) enumera piezas internas del soplete, que no son de la manguera; la c) habla de manorreductores y botellas, que tienen sus propias pautas (limpios de grasa, verticales).",
+   "cita": "mantenimientos periódicos verificando que las MANGUERAS NO TIENEN FUGAS (juntas, racores y grifos)"
+  }
+ ],
+ "22": [
+  {
+   "id": "C055-0012",
+   "nodo": "22.2",
+   "pregunta": "En los ascensores hidráulicos, el cuarto-armario de máquinas puede estar alejado del hueco hasta:",
+   "opciones": [
+    "10 metros",
+    "15 metros",
+    "30 metros"
+   ],
+   "correcta": 1,
+   "explicacion": "En los hidráulicos el cuarto-armario suele estar a la altura del piso extremo inferior y puede quedar hasta a 15 m del hueco, lo que obliga a localizarlo antes de maniobrar. Los 10 m de la a) y los 30 m de la c) no corresponden a la distancia prevista.",
+   "cita": "En hidráulicos el cuarto-armario de máquinas está normalmente a nivel del PISO EXTREMO INFERIOR y puede estar HASTA 15 METROS del hueco."
+  },
+  {
+   "id": "C055-0179",
+   "nodo": "22.3",
+   "pregunta": "Al actuar sobre el techo de la cabina con la botonera de mantenimiento, hay que hacerlo con delicadeza porque:",
+   "opciones": [
+    "La cabina podría acuñarse por el peso",
+    "Se puede activar el limitador de velocidad",
+    "Los ruidos se amplifican dentro de la cabina"
+   ],
+   "correcta": 2,
+   "explicacion": "Desde el techo de la cabina hay que moverse con delicadeza porque cualquier ruido se amplifica dentro y puede alarmar a los atrapados. La a) y la b) atribuyen esa precaución a un acuñamiento o al limitador, que no son el motivo previsto.",
+   "cita": "actuar con delicadeza, los ruidos se amplifican dentro; conmutador de NORMAL a INSPECCIÓN; todas las puertas, incluida la de cabina, cerradas o la SERIE DE SEGURIDAD impide la maniobra)."
+  },
+  {
+   "id": "C054-0012",
+   "nodo": "22.1",
+   "pregunta": "Por lo general, los distintos tipos de situación en un rescate en ascensor se abordan:",
+   "opciones": [
+    "Cortando el suministro y usando cojines neumáticos",
+    "Moviendo la cabina y usando la llave de emergencia",
+    "Desplazando el contrapeso y usando la palanca de freno"
+   ],
+   "correcta": 1,
+   "explicacion": "La mayoría de situaciones de rescate en ascensor se resuelven combinando dos recursos: desplazar la cabina hasta un nivel útil y abrir con la llave de emergencia. La a) recurre a cojines neumáticos, propios de otros rescates, y la c) habla de mover el contrapeso y de una palanca de freno, que no es la técnica general.",
+   "cita": "Por lo general, MOVIENDO LA CABINA y usando la LLAVE DE EMERGENCIA se abordan los distintos tipos de situación."
+  },
+  {
+   "id": "C054-0396",
+   "nodo": "22.1",
+   "pregunta": "Según el tema 22 de la Escuela, los ascensores neumáticos funcionan:",
+   "opciones": [
+    "Mediante un pistón movido por aceite a presión",
+    "Aprovechando las diferencias de presión del aire en un entorno de vacío",
+    "Mediante una polea de tracción y cables"
+   ],
+   "correcta": 1,
+   "explicacion": "Los hidráulicos usan un grupo hidráulico y un pistón; los eléctricos, motor y polea de tracción.",
+   "cita": "Se aprovechan de la energía que se genera a través de las diferencias de presión del aire en un entorno de vacío."
+  },
+  {
+   "id": "C054-0263",
+   "nodo": "22.2",
+   "pregunta": "Indique la afirmación INCORRECTA sobre los ascensores hidráulicos:",
+   "opciones": [
+    "Su velocidad de cabina es baja, entre 0,1 y 1,75 m/s",
+    "Se usan donde hay problemas de espacio o de ruido",
+    "Se eligen cuando se necesita una velocidad de cabina elevada"
+   ],
+   "correcta": 2,
+   "explicacion": "El hidráulico es un ascensor de velocidad baja (de 0,1 a 1,75 m/s), así que no se elige para ir rápido: la c) es la falsa. La a) recoge bien su horquilla de velocidad y la b) sus motivos reales de uso, los problemas de espacio y el control del ruido.",
+   "cita": "La velocidad de la cabina es BAJA"
+  }
+ ],
+ "23": [
+  {
+   "id": "C057-0493",
+   "nodo": "23.4",
+   "pregunta": "¿Qué elementos reciben DIRECTAMENTE todas las acciones verticales?",
+   "opciones": [
+    "Los forjados o losas.",
+    "Las vigas.",
+    "Los pilares."
+   ],
+   "correcta": 0,
+   "explicacion": "Los forjados y losas, como elementos horizontales, son los que reciben de forma directa todas las acciones verticales. Las vigas de la b) las reciben ya de los forjados y los pilares de la c) están todavía más abajo en la cadena de transmisión.",
+   "cita": "HORIZONTALES: FORJADOS o LOSAS (a): reciben DIRECTAMENTE todas las acciones verticales"
+  },
+  {
+   "id": "C060-0134",
+   "nodo": "23.8",
+   "pregunta": "Los testigos de yeso para controlar fisuras han de ser muy finos, de:",
+   "opciones": [
+    "5 a 10 mm de espesor.",
+    "2 o 3 mm de espesor.",
+    "0,5 a 1 mm de espesor."
+   ],
+   "correcta": 1,
+   "explicacion": "El testigo de yeso ha de ser muy fino, de 2 o 3 mm, para que se rompa con el menor movimiento de la fisura. La a) daría un testigo grueso y poco sensible y la c) no corresponde a ningún valor previsto; además, 0,05 a 0,1 mm es la precisión de los clavos con arandela, no un espesor.",
+   "cita": "(c) TESTIGOS DE YESO muy finos, de 2 O 3 MM de espesor: si se ROMPE, evoluciona; cuidado con la HUMEDAD (el yeso entumecido dificulta la rotura); sistema POCO ADECUADO aunque el de MÁS FÁCIL empleo."
+  },
+  {
+   "id": "C060-0176",
+   "nodo": "23.11",
+   "pregunta": "La flexión compuesta que aparece en un elemento desplomado supone:",
+   "opciones": [
+    "Compresión centrada, para la que sí está preparado.",
+    "Tracción y compresión simultáneas, para las que normalmente no está preparado.",
+    "Tracción pura, que solo afecta al revestimiento."
+   ],
+   "correcta": 1,
+   "explicacion": "Supone tracción y compresión simultáneas, para las que el elemento normalmente NO está preparado.",
+   "cita": "(tracción y compresión simultáneas), para la que normalmente NO está preparado."
+  },
+  {
+   "id": "C057-0454",
+   "nodo": "23.2",
+   "pregunta": "La unidad SI del momento de una fuerza es:",
+   "opciones": [
+    "N·m.",
+    "N/m.",
+    "N/m²."
+   ],
+   "correcta": 0,
+   "explicacion": "Como el momento es fuerza por distancia, su unidad SI es el newton por metro en sentido de producto, N·m. La b), N/m, y la c), N/m², dividen en lugar de multiplicar, y la última es una unidad de presión.",
+   "cita": "crece si crece la fuerza o la distancia. Unidad SI: N·m"
+  },
+  {
+   "id": "C060-0088",
+   "nodo": "23.7",
+   "pregunta": "El motivo MÁS FRECUENTE de las disgregaciones es:",
+   "opciones": [
+    "La corrosión de armaduras.",
+    "El impacto.",
+    "La carga excesiva con deformaciones apreciables."
+   ],
+   "correcta": 0,
+   "explicacion": "La causa más habitual de disgregación es la corrosión de las armaduras, cuyo óxido ocupa más volumen y revienta el recubrimiento. La b) y la c), impactos y cargas excesivas con deformaciones apreciables, también la producen, pero con menos frecuencia.",
+   "cita": "Motivo más frecuente: CORROSIÓN DE ARMADURAS (la presión de la capa de óxido hace saltar el recubrimiento)."
+  }
+ ],
+ "24": [
+  {
+   "id": "C061-0108",
+   "nodo": "24.1",
+   "pregunta": "En la zonificación de un derrumbamiento, la zona roja o caliente comprende:",
+   "opciones": [
+    "La zona limítrofe relativamente segura.",
+    "El perímetro de seguridad y el resto de medios.",
+    "Todo el derrumbamiento y sus riesgos."
+   ],
+   "correcta": 2,
+   "explicacion": "La zona roja o caliente abarca todo el derrumbamiento con sus riesgos: sin vehículos y solo con el personal estrictamente necesario con EPI. La a) describe la zona amarilla o templada y la b) la zona verde o fría.",
+   "cita": "ZONA ROJA o CALIENTE: todo el derrumbamiento y sus riesgos"
+  },
+  {
+   "id": "C062-0349",
+   "nodo": "24.8",
+   "pregunta": "En una zanja excavada en gravas y arenas sin cohesión procede una entibación:",
+   "opciones": [
+    "Ligera.",
+    "Semicuajada.",
+    "Cuajada."
+   ],
+   "correcta": 2,
+   "explicacion": "Gravas y arenas son terrenos sin cohesión, que se desmoronan, así que exigen la entibación cuajada, con revestimiento total. La a) es para terreno cohesionado tipo rocoso o rescates sin demora, y la b), con panel al 50 %, para terrenos menos cohesionados, pero no sin cohesión.",
+   "cita": "CUAJADA: terrenos SIN COHESIÓN (gravas, arenas); revestimiento TOTAL con tablas HORIZONTALES a flexión y CABECEROS VERTICALES apoyados en los codales."
+  },
+  {
+   "id": "C062-0264",
+   "nodo": "24.6",
+   "pregunta": "Las parejas de pies derechos bajo forjado se embridan con un mínimo de:",
+   "opciones": [
+    "Tres uniones.",
+    "Dos uniones.",
+    "Cuatro uniones."
+   ],
+   "correcta": 0,
+   "explicacion": "Las parejas de pies derechos bajo forjado se embridan con al menos tres uniones, para que trabajen juntas en toda su altura. La b) se queda corta y la c) da cuatro, cifra que no corresponde a ningún valor previsto.",
+   "cita": "embridar parejas con MÍNIMO TRES uniones"
+  },
+  {
+   "id": "C062-0460",
+   "nodo": "24.5",
+   "pregunta": "En una intervención con riesgo de colapso se establecen:",
+   "opciones": [
+    "Dos niveles: intervención y seguridad.",
+    "Tres niveles: caliente, templada y fría.",
+    "Cuatro niveles: caliente, templada, fría y base."
+   ],
+   "correcta": 1,
+   "explicacion": "Como en otras emergencias, se establecen tres niveles: zona caliente (de intervención, solo personal interviniente), templada y fría.",
+   "cita": "Tres niveles, como en otras emergencias:\n— CALIENTE (de INTERVENCIÓN): el inmueble afectado; solo personal interviniente; NO un radio genérico: el mando estima el área afectada en el caso MÁS DESFAVORABLE de colapso; exposición mínima (análisis, toma de medidas); NI ACOPIO DE MATERIAL NI VEHÍCULOS."
+  },
+  {
+   "id": "C062-0125",
+   "nodo": "24.4",
+   "pregunta": "Los diámetros de tubo exterior de los puntales telescópicos son:",
+   "opciones": [
+    "48, 55 y 60 mm.",
+    "45, 50 y 60 mm.",
+    "48, 52 y 65 mm."
+   ],
+   "correcta": 0,
+   "explicacion": "El tubo exterior de los puntales telescópicos se fabrica en tres diámetros: 48, 55 y 60 mm, el menor para cargas ligeras y los otros dos para medias o altas. La b) y la c) cambian dos de los tres valores por cifras que no corresponden a ningún diámetro previsto.",
+   "cita": "Diámetros de tubo exterior: 48, 55 y 60 MM"
+  }
+ ],
+ "25": [
+  {
+   "id": "C064-0268",
+   "nodo": "25.5",
+   "pregunta": "En un rescate en AT se debe actuar con prudencia y tranquilidad pese a la presión mediática, porque:",
+   "opciones": [
+    "«La intensidad es la que mata».",
+    "«La tensión es la que quema».",
+    "«La electricidad no se ve»."
+   ],
+   "correcta": 2,
+   "explicacion": "Pese a la presión mediática, hay que actuar con prudencia y tranquilidad porque «la electricidad no se ve».",
+   "cita": "Actuar con prudencia y tranquilidad pese a la PRESIÓN MEDIÁTICA: «la electricidad no se ve»."
+  },
+  {
+   "id": "C063-0386",
+   "nodo": "25.2",
+   "pregunta": "Se acude a un incendio en un CT situado en los bajos de un local de esparcimiento público. Es un CT:",
+   "opciones": [
+    "Subterráneo.",
+    "De intemperie.",
+    "De edificio de obra civil."
+   ],
+   "correcta": 2,
+   "explicacion": "Los CT de edificios de obra civil están en los bajos de edificios y locales comerciales o de esparcimiento.",
+   "cita": "- EDIFICIOS DE OBRA CIVIL: en los bajos de edificios"
+  },
+  {
+   "id": "C064-0162",
+   "nodo": "25.4",
+   "pregunta": "Los tejidos de la piel (dermis y epidermis), muy malos conductores, actúan como:",
+   "opciones": [
+    "Un diferencial.",
+    "Un condensador.",
+    "Una resistencia variable."
+   ],
+   "correcta": 1,
+   "explicacion": "La dermis y la epidermis conducen muy mal la electricidad y se comportan como un condensador, lo que convierte la piel en una barrera aislante. La a) es un dispositivo de protección de la instalación y la c) no es la comparación que se emplea para los tejidos cutáneos.",
+   "cita": "La piel aísla: sus tejidos (DERMIS Y EPIDERMIS) son muy malos conductores y actúan como un CONDENSADOR."
+  },
+  {
+   "id": "C064-0338",
+   "nodo": "25.3",
+   "pregunta": "Las ITC-BT-01 y 02 tratan respectivamente de:",
+   "opciones": [
+    "Terminología y documentación y puesta en servicio.",
+    "Terminología y normas de referencia.",
+    "Normas de referencia e instaladores autorizados."
+   ],
+   "correcta": 1,
+   "explicacion": "Las dos primeras ITC-BT son de carácter general: la 01 recoge la terminología y la 02 las normas de referencia. La a) pone como segunda la documentación y puesta en servicio, que es la 04, y la c) empieza en la 02 y sigue con la 03 (instaladores autorizados).",
+   "cita": "01 Terminología · 02 Normas de referencia · 03 Instaladores autorizados"
+  },
+  {
+   "id": "C063-0078",
+   "nodo": "25.1",
+   "pregunta": "Los cálculos en corriente alterna, por ser la señal periódica y dependiente del tiempo, requieren:",
+   "opciones": [
+    "Fasores.",
+    "Transformadores.",
+    "Rectificadores."
+   ],
+   "correcta": 0,
+   "explicacion": "Como la corriente alterna es una señal periódica que depende del tiempo, sus cálculos necesitan fasores. Los transformadores de la b) cambian las magnitudes de la alterna y los rectificadores de la c) la convierten en continua: son aparatos, no herramientas de cálculo.",
+   "cita": "en alterna la señal es periódica y dependiente del tiempo y requiere FASORES"
+  }
+ ],
+ "26": [
+  {
+   "id": "C066-0043",
+   "nodo": "26.2",
+   "pregunta": "Los encargados de la señalización del accidente son:",
+   "opciones": [
+    "Los ATGC y demás agentes de la autoridad",
+    "El Subjefe de Intervención y el Oficial Bombero",
+    "El Oficial Conductor o quien este designe"
+   ],
+   "correcta": 0,
+   "explicacion": "La señalización corresponde a los ATGC y agentes; el Oficial Conductor solo los suple en su ausencia.",
+   "cita": "Los ATGC y demás agentes de la autoridad serán los encargados de la señalización"
+  },
+  {
+   "id": "C066-0330",
+   "nodo": "26.3",
+   "pregunta": "¿Qué NO es un riesgo interior?",
+   "opciones": [
+    "Restos de vehículos",
+    "Llave de contacto y freno de mano",
+    "Elementos de carga peligrosos"
+   ],
+   "correcta": 0,
+   "explicacion": "Los restos de vehículos son un riesgo externo, asociado a la zona sucia, así que la a) no es riesgo interior. La b) (llave de contacto y freno de mano) y la c) (elementos de carga peligrosos) sí están entre los riesgos interiores que se eliminan antes del acceso.",
+   "cita": "- Llave de contacto y freno de mano."
+  },
+  {
+   "id": "C066-0020",
+   "nodo": "26.1",
+   "pregunta": "En la ficha de recogida de datos ampliados, la «posición del vehículo» se recoge como:",
+   "opciones": [
+    "Frontal, trasera, lateral u otros",
+    "Techo, rueda, lateral u otros",
+    "Calzada, arcén, fuera de vía o mediana"
+   ],
+   "correcta": 1,
+   "explicacion": "Posición: techo, rueda, lateral u otros. Las otras opciones son tipo de colisión y ubicación.",
+   "cita": "- POSICIÓN DEL VEHÍCULO: techo, rueda, lateral u otros."
+  },
+  {
+   "id": "C066-0118",
+   "nodo": "26.4",
+   "pregunta": "Según el Procedimiento unificado de rescate en accidentes de tráfico, los riesgos exteriores e interiores del vehículo los evalúa el Subjefe con apoyo de:",
+   "opciones": [
+    "El método START",
+    "La APP Rescue Code",
+    "La ficha de datos ampliados"
+   ],
+   "correcta": 1,
+   "explicacion": "Para evaluar los riesgos exteriores e interiores del vehículo el Subjefe se apoya en la APP Rescue Code. La a) es el método de triaje que usan los sanitarios y la c) es la ficha con la que el Centro de Comunicaciones amplía los datos de la llamada.",
+   "cita": "riesgos exteriores e interiores del vehículo con apoyo de la APP Rescue Code"
+  },
+  {
+   "id": "C066-0084",
+   "nodo": "26.3",
+   "pregunta": "Los pretensores que deben eliminarse como riesgo interior son los de:",
+   "opciones": [
+    "Los asientos eléctricos",
+    "Los cinturones de seguridad",
+    "Los reposacabezas activos"
+   ],
+   "correcta": 1,
+   "explicacion": "Los pretensores que se eliminan como riesgo interior son los de los cinturones de seguridad. La a) habla de asientos eléctricos, que no son un riesgo enumerado, y la c) confunde con el sistema de seguridad de reposacabezas, que es otro riesgo interior distinto.",
+   "cita": "- Pretensores de los cinturones de seguridad."
+  }
+ ],
+ "27": [
+  {
+   "id": "C070-0140",
+   "nodo": "27.12",
+   "pregunta": "¿Cuál de los siguientes NO es un ejemplo de exposición propia del traje de protección química de tipo 4?",
+   "opciones": [
+    "Fitosanitarios aplicados en agricultura",
+    "Plantas químicas con tuberías de ácidos",
+    "Cabinas de pintura de vehículos"
+   ],
+   "correcta": 1,
+   "explicacion": "Las plantas químicas con tuberías de ácidos son ejemplo del tipo 3; las cabinas de pintura y los fitosanitarios, del tipo 4.",
+   "cita": "(cabina de pintura, fitosanitarios en agricultura), con todo el cuerpo en contacto"
+  },
+  {
+   "id": "C067-0044",
+   "nodo": "27.1",
+   "pregunta": "Tras una colisión, el continente de una cisterna presenta una fisura por la que derrama el contenido, sin llamas. Según el RD 387/1996, se trata de un accidente del:",
+   "opciones": [
+    "Tipo 2.",
+    "Tipo 3.",
+    "Tipo 4."
+   ],
+   "correcta": 1,
+   "explicacion": "Lo que decide es que hay derrame sin llamas: continente dañado más fuga o derrame es el tipo 3. El tipo 2 de la a) exige que no haya fuga, y el tipo 4 de la c) requiere que la fuga vaya acompañada de llamas.",
+   "cita": "TIPO 3. El continente ha sufrido desperfectos y SÍ existe fuga o derrame del contenido."
+  },
+  {
+   "id": "C069-0053",
+   "nodo": "27.8",
+   "pregunta": "El pH neutro de la piel es:",
+   "opciones": [
+    "6,5",
+    "5,5",
+    "7"
+   ],
+   "correcta": 1,
+   "explicacion": "El pH neutro de la piel es 5,5, ligeramente ácido, distinto del neutro de la escala. El 7 de la c) es el neutro de la escala de pH y el 6,5 de la a) no corresponde a ningún valor previsto.",
+   "cita": "no confundir con el pH neutro de la PIEL, que es 5,5"
+  },
+  {
+   "id": "C069-0111",
+   "nodo": "27.10",
+   "pregunta": "Según la doctrina del Servicio sobre niveles de protección, la cremallera de los trajes estancos está fabricada:",
+   "opciones": [
+    "En teflón, para evitar chispas en atmósferas inflamables",
+    "En una aleación especial no afectada por los productos químicos",
+    "En acero magnético, para asegurar un cierre totalmente hermético"
+   ],
+   "correcta": 1,
+   "explicacion": "La cremallera es clave para la estanqueidad, y por eso se fabrica en una aleación especial que no se ve afectada por los productos químicos. El teflón de la a) es material de cuñas de taponamiento y el acero magnético de la c), de parches para taponar fugas.",
+   "cita": "fabricada en una aleación especial que no se ve afectada por los distintos productos químicos"
+  },
+  {
+   "id": "C069-0051",
+   "nodo": "27.7",
+   "pregunta": "En un control, el conductor muestra el documento de transporte mediante un código QR en su móvil. Según el ADR 2025, es válido:",
+   "opciones": [
+    "Solo si lleva además una copia en papel",
+    "Solo en transporte nacional",
+    "Si es accesible durante el trayecto"
+   ],
+   "correcta": 2,
+   "explicacion": "El ADR 2025 admite expresamente formatos digitales, como apps o códigos QR, con una sola condición: que sean accesibles durante todo el trayecto. La a) exige una copia en papel que la norma no impone y la b) limita la validez al transporte nacional, restricción que no existe.",
+   "cita": "siempre que sean accesibles durante el trayecto"
+  }
+ ],
+ "28": [
+  {
+   "id": "C071-0396",
+   "nodo": "28.5",
+   "pregunta": "Según el apartado de avispas del protocolo de himenópteros, el pico poblacional de obreras se produce en:",
+   "opciones": [
+    "Otoño",
+    "Primavera",
+    "Verano"
+   ],
+   "correcta": 2,
+   "explicacion": "El máximo de obreras buscando alimento llega en verano, cuando la colonia fundada en primavera está en pleno desarrollo. La a) confunde con el otoño, estación de los individuos reproductores, y la b) con la primavera, cuando las reinas apenas empiezan a poner huevos.",
+   "cita": "VERANO: PICO POBLACIONAL de obreras que buscan alimento."
+  },
+  {
+   "id": "C071-0019",
+   "nodo": "28.1",
+   "pregunta": "Según el glosario del protocolo de himenópteros, ¿cuál de estos rasgos NO figura en la definición de la abeja doméstica?",
+   "opciones": [
+    "Color amarillo con bandas negras",
+    "Insecto social",
+    "Cuerpo cubierto de setas o pelos"
+   ],
+   "correcta": 0,
+   "explicacion": "El amarillo con bandas negras es el color de la avispa, no de la abeja, así que la a) es el rasgo que no figura. La b) es cierta, porque la abeja doméstica es un insecto social, y la c) también: los pelos o setas son lo que la diferencia de las avispas apoideas.",
+   "cita": "ABEJA: la abeja doméstica es la APIS MELÍFERA. Es un INSECTO SOCIAL"
+  },
+  {
+   "id": "C071-0519",
+   "nodo": "28.3",
+   "pregunta": "Un enjambre desnudo está posado en un árbol frente a un hospital, sin causar molestias. Según el protocolo de intervención con himenópteros del Servicio, se intervendrá:",
+   "opciones": [
+    "Al ocaso, cuando estén todas",
+    "Tras inspección previa y autorización",
+    "En el momento de recepción de la llamada"
+   ],
+   "correcta": 2,
+   "explicacion": "Lo que decide es que se trata de un enjambre desnudo: se interviene al recibir la llamada aunque no moleste, y estar frente a un hospital refuerza el motivo, porque podría trasladarse a ese lugar comprometido. La a) es el momento de las avispas y la b) el procedimiento de los establecidos.",
+   "cita": "ENJAMBRE DESNUDO: SE INTERVENDRÁ EN EL MOMENTO DE RECEPCIÓN DE LA LLAMADA."
+  },
+  {
+   "id": "C072-0092",
+   "nodo": "28.6",
+   "pregunta": "Según el Anexo I del protocolo de himenópteros (material para el servicio general), el desodorizante que figura en la lista es de:",
+   "opciones": [
+    "Eucalipto",
+    "Trementina",
+    "Alcohol etílico"
+   ],
+   "correcta": 1,
+   "explicacion": "El desodorizante del material general para himenópteros es de trementina, uno de los elementos distintivos de esa dotación. El eucalipto de la a) y el alcohol etílico de la c) no corresponden a ningún material previsto.",
+   "cita": "VAPORIZADOR CON AGUA · DESODORIZANTE (TREMENTINA)"
+  },
+  {
+   "id": "C071-0067",
+   "nodo": "28.2",
+   "pregunta": "Según la tabla «Protocolo actuación Centro Comunicaciones» del protocolo de himenópteros, ¿cuál NO es uno de los nueve puntos de información que se recogen?",
+   "opciones": [
+    "Si hay personas alérgicas",
+    "¿A qué altura se encuentran?",
+    "¿Posible presencia eléctrica?"
+   ],
+   "correcta": 0,
+   "explicacion": "Altura, acceso y presencia eléctrica están entre los nueve puntos; las alergias no.",
+   "cita": "7. ¿A QUÉ ALTURA SE ENCUENTRAN?"
+  }
+ ],
+ "29": [
+  {
+   "id": "C073-0466",
+   "nodo": "29.9",
+   "pregunta": "El número de Reynolds que separa el flujo laminar del régimen de transición es:",
+   "opciones": [
+    "4000",
+    "1000",
+    "2000"
+   ],
+   "correcta": 2,
+   "explicacion": "El laminar llega hasta Re = 2000, y a partir de ahí empieza el régimen de transición. La a) es el límite entre transición y turbulento, y la b) no corresponde a ningún umbral de la clasificación.",
+   "cita": "Re INFERIOR A 2000."
+  },
+  {
+   "id": "C073-0394",
+   "nodo": "29.14",
+   "pregunta": "La curva de la posición automática:",
+   "opciones": [
+    "Queda siempre por encima de los cuatro puntos.",
+    "Pasa por los cuatro puntos de 115, 230, 360 y 475 lpm a 7 bar.",
+    "Solo coincide con el punto de 475 lpm."
+   ],
+   "correcta": 1,
+   "explicacion": "La posición automática de la Akron Turbojet sigue la misma relación que las posiciones fijas: su curva pasa por los cuatro puntos de 115, 230, 360 y 475 lpm a 7 bar. La a) la sitúa siempre por encima y la c) la limita al punto de 475 lpm.",
+   "cita": "la curva automática pasa por esos cuatro puntos."
+  },
+  {
+   "id": "C073-0181",
+   "nodo": "29.11",
+   "pregunta": "En la ecuación de Bernoulli, ¿qué componente NO aparece?",
+   "opciones": [
+    "Componente de rozamiento.",
+    "Componente de presión.",
+    "Componente de velocidad."
+   ],
+   "correcta": 0,
+   "explicacion": "La ecuación de Bernoulli tiene componente de presión, de velocidad y de altura; no incluye el rozamiento.",
+   "cita": "Figura «Representación ecuación Bernoulli»: P₁ + ½ρv₁² + ρgh₁ = P₂ + ½ρv₂² + ρgh₂, con COMPONENTE DE PRESIÓN, COMPONENTE DE VELOCIDAD y COMPONENTE DE ALTURA"
+  },
+  {
+   "id": "C073-0151",
+   "nodo": "29.10",
+   "pregunta": "La ecuación de la continuidad expresa el caudal como Q = S·v, con:",
+   "opciones": [
+    "Q en l/min, S en cm² y v en m/s.",
+    "Q en m³/s, S en m² y v en m/s.",
+    "Q en m³/s, S en m y v en m/s."
+   ],
+   "correcta": 1,
+   "explicacion": "En Q = S·v se usan unidades del sistema internacional: caudal en m³/s, sección en m² y velocidad en m/s. La a) mezcla unidades prácticas (l/min y cm²) que no casan entre sí, y la c) da la sección en metros, cuando una superficie va en m².",
+   "cita": "por tanto Q = S·v (Q en m³/s; S sección en m²; v velocidad en m/s)."
+  },
+  {
+   "id": "C073-0408",
+   "nodo": "29.2",
+   "pregunta": "Indique la INCORRECTA sobre la hidrostática:",
+   "opciones": [
+    "Estudia fluidos sometidos a fuerzas que producen su movimiento.",
+    "Es una rama de la hidráulica.",
+    "Se apoya en los principios de Pascal y de Arquímedes."
+   ],
+   "correcta": 0,
+   "explicacion": "La hidrostática estudia fluidos en reposo, precisamente sin fuerzas capaces de moverlos, así que la a) es la falsa. La b) es cierta (es una rama de la hidráulica) y la c) también: sus teoremas principales son los de Pascal y Arquímedes.",
+   "cita": "es decir, sin que existan fuerzas capaces de alterar su posición y producir su movimiento."
+  }
+ ],
+ "30": [
+  {
+   "id": "C074-0316",
+   "nodo": "30.4",
+   "pregunta": "Sobre las leyes de semejanza de las bombas, indique la INCORRECTA:",
+   "opciones": [
+    "P/P' = (N/N')³.",
+    "H/H' = (N/N')³.",
+    "Q/Q' = N/N'."
+   ],
+   "correcta": 1,
+   "explicacion": "En las leyes de semejanza la altura va con el cuadrado de la relación de velocidades, no con el cubo; por eso la b) es la falsa: el cubo es propio de la potencia. La a) (potencia con el cubo) y la c) (caudal con la proporción simple) son correctas.",
+   "cita": "Q/Q' = N/N'; H/H' = (N/N')²; P/P' = (N/N')³."
+  },
+  {
+   "id": "C074-0016",
+   "nodo": "30.1",
+   "pregunta": "El nombre real del dispositivo que los bomberos llaman «sifón» es:",
+   "opciones": [
+    "Válvula de llenado de cisterna.",
+    "Válvula reguladora de presión.",
+    "Válvula de protección térmica."
+   ],
+   "correcta": 0,
+   "explicacion": "El llamado «sifón» es el retorno de agua desde la etapa de baja a la cisterna y su denominación técnica es válvula de llenado de cisterna, también conocida como bypass, porque sirve para llenar la cuba durante la aspiración. La b) es la válvula que se propone poner a la salida del sifón para no superar 5 bar y la c) es la que se dispara por sobrecalentamiento en la etapa de baja.",
+   "cita": "su nombre real es «VÁLVULA DE LLENADO DE CISTERNA» (también bypass)"
+  },
+  {
+   "id": "C074-0160",
+   "nodo": "30.7",
+   "pregunta": "Al aumentar el número de bombas en paralelo, las curvas H-Q resultantes son:",
+   "opciones": [
+    "Iguales a la de una bomba.",
+    "Cada vez más planas.",
+    "Cada vez más empinadas."
+   ],
+   "correcta": 1,
+   "explicacion": "En paralelo, a cada altura se suman los caudales, así que la curva se estira hacia la derecha y queda cada vez más plana conforme se añaden bombas. La c) es lo que ocurre en serie, donde la pendiente se acusa con más rodetes, y la a) ignora que la curva cambia.",
+   "cita": "curvas H-Q CADA VEZ MÁS PLANAS según aumenta el número de bombas"
+  },
+  {
+   "id": "C074-0132",
+   "nodo": "30.6",
+   "pregunta": "En el punto de funcionamiento de una bomba, aumentar las rpm de la bomba:",
+   "opciones": [
+    "Desplaza la curva característica hacia arriba.",
+    "Hace más empinada la curva resistente.",
+    "Desplaza la curva resistente hacia arriba y a la izquierda."
+   ],
+   "correcta": 0,
+   "explicacion": "Las rpm modifican lo que la bomba es capaz de dar, es decir, la curva característica: más rpm la suben y menos rpm la bajan. La b) y la c) actúan sobre la curva resistente, que depende de la instalación (longitud de la línea, selector de la lanza), no del acelerador.",
+   "cita": "MÁS RPM desplaza la característica hacia arriba y MENOS RPM hacia abajo"
+  },
+  {
+   "id": "C074-0201",
+   "nodo": "30.10",
+   "pregunta": "Las burbujas formadas en un estrangulamiento, al salir de él:",
+   "opciones": [
+    "Se expanden al disminuir la presión y finalmente se disuelven en el agua.",
+    "Se disuelven en el líquido sin variación de la presión.",
+    "Se deforman al aumentar la presión y finalmente implosionan."
+   ],
+   "correcta": 2,
+   "explicacion": "A la salida del estrechamiento la sección vuelve a crecer y la presión se recupera: las burbujas se deforman y terminan implosionando, que es la fase destructiva. La a) dice que la presión baja y las burbujas se expanden, al revés de lo que ocurre, y la b) niega que la presión varíe, cuando es su aumento lo que provoca el colapso.",
+   "cita": "si llega a la PRESIÓN DE VAPOR a esa temperatura, se forman burbujas que, al salir del estrechamiento, se DEFORMAN al aumentar la presión y finalmente IMPLOSIONAN"
+  }
+ ],
+ "31": [
+  {
+   "id": "C076-0259",
+   "nodo": "31.5",
+   "pregunta": "Para mejorar la evacuación de un aparcamiento se propone instalar en las rutas una técnica nueva de balizamiento y retirar el alumbrado de emergencia existente. En ese caso:",
+   "opciones": [
+    "Procede si la nueva técnica aumenta la eficacia de la evacuación.",
+    "Procede siempre que el cociente máximo/mínimo no supere 40:1.",
+    "No procede: pueden complementar, nunca sustituir, al alumbrado de emergencia."
+   ],
+   "correcta": 2,
+   "explicacion": "Las técnicas nuevas de balizamiento pueden complementar al alumbrado de emergencia, pero nunca sustituirlo.",
+   "cita": "Existen técnicas nuevas que, aplicadas en las rutas de evacuación COMPLEMENTANDO al alumbrado de emergencia, pueden aumentar su eficacia"
+  },
+  {
+   "id": "C075-0090",
+   "nodo": "31.2",
+   "pregunta": "Según el DB-SI del CTE, las longitudes de los recorridos de evacuación en sectores protegidos con instalación automática de extinción pueden aumentarse:",
+   "opciones": [
+    "Un 50 %.",
+    "Un 25 %.",
+    "Al doble."
+   ],
+   "correcta": 1,
+   "explicacion": "Con extinción automática las longitudes de los recorridos de evacuación pueden crecer un 25 %. La c) aplica la duplicación, que es la ventaja reservada a las superficies de sector, y el 50 % de la a) no corresponde a ningún valor previsto.",
+   "cita": "Las longitudes de los recorridos de evacuación se pueden aumentar un 25 % cuando se trate de sectores de incendio protegidos con instalación automática de extinción."
+  },
+  {
+   "id": "C077-0088",
+   "nodo": "31.10",
+   "pregunta": "¿Cuál NO figura entre las características mínimas de los sistemas fijos de extinción por CO2?",
+   "opciones": [
+    "Batería de botellas de nitrógeno",
+    "Difusores de descarga del agente",
+    "Recipientes para gas a presión"
+   ],
+   "correcta": 0,
+   "explicacion": "Las características mínimas son mecanismo de disparo, equipos de control eléctrico o neumático, recipientes para gas a presión, conductos para el agente y difusores de descarga.",
+   "cita": "MECANISMO DE DISPARO; EQUIPOS DE CONTROL DE FUNCIONAMIENTO ELÉCTRICO O NEUMÁTICO; RECIPIENTES PARA GAS A PRESIÓN; CONDUCTOS PARA EL AGENTE EXTINTOR; DIFUSORES DE DESCARGA."
+  },
+  {
+   "id": "C076-0098",
+   "nodo": "31.6",
+   "pregunta": "La unidad de riesgo que debe abarcar la detección automática, siempre que sea posible, es:",
+   "opciones": [
+    "El edificio o conjunto de edificios que pueden ser afectados por un mismo incendio.",
+    "El sector de incendio en que se ubica el detector que se haya activado.",
+    "La zona de detección de hasta 1.600 m2 de superficie en planta."
+   ],
+   "correcta": 0,
+   "explicacion": "La detección debe abarcar la unidad de riesgo completa, entendida como todo lo que un mismo incendio puede alcanzar: el edificio o el conjunto de edificios afectados. La b) la reduce al sector donde está el detector activado y la c) la confunde con la zona de detección, cuyo límite de 1.600 m2 sirve para localizar el detector, no para definir el riesgo.",
+   "cita": "ABARCAR, siempre que sea posible, LA UNIDAD DE RIESGO EN SU TOTALIDAD, entendida como el edificio o conjunto de edificios que pueden ser afectados por un mismo incendio."
+  },
+  {
+   "id": "C075-0069",
+   "nodo": "31.1",
+   "pregunta": "¿Cuál de estas comprobaciones NO figura entre las recomendadas en la revisión de un hidrante?",
+   "opciones": [
+    "Abrir y cerrar el hidrante comprobando la válvula principal y el sistema de drenaje.",
+    "Verificar la señalización en los enterrados y las juntas de los racores.",
+    "Medir el caudal ininterrumpido de cada boca durante una hora."
+   ],
+   "correcta": 2,
+   "explicacion": "La revisión recomendada consiste en abrir y cerrar el hidrante comprobando válvula principal y drenaje, y en verificar accesibilidad, señalización de los enterrados, estanqueidad, tapas y juntas. Medir el caudal de cada boca durante una hora, como plantea la c), no figura entre esas comprobaciones; la a) y la b) sí.",
+   "cita": "conviene abrir y cerrar el hidrante comprobando el funcionamiento de la válvula principal y del sistema de drenaje"
+  }
+ ],
+ "32": [
+  {
+   "id": "C078-0085",
+   "nodo": "32.3",
+   "pregunta": "Un reanimador SOLO atiende a un lactante en paro. Según las Guías AHA 2020 (SVB pediátrico), activará el sistema de respuesta a emergencias:",
+   "opciones": [
+    "Después de unos 2 minutos de RCP",
+    "Antes de empezar la RCP",
+    "Después de unos 5 minutos de RCP"
+   ],
+   "correcta": 0,
+   "explicacion": "Con el lactante, el reanimador solo hace primero unos 2 minutos de RCP y después activa el sistema, igual que con el niño. La b) aplica la pauta del adulto, que activa antes de comenzar, y los 5 minutos de la c) no corresponden a ningún valor previsto.",
+   "cita": "Activación del sistema: después de unos 2 MINUTOS de RCP, si está solo, active el sistema de respuesta a emergencias."
+  },
+  {
+   "id": "C078-0078",
+   "nodo": "32.2",
+   "pregunta": "Según las Guías AHA 2020 (SVB pediátrico), la relación compresión-ventilación con reanimador único en el niño es:",
+   "opciones": [
+    "30:2 solo si es mayor de 5 años",
+    "15:2, distinta de la del adulto",
+    "30:2, la misma que en el adulto"
+   ],
+   "correcta": 2,
+   "explicacion": "Con un solo reanimador la relación en el niño es 30:2, idéntica a la del adulto. La b) la presenta como 15:2 y distinta, y la a) le añade una condición de edad (mayor de 5 años) que no existe.",
+   "cita": "RELACIÓN con reanimador único: 30:2, la misma que en el adulto."
+  },
+  {
+   "id": "C078-0043",
+   "nodo": "32.1",
+   "pregunta": "De acuerdo con las Guías AHA 2020 (SVB en adultos), el relevo entre dos reanimadores tiene por objeto:",
+   "opciones": [
+    "Evitar la fatiga",
+    "Analizar el ritmo con el DEA",
+    "Comprobar el pulso de la víctima"
+   ],
+   "correcta": 0,
+   "explicacion": "El relevo cada 5 ciclos o unos 2 minutos busca evitar la fatiga del que comprime, porque el cansancio reduce la calidad de las compresiones. La b) confunde el relevo con el análisis del ritmo del DEA, que coincide en el tiempo pero es otra cosa, y la c) con la comprobación del pulso.",
+   "cita": "aproximadamente CADA 2 MINUTOS, para evitar la fatiga."
+  },
+  {
+   "id": "C078-0135",
+   "nodo": "32.4",
+   "pregunta": "De acuerdo con las Guías AHA 2020 (obstrucción de la vía aérea), ante una obstrucción LEVE, indique la INCORRECTA:",
+   "opciones": [
+    "Se le anima a toser con fuerza",
+    "Se vigila su estado y evolución",
+    "Se hacen compresiones abdominales"
+   ],
+   "correcta": 2,
+   "explicacion": "En la obstrucción leve no se interviene de forma activa: se anima a toser y se vigila, así que las compresiones abdominales de la c) son la afirmación falsa; se reservan para la grave. La a) y la b) son ciertas, porque animar a toser y vigilar la evolución son justo las dos acciones de la leve.",
+   "cita": "Acciones: ANIMAR A TOSER al paciente y dejar que con su propia tos expulse el cuerpo extraño."
+  },
+  {
+   "id": "C078-0124",
+   "nodo": "32.6",
+   "pregunta": "De acuerdo con las Guías AHA 2020 (obstrucción de la vía aérea), ¿cuál es el último paso de la secuencia en el lactante que responde?",
+   "opciones": [
+    "Realizar las compresiones torácicas",
+    "Girar al lactante boca arriba",
+    "Dar hasta 5 palmadas en la espalda"
+   ],
+   "correcta": 0,
+   "explicacion": "La secuencia termina con las compresiones torácicas (paso 6), una vez girado el lactante boca arriba. La b) es el paso previo, el giro (paso 5), y la c) es el paso 3, las palmadas en la espalda.",
+   "cita": "6. Realice las compresiones torácicas."
+  }
+ ],
+ "33": [
+  {
+   "id": "C079-0003",
+   "nodo": "33.1",
+   "pregunta": "¿Qué elemento NO está incluido en la Evaluación Primaria?",
+   "opciones": [
+    "La Valoración de la Escena",
+    "La Evaluación Inicial",
+    "La Exploración Continua"
+   ],
+   "correcta": 2,
+   "explicacion": "La Primaria incluye Valoración de la Escena, Evaluación Inicial y Revisión Rápida o Exploración Enfocada; la Exploración Continua es otra parte.",
+   "cita": "La EVALUACIÓN PRIMARIA incluye a su vez:\n- La Valoración de la Escena.\n- La Evaluación Inicial."
+  },
+  {
+   "id": "C079-0044",
+   "nodo": "33.2",
+   "pregunta": "Las escenas de trauma exponen con frecuencia a contaminación porque los pacientes presentan hemorragias y requieren a menudo:",
+   "opciones": [
+    "Traslado urgente a un centro hospitalario",
+    "Manejo de la vía aérea en condiciones adversas",
+    "Restricción de movimientos espinales prolongada"
+   ],
+   "correcta": 1,
+   "explicacion": "El riesgo de contaminación en trauma viene de dos cosas: las hemorragias frecuentes y la necesidad habitual de manejar la vía aérea en condiciones adversas. La a) y la c) son actuaciones de la atención al trauma, pero no las que se señalan como fuente de esa exposición.",
+   "cita": "sino que requieren con frecuencia manejo de la vía aérea en condiciones adversas."
+  },
+  {
+   "id": "C079-0075",
+   "nodo": "33.3",
+   "pregunta": "En los pacientes que requieran RME, esta se realizará:",
+   "opciones": [
+    "Tras la primera movilización",
+    "Durante el traslado",
+    "Antes de cualquier movilización"
+   ],
+   "correcta": 2,
+   "explicacion": "La RME va primero: en quien la necesite se aplica antes de moverlo, sea cual sea la movilización, para no provocar lesiones secundarias. La a) y la b) la retrasan a cuando ya se ha movido al paciente.",
+   "cita": "En los pacientes que requieran RME deberá realizarse ÉSTA ANTES DE CUALQUIER MOVILIZACIÓN."
+  },
+  {
+   "id": "C079-0013",
+   "nodo": "33.1",
+   "pregunta": "Un varón presenta una herida por arma de fuego en el muslo como lesión aislada. Procede:",
+   "opciones": [
+    "Evaluación Inicial y Exploración Enfocada a la zona de la lesión",
+    "Evaluación Inicial y Revisión Rápida de Trauma completa",
+    "Exploración Enfocada directamente a la herida, sin Evaluación Inicial"
+   ],
+   "correcta": 0,
+   "explicacion": "La herida por arma de fuego en el muslo es el ejemplo típico de mecanismo focalizado y peligroso con lesión aislada: Evaluación Inicial y luego exploración dirigida a la zona. La b) añade una Revisión Rápida completa que aquí no es necesaria, y la c) se salta la Evaluación Inicial, que está presente en todas las vías.",
+   "cita": "B) MECANISMO FOCALIZADO Y PELIGROSO que sugiera lesión aislada (herida de arma de fuego en el muslo, herida por arma blanca en el tórax):\n→ Evaluación Inicial y EXPLORACIÓN ENFOCADA dirigida a la zona de la lesión."
+  },
+  {
+   "id": "C079-0053",
+   "nodo": "33.2",
+   "pregunta": "El elemento que determina la vía que seguirá toda la Evaluación Primaria es:",
+   "opciones": [
+    "El número total de víctimas",
+    "El mecanismo de lesión",
+    "El nivel de consciencia"
+   ],
+   "correcta": 1,
+   "explicacion": "El mecanismo de lesión es lo que decide la vía de la Evaluación Primaria: generalizado, focalizado o sin amenaza vital. La a), el número de víctimas, condiciona recursos y triaje, y la c), el nivel de consciencia, es un apartado de la Evaluación Inicial.",
+   "cita": "El mecanismo de lesión es el elemento que determina la vía que seguirá toda la Evaluación Primaria"
+  }
+ ],
+ "34": [
+  {
+   "id": "C080-0245",
+   "nodo": "34.4",
+   "pregunta": "Indique la afirmación INCORRECTA sobre la MCBS:",
+   "opciones": [
+    "Usa técnicas SDR.",
+    "Tiene grado de protección IP66.",
+    "Solo puede instalarse en interiores."
+   ],
+   "correcta": 2,
+   "explicacion": "La MCBS, con grado IP66, puede instalarse tanto en interiores como a la intemperie, e incluso en vehículo; por eso la c), que la limita a interiores, es la falsa. La a) y la b) son ciertas: usa técnicas SDR y tiene protección IP66.",
+   "cita": "está preparada para instalarse tanto en interiores como a la intemperie"
+  },
+  {
+   "id": "C080-0042",
+   "nodo": "34.2",
+   "pregunta": "En la amplitud modulada (AM), la señal que se quiere transmitir está representada por:",
+   "opciones": [
+    "La frecuencia de la onda.",
+    "La longitud de onda de la portadora.",
+    "La amplitud de la onda."
+   ],
+   "correcta": 2,
+   "explicacion": "En AM la información viaja en las variaciones de la amplitud de la onda, de ahí el nombre de amplitud modulada. La a) corresponde a la FM, donde lo que representa la señal son las variaciones de frecuencia; la b) habla de la longitud de onda, que no es la magnitud que se modula en ninguno de los dos sistemas.",
+   "cita": "AMPLITUD MODULADA (AM): es la AMPLITUD de la onda la que representa la señal que se quiere transmitir."
+  },
+  {
+   "id": "C080-0057",
+   "nodo": "34.3",
+   "pregunta": "Las redes de comunicaciones para emergencias son sistemas alternativos a:",
+   "opciones": [
+    "La radio analógica y el DMR.",
+    "La telefonía fija y móvil.",
+    "Las redes TETRA y TETRAPOL."
+   ],
+   "correcta": 1,
+   "explicacion": "Las redes de emergencias se diseñan como alternativa a los sistemas convencionales, la telefonía fija y la móvil, para no depender de ellos en una emergencia. La a) y la c) nombran estándares (radio analógica, DMR, TETRA, TETRAPOL) que son precisamente tecnologías de las propias redes de emergencias, no aquello a lo que sustituyen.",
+   "cita": "Las Redes de Comunicaciones para emergencias son SISTEMAS ALTERNATIVOS A LOS CONVENCIONALES —telefonía fija y móvil—"
+  },
+  {
+   "id": "C080-0012",
+   "nodo": "34.1",
+   "pregunta": "La velocidad (v) de una onda es:",
+   "opciones": [
+    "La velocidad a la que se produce la oscilación, medida en ciclos por segundo.",
+    "La rapidez con la que la onda se traslada, medida en hercios.",
+    "La rapidez con la que la onda se traslada, medida en metros por segundo."
+   ],
+   "correcta": 2,
+   "explicacion": "La velocidad es la rapidez de traslación de la onda y se mide en metros por segundo.",
+   "cita": "VELOCIDAD (v): la rapidez con la que la onda se traslada. Se mide en METROS POR SEGUNDO."
+  },
+  {
+   "id": "C080-0287",
+   "nodo": "34.6",
+   "pregunta": "En IPSIGE, la opción «Cambio personal» (personal distinto a la vuelta) solo se puede activar en vehículos:",
+   "opciones": [
+    "Ya llegados al parque",
+    "De vuelta o en el siniestro (colores amarillo y verde)",
+    "Avisados o de camino (colores naranja y rojo)"
+   ],
+   "correcta": 1,
+   "explicacion": "En cuanto el vehículo llega al parque, el personal queda liberado del servicio y ya no se puede modificar.",
+   "cita": "Sólo se puede activar esta opción en los vehículos que están de vuelta o en el siniestro (colores amarillo y verde)"
+  }
+ ],
+ "35": [
+  {
+   "id": "C081-0091",
+   "nodo": "35.1",
+   "pregunta": "Según el Anejo SI A del DB-SI, el pasillo protegido es aquel que en caso de incendio constituye:",
+   "opciones": [
+    "Un recinto suficientemente seguro para permanecer un determinado tiempo.",
+    "Un sector de incendio independiente de riesgo mínimo.",
+    "Un espacio en el que se da por finalizada la evacuación."
+   ],
+   "correcta": 0,
+   "explicacion": "Como la escalera protegida, el pasillo protegido es un recinto en el que se puede permanecer con seguridad durante un tiempo. La b) lo confunde con el sector de riesgo mínimo y la c) con el espacio exterior seguro, que es donde termina la evacuación.",
+   "cita": "PASILLO PROTEGIDO. Pasillo que en caso de incendio constituye un recinto suficientemente seguro para permanecer un determinado tiempo"
+  },
+  {
+   "id": "C081-0140",
+   "nodo": "35.1",
+   "pregunta": "Según el Anejo SI A del DB-SI, el sistema de presión diferencial está formado por:",
+   "opciones": [
+    "Ventiladores y compuertas cortafuegos, exclusivamente.",
+    "Exutorios, aberturas y huecos de ventilación natural.",
+    "Ventiladores, conductos, aberturas y otros elementos."
+   ],
+   "correcta": 2,
+   "explicacion": "El sistema de presión diferencial es un conjunto mecánico: ventiladores, conductos, aberturas y otros elementos que crean la diferencia de presión. La a) lo reduce con «exclusivamente» a ventiladores y compuertas, y la b) lo confunde con la ventilación natural, que no emplea ventiladores.",
+   "cita": "SISTEMA DE PRESIÓN DIFERENCIAL. Sistema de VENTILADORES, CONDUCTOS, ABERTURAS y otros elementos"
+  },
+  {
+   "id": "C081-0189",
+   "nodo": "35.1",
+   "pregunta": "Según el Anejo SI A del DB-SI, las pasarelas y escaleras del escenario en una caja escénica tendrán una anchura mínima de:",
+   "opciones": [
+    "0,70 m.",
+    "0,80 m.",
+    "1,00 m."
+   ],
+   "correcta": 1,
+   "explicacion": "En la caja escénica, las pasarelas y escaleras del escenario han de tener al menos 0,80 m de anchura. Los 0,70 m de la a) no corresponden a ningún valor previsto, y el 1,00 m de la c) es la anchura de paso del ascensor de emergencia, no la de estas pasarelas.",
+   "cita": "pasarelas y galerías con salidas de evacuación; pasarelas y escaleras del escenario de ANCHURA ≥ 0,80 M; parte superior con SISTEMA DE ELIMINACIÓN DE HUMO."
+  },
+  {
+   "id": "C081-0033",
+   "nodo": "35.1",
+   "pregunta": "Según el Anejo SI A del DB-SI, la altura de evacuación es la máxima diferencia de cotas entre un origen de evacuación y:",
+   "opciones": [
+    "La salida de edificio que le corresponda.",
+    "La salida de planta que le corresponda.",
+    "El espacio exterior seguro más próximo."
+   ],
+   "correcta": 0,
+   "explicacion": "La altura de evacuación se mide hasta la salida de edificio que corresponde a cada origen, tomando la mayor diferencia de cotas. La b) se queda en la salida de planta, que es donde deja de computar el recorrido de evacuación, y la c) habla del espacio exterior seguro más próximo, que no es la referencia.",
+   "cita": "MÁXIMA DIFERENCIA DE COTAS entre un ORIGEN DE EVACUACIÓN y la SALIDA DE EDIFICIO que le corresponda."
+  },
+  {
+   "id": "C081-0228",
+   "nodo": "35.1",
+   "pregunta": "Según el Anejo SI A del DB-SI, las paredes de un vestíbulo de independencia serán:",
+   "opciones": [
+    "EI 120.",
+    "EI 60.",
+    "EI 30."
+   ],
+   "correcta": 0,
+   "explicacion": "Las paredes del vestíbulo de independencia son EI 120, igual que el recinto de la escalera protegida. EI 60 (la b) es la exigencia de las tapas de registro de la escalera y EI 30 (la c) recuerda al mínimo de las puertas del vestíbulo (EI2 30-C5).",
+   "cita": "PAREDES EI 120. PUERTAS de paso: LA CUARTA PARTE de la resistencia al fuego exigible al elemento compartimentador que separa los recintos, y AL MENOS EI2 30-C5."
+  }
+ ],
+ "36": [
+  {
+   "id": "C082-0026",
+   "nodo": "36.1",
+   "pregunta": "Conforme al PEMUZ, la finalidad de los órganos de asesoramiento es:",
+   "opciones": [
+    "El estudio y análisis de las situaciones de emergencia potencial o efectiva",
+    "La recepción y recopilación de toda la información relativa a la emergencia y su evolución",
+    "La intervención directa sobre las causas y los efectos de la emergencia potencial o efectiva"
+   ],
+   "correcta": 0,
+   "explicacion": "Los órganos de asesoramiento estudian y analizan la emergencia, potencial o efectiva, en cuanto a causas, evolución, consecuencias y acciones a adoptar. La b) describe la recepción y recopilación de información, propia de los órganos de coordinación, y la c) la intervención directa, propia de los de mando e intervención.",
+   "cita": "ÓRGANOS DE ASESORAMIENTO: su finalidad es el ESTUDIO Y ANÁLISIS de las situaciones de emergencia potencial o efectiva en relación con causas, evolución, consecuencias y acciones a adoptar."
+  },
+  {
+   "id": "C084-0022",
+   "nodo": "36.2",
+   "pregunta": "Según la operatividad del PEMUZ en el nivel 1, el Comité de Apoyo al Director de Operaciones se incorpora al PMA:",
+   "opciones": [
+    "Si lo requiere el DO",
+    "En todo caso, desde la declaración del nivel 1",
+    "Si lo ordena el Director del Plan"
+   ],
+   "correcta": 0,
+   "explicacion": "El Comité de Apoyo es un recurso a disposición del DO: se incorpora al PMA cuando el DO lo requiere. La b) lo hace obligatorio con un «en todo caso», cuando ni siquiera tiene que existir; la c) atribuye la orden al Director del Plan, que no es quien lo requiere.",
+   "cita": "Incorporarse al PMA, SI LO REQUIERE EL DO."
+  },
+  {
+   "id": "C082-0251",
+   "nodo": "36.1",
+   "pregunta": "Conforme al PEMUZ, ¿cuántas funciones se enumeran para los Jefes de Grupo de Acción?",
+   "opciones": [
+    "Diez",
+    "Siete",
+    "Doce"
+   ],
+   "correcta": 2,
+   "explicacion": "Los Jefes de Grupo de Acción tienen doce funciones, desde recibir órdenes del DO hasta coordinar con él las acciones del Grupo. Siete, la b), es el número de funciones del Comité de Apoyo; diez, la a), no corresponde a ningún valor previsto.",
+   "cita": "FUNCIONES (doce):"
+  },
+  {
+   "id": "C083-0289",
+   "nodo": "36.2",
+   "pregunta": "Según el PEMUZ, ¿en cuántas fases puede realizarse la activación del Plan?",
+   "opciones": [
+    "Tres",
+    "Cuatro",
+    "Dos"
+   ],
+   "correcta": 0,
+   "explicacion": "El PEMUZ se activa en una de tres fases: alerta, emergencia y normalización; los niveles 1, 1 agravado y 2 son modalidades dentro de la fase de emergencia, no fases distintas. Cuatro resulta de contar mal esos niveles y dos olvida la normalización.",
+   "cita": "La activación se realizará EN UNA DE LAS SIGUIENTES FASES"
+  },
+  {
+   "id": "C082-0285",
+   "nodo": "36.1",
+   "pregunta": "Según el PEMUZ, entre los que integran el Grupo de Intervención figuran los agentes:",
+   "opciones": [
+    "De la Unidad Verde del Ayuntamiento",
+    "De la Guardia Civil",
+    "Forestales de la comunidad autónoma"
+   ],
+   "correcta": 0,
+   "explicacion": "Los agentes de la Unidad Verde del Ayuntamiento figuran en el Grupo de Intervención; no hay que confundirlos con los agentes medioambientales, que están en el de Seguridad. La b) y la c) citan cuerpos (Guardia Civil, agentes forestales autonómicos) que no figuran en su composición.",
+   "cita": "- AGENTES DE LA UNIDAD VERDE del Ayuntamiento de Zaragoza."
+  }
+ ],
+ "37": [
+  {
+   "id": "C085-0071",
+   "nodo": "37.1",
+   "pregunta": "Según el art. 11.a) del Reglamento de la Agrupación de Voluntarios de Protección Civil de Zaragoza, la petición de cese del interesado debe:",
+   "opciones": [
+    "Formularse ante el Pleno",
+    "Ir acompañada de informe médico",
+    "Comunicarse por escrito"
+   ],
+   "correcta": 2,
+   "explicacion": "La petición del interesado basta para el cese, pero tiene que comunicarse por escrito; por eso es uno de los dos casos que no requieren expediente. La a) inventa un trámite ante el Pleno y la b) traslada a la renuncia voluntaria un informe médico que nada tiene que ver con ella.",
+   "cita": "a) PETICIÓN del interesado, comunicada por escrito."
+  },
+  {
+   "id": "C085-0338",
+   "nodo": "37.1",
+   "pregunta": "Para acceder a la Agrupación de Voluntarios de Protección Civil de Zaragoza, ¿qué actividad formativa del art. 30 de su Reglamento corresponde a los aspirantes?",
+   "opciones": [
+    "Los ejercicios prácticos periódicos",
+    "El curso de selección y formación básica",
+    "El curso de perfeccionamiento"
+   ],
+   "correcta": 1,
+   "explicacion": "Los cursos de selección y formación básica se dirigen a los aspirantes; los de perfeccionamiento, a los voluntarios.",
+   "cita": "CURSOS DE SELECCIÓN Y FORMACIÓN BÁSICA de aspirantes; CURSOS DE PERFECCIONAMIENTO para voluntarios; y EJERCICIOS PRÁCTICOS PERIÓDICOS."
+  },
+  {
+   "id": "C085-0098",
+   "nodo": "37.1",
+   "pregunta": "Según el art. 17.5 del Reglamento de la Agrupación de Voluntarios de Protección Civil de Zaragoza, en caso de baja el voluntario debe:",
+   "opciones": [
+    "Conservar el uniforme como recuerdo",
+    "Entregar todos los efectos",
+    "Entregar solo el carné reglamentario"
+   ],
+   "correcta": 1,
+   "explicacion": "Al causar baja, el voluntario entrega todos los efectos recibidos, porque se le dieron solo para su uso mientras está en activo (lo repite el art. 24). La a) le deja el uniforme y la c) limita la devolución al carné.",
+   "cita": "en caso de baja, ENTREGA de todos los efectos."
+  },
+  {
+   "id": "C085-0201",
+   "nodo": "37.1",
+   "pregunta": "¿Cuántas situaciones tipo explicita el Anexo 1 del Reglamento de la Agrupación de Voluntarios de Protección Civil de Zaragoza sobre funciones generales del voluntario?",
+   "opciones": [
+    "Tres",
+    "Cinco",
+    "Cuatro"
+   ],
+   "correcta": 2,
+   "explicacion": "El Anexo 1 recoge cuatro situaciones tipo: equipo de primera intervención, socorrista, equipo de alarma y evacuación y auxiliar de Policía Local. La a) olvida una de ellas y la b) añade una quinta que no existe.",
+   "cita": "El anexo explicita CUATRO SITUACIONES tipo:\n1.º COMO MIEMBRO DE UN EQUIPO DE PRIMERA INTERVENCIÓN."
+  },
+  {
+   "id": "C085-0144",
+   "nodo": "37.1",
+   "pregunta": "Según el art. 30 del Reglamento de la Agrupación de Voluntarios de Protección Civil de Zaragoza, la actividad formativa se complementa con acciones adecuadas para la preparación de los miembros y:",
+   "opciones": [
+    "La concienciación de la ciudadanía",
+    "La evaluación de los mandos",
+    "La captación de nuevos voluntarios"
+   ],
+   "correcta": 0,
+   "explicacion": "La formación se completa con acciones orientadas a dos fines: preparar a los miembros y concienciar a la ciudadanía. La b) habla de evaluar a los mandos y la c) de captar voluntarios, objetivos que el art. 30 no menciona.",
+   "cita": "La actividad formativa se complementa con cuantas acciones resulten adecuadas para la preparación de los miembros y la CONCIENCIACIÓN DE LA CIUDADANÍA."
+  }
+ ],
+ "38": [
+  {
+   "id": "C086-0097",
+   "nodo": "38.1",
+   "pregunta": "Una cortadora de discos origina riesgos para quien la utiliza si no se adoptan medidas preventivas específicas. Conforme al art. 4 de la Ley 31/1995, de Prevención de Riesgos Laborales, es:",
+   "opciones": [
+    "Un riesgo laboral grave e inminente",
+    "Un equipo potencialmente peligroso",
+    "Una condición de trabajo de la letra d)"
+   ],
+   "correcta": 1,
+   "explicacion": "La cortadora encaja en la definición 5.º: un equipo que origina riesgos para quien lo utiliza en ausencia de medidas preventivas específicas. La a) exigiría un daño grave racionalmente probable en un futuro inmediato, que el supuesto no plantea; la c) se refiere a características organizativas del trabajo, no a un equipo.",
+   "cita": "originen riesgos para la seguridad y la salud de los trabajadores que los desarrollan o utilizan"
+  },
+  {
+   "id": "C086-0035",
+   "nodo": "38.1",
+   "pregunta": "Según el art. 4 de la Ley 31/1995, de Prevención de Riesgos Laborales, para calificar un riesgo desde el punto de vista de su gravedad se valorarán conjuntamente:",
+   "opciones": [
+    "La probabilidad del daño, su severidad y el tiempo de exposición del trabajador",
+    "La severidad del daño y el número de trabajadores expuestos",
+    "La probabilidad de que se produzca el daño y su severidad"
+   ],
+   "correcta": 2,
+   "explicacion": "La gravedad de un riesgo se mide con dos factores valorados conjuntamente: la probabilidad de que el daño ocurra y su severidad. La a) añade un tercero, el tiempo de exposición, y la b) sustituye la probabilidad por el número de trabajadores expuestos.",
+   "cita": "se valorarán CONJUNTAMENTE la PROBABILIDAD de que se produzca el daño y la SEVERIDAD del mismo"
+  },
+  {
+   "id": "C086-0050",
+   "nodo": "38.1",
+   "pregunta": "¿Cuál de los siguientes NO figura entre las características específicamente incluidas en la «condición de trabajo» del art. 4 de la Ley 31/1995, de Prevención de Riesgos Laborales?",
+   "opciones": [
+    "Las enfermedades, patologías o lesiones sufridas con motivo u ocasión del trabajo",
+    "Las características relativas a la organización y ordenación del trabajo",
+    "Los procedimientos para la utilización de los agentes que influyan en la generación de los riesgos"
+   ],
+   "correcta": 0,
+   "explicacion": "Las enfermedades, patologías o lesiones definen los daños derivados del trabajo (3.º); los procedimientos son la letra c) y la organización, la d).",
+   "cita": "c) Los PROCEDIMIENTOS para la utilización de los agentes citados que influyan en la generación de los riesgos mencionados."
+  },
+  {
+   "id": "C086-0001",
+   "nodo": "38.1",
+   "pregunta": "Según el art. 1 de la Ley 31/1995, de Prevención de Riesgos Laborales, la normativa sobre prevención de riesgos laborales está constituida por:",
+   "opciones": [
+    "La propia ley, sus reglamentos de desarrollo y las directivas comunitarias que transpone",
+    "La ley, sus disposiciones de desarrollo o complementarias y otras normas legales o convencionales",
+    "La propia ley y sus disposiciones de desarrollo o complementarias, con exclusión de las normas convencionales"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 1 enumera tres piezas: la ley, sus disposiciones de desarrollo o complementarias y cuantas otras normas, legales o convencionales, contengan prescripciones preventivas.",
+   "cita": "1. LA PRESENTE LEY.\n2. SUS DISPOSICIONES DE DESARROLLO O COMPLEMENTARIAS."
+  },
+  {
+   "id": "C086-0064",
+   "nodo": "38.1",
+   "pregunta": "La Ley 31/1995, de Prevención de Riesgos Laborales, es transposición de la Directiva:",
+   "opciones": [
+    "89/391/CEE",
+    "91/383/CEE",
+    "92/85/CEE"
+   ],
+   "correcta": 0,
+   "explicacion": "Transpone la Directiva marco 89/391/CEE e incorpora piezas de las Directivas 92/85/CEE, 94/33/CEE y 91/383/CEE.",
+   "cita": "TRANSPOSICIÓN de la DIRECTIVA 89/391/CEE"
+  }
+ ],
+ "39": [
+  {
+   "id": "C087-0047",
+   "nodo": "39.1",
+   "pregunta": "Según el art. 4.1 de la Ley 1/2013, las Administraciones ejercen sus competencias conforme a varias normas. ¿Cuál NO cita?",
+   "opciones": [
+    "La legislación de función pública.",
+    "La legislación de régimen local.",
+    "La ley de protección civil y atención de emergencias de Aragón."
+   ],
+   "correcta": 0,
+   "explicacion": "El art. 4.1 cita esta ley, la de protección civil y atención de emergencias de Aragón y la legislación de régimen local.",
+   "cita": "4.1. Las Administraciones ejercen sus competencias conforme a ESTA LEY, a la de PROTECCIÓN CIVIL Y ATENCIÓN DE EMERGENCIAS DE ARAGÓN y a la LEGISLACIÓN DE RÉGIMEN LOCAL."
+  },
+  {
+   "id": "C087-0152",
+   "nodo": "39.1",
+   "pregunta": "Según el art. 27.f) de la Ley 1/2013, en los distintos procesos de selección la Academia:",
+   "opciones": [
+    "Convoca y resuelve los procesos.",
+    "Preside los tribunales calificadores.",
+    "Colabora con las Administraciones competentes."
+   ],
+   "correcta": 2,
+   "explicacion": "En los procesos de selección la Academia colabora con las Administraciones competentes (art. 27.f), que son las que seleccionan; por eso su finalidad es participar en la selección. La a) y la b) le atribuyen convocar, resolver o presidir tribunales, facultades que la ley no le da.",
+   "cita": "f) COLABORAR con las Administraciones competentes en los distintos PROCESOS DE SELECCIÓN."
+  },
+  {
+   "id": "C087-0038",
+   "nodo": "39.1",
+   "pregunta": "Conforme al art. 3.c) de la Ley 1/2013, el apoyo y auxilio a los ciudadanos se presta ante cualquier situación de emergencia:",
+   "opciones": [
+    "Capaz de ser resuelta con los medios a su disposición o en colaboración con otros Servicios o entidades.",
+    "Declarada formalmente como tal por la autoridad competente en materia de protección civil de Aragón.",
+    "Que afecte a personas, con exclusión de las que solo afecten a bienes."
+   ],
+   "correcta": 0,
+   "explicacion": "La letra c) habla de emergencias «capaz de ser resuelta con los medios a su disposición o en colaboración con otros Servicios o entidades».",
+   "cita": "c) APOYO Y AUXILIO a los ciudadanos ante cualquier situación de emergencia capaz de ser resuelta con los medios a su disposición"
+  },
+  {
+   "id": "C088-0001",
+   "nodo": "39.1",
+   "pregunta": "Conforme al art. 43 de la Ley 1/2013, de 7 de marzo, de Aragón, ¿cuál de las siguientes NO es una de las sanciones que pueden imponerse?",
+   "opciones": [
+    "Demérito",
+    "Suspensión de funciones",
+    "Separación del servicio de los funcionarios"
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 43 recoge separación del servicio, demérito, apercibimiento y cualquier otra establecida por ley; no la suspensión de funciones.",
+   "cita": "a) SEPARACIÓN DEL SERVICIO DE LOS FUNCIONARIOS"
+  },
+  {
+   "id": "C087-0147",
+   "nodo": "39.1",
+   "pregunta": "Según el art. 27 de la Ley 1/2013, impartir los cursos selectivos para los profesionales de los Servicios es una función de:",
+   "opciones": [
+    "La Academia Aragonesa de Bomberos.",
+    "Cada Administración titular del Servicio.",
+    "El Departamento competente en protección civil."
+   ],
+   "correcta": 0,
+   "explicacion": "Impartir los cursos selectivos es la primera de las funciones de la Academia del art. 27, en coherencia con su finalidad de participar en la selección. La Administración titular de la b) es la que selecciona, con la colaboración de la Academia, y el Departamento de la c) fija contenidos mínimos de formación, pero no imparte cursos.",
+   "cita": "a) Impartir los CURSOS SELECTIVOS para los profesionales de los Servicios."
+  }
+ ],
+ "40": [
+  {
+   "id": "C090-0246",
+   "nodo": "40.2",
+   "pregunta": "La última función del art. 4.1 del Decreto 159/2014, letra l), es una cláusula abierta referida a cualquier otra que se le encomiende mediante:",
+   "opciones": [
+    "Orden del Consejero competente en protección civil.",
+    "Acuerdo del Consejo Rector.",
+    "Cualquier otra norma de rango legal o reglamentario."
+   ],
+   "correcta": 2,
+   "explicacion": "La letra l) cierra la lista con una cláusula abierta: cualquier otra función que se encomiende por norma de rango legal o reglamentario. La a) y la b) reducen esa vía a una Orden del Consejero o a un acuerdo del Consejo Rector, que no son la fórmula del precepto.",
+   "cita": "l) Cualquier otra que se le encomiende mediante cualquier otra NORMA DE RANGO LEGAL O REGLAMENTARIO."
+  },
+  {
+   "id": "C090-0112",
+   "nodo": "40.1",
+   "pregunta": "Conforme al art. 42.4 del Decreto 158/2014, la revista diaria tiene por objeto comprobar:",
+   "opciones": [
+    "La pulcritud personal y la perfecta uniformidad.",
+    "El estado del vehículo y su equipamiento.",
+    "El funcionamiento de los equipos de transmisión."
+   ],
+   "correcta": 0,
+   "explicacion": "La revista diaria del art. 42.4 la pasa en cada parque el mando responsable de la guardia y se centra en la persona: pulcritud y perfecta uniformidad, con subsanación inmediata de deficiencias. La b) mezcla el estado del vehículo (art. 43) y la c) la comprobación de los transmisores al iniciar el servicio (art. 44.3).",
+   "cita": "para comprobar su PULCRITUD PERSONAL Y PERFECTA UNIFORMIDAD, subsanándose inmediatamente las deficiencias."
+  },
+  {
+   "id": "C090-0248",
+   "nodo": "40.2",
+   "pregunta": "Según el art. 4.2 del Decreto 159/2014, de todos los cursos seguidos con aprovechamiento expedirá los correspondientes diplomas:",
+   "opciones": [
+    "La Administración titular del SPEIS.",
+    "La Academia.",
+    "El Consejo Rector."
+   ],
+   "correcta": 1,
+   "explicacion": "El art. 4.2 del Decreto 159/2014 atribuye a la Academia la expedición de los diplomas de todos los cursos seguidos con aprovechamiento. La a) se lo atribuye a la Administración titular del SPEIS y la c) al Consejo Rector, que homologa diplomas de otras escuelas pero no los expide.",
+   "cita": "4.2. DE TODOS LOS CURSOS SEGUIDOS CON APROVECHAMIENTO, LA ACADEMIA EXPEDIRÁ LOS CORRESPONDIENTES DIPLOMAS."
+  },
+  {
+   "id": "C089-0237",
+   "nodo": "40.1",
+   "pregunta": "Según el art. 31.6 del Decreto 158/2014, los miembros del tribunal son personalmente responsables:",
+   "opciones": [
+    "Del contenido de los ejercicios que elaboren sus asesores especialistas",
+    "Del estricto cumplimiento de las bases, de los plazos y de la publicación de los resultados",
+    "Solo de la publicación de los resultados de cada ejercicio"
+   ],
+   "correcta": 1,
+   "explicacion": "La responsabilidad personal de los miembros del tribunal abarca tres cosas: el estricto cumplimiento de las bases, de los plazos y de la publicación de resultados. La c) la reduce a una sola con un «solo», y la a) la traslada a los ejercicios de los asesores, que actúan con voz pero sin voto.",
+   "cita": "Sus miembros son PERSONALMENTE RESPONSABLES del estricto cumplimiento de las bases, de los plazos y de la publicación de los resultados."
+  },
+  {
+   "id": "C090-0025",
+   "nodo": "40.1",
+   "pregunta": "Conforme al art. 38.2 del Decreto 158/2014, el traslado derivado del concurso al que acceden con preferencia los que perdieron su destino tendrá carácter:",
+   "opciones": [
+    "Voluntario.",
+    "Forzoso.",
+    "Provisional."
+   ],
+   "correcta": 0,
+   "explicacion": "Aunque nazca de una pérdida de destino, el traslado que resulta del concurso con preferencia es voluntario, porque el funcionario decide concursar (art. 38.2). La b) lo confunde con el destino forzoso del art. 36, y la c) con la adscripción provisional que se produce antes, al perder el destino.",
+   "cita": "El traslado derivado de este proceso tendrá CARÁCTER VOLUNTARIO."
+  }
+ ]
+}
