@@ -37,7 +37,7 @@ export const CFG = {
   DETRAS_SUBE: 7,             // días por detrás a partir de los que crece la cisterna
   SUBE: 0.1, SUBE_TOPE: 0.25,
   DETRAS_RECALCULAR: 21,
-  FINAL_MIN_DIAS: 21, FINAL_PCT: 0.15, // tramo final reservado a simulacros
+  FINAL_MIN_DIAS: 21, FINAL_PCT: 0.15, FINAL_MAX_DIAS: 60, // tramo final reservado a simulacros: entre 3 semanas y 2 meses
   COMODIN_CADA: 6, COMODIN_MAX: 2,
   LLEGADA_MIN_DIAS: 14, LLEGADA_VENTANA: 28,
 };
@@ -143,7 +143,7 @@ export const avance = (creditos) => creditos.reduce((a, c) => a + c, 0) / (credi
 // perfil: { fecha_inicio, fecha_objetivo, avance_inicial }
 export function plan(perfil) {
   const total = Math.max(1, diasEntre(perfil.fecha_inicio, perfil.fecha_objetivo));
-  const final = Math.min(total - 1, Math.max(CFG.FINAL_MIN_DIAS, Math.round(CFG.FINAL_PCT * total)));
+  const final = Math.min(total - 1, Math.min(CFG.FINAL_MAX_DIAS, Math.max(CFG.FINAL_MIN_DIAS, Math.round(CFG.FINAL_PCT * total))));
   const diasTemario = Math.max(1, total - Math.max(0, final));
   return { total, diasTemario, fechaTemario: sumarDias(perfil.fecha_inicio, diasTemario) };
 }

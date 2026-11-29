@@ -19,6 +19,9 @@ const TONO = { ok: C.green, ambar: AMBAR, rojo: C.red };
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const diaMes = (f) => { const [, m, d] = String(f).split("-"); return `${+d} de ${MESES[+m - 1]}`; };
 const diaMesCorto = (f) => { const [, m, d] = String(f).split("-"); return `${+d} ${MESES[+m - 1].slice(0, 3)}`; };
+// Con año, para fechas que pueden caer lejos (la fecha objetivo puede estar a varios años)
+const fechaLarga = (f) => `${diaMes(f)} de ${String(f).slice(0, 4)}`;
+const fechaPista = (f, ref) => (String(f).slice(0, 4) === String(ref).slice(0, 4) ? diaMesCorto(f) : `${diaMesCorto(f)} ${String(f).slice(2, 4)}`);
 const nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 const fmtN = (n) => Math.round(n).toLocaleString("es-ES");
@@ -327,10 +330,10 @@ function Pista({ lb, perfil }) {
         <rect x="19" y="50" width="2" height="16" />
         <text x="20" y="80">{diaMesCorto(perfil.fecha_inicio)}</text>
         <path d={`M${xTemario} 51l5 7-5 7-5-7z`} fill={C.steel} />
-        <text x={Math.min(xTemario, 278)} y="80" textAnchor="middle">{diaMesCorto(lb.fechaTemario)}</text>
+        <text x={Math.min(xTemario, 268)} y="80" textAnchor="middle">{fechaPista(lb.fechaTemario, perfil.fecha_inicio)}</text>
         <rect x="319" y="38" width="2" height="24" fill={C.ink} />
         <path d="M321 38h13v9h-13z" fill={C.yellow} /><path d="M321 38h6.500v4.500H321zM327.500 42.500H334V47h-6.500z" fill={C.ink} />
-        <text x="320" y="80" textAnchor="end">{diaMesCorto(perfil.fecha_objetivo)}</text>
+        <text x="320" y="80" textAnchor="end">{fechaPista(perfil.fecha_objetivo, perfil.fecha_inicio)}</text>
       </g>
       <g className="jg-mov" style={{ transform: `translate(${xl}px, 0px)` }}>
         <text y="-1" textAnchor="middle" fontSize="8" fontWeight="600" fill={C.inkSoft} letterSpacing=".8" fontFamily={FONT_BODY}>LIEBRE</text>
@@ -483,15 +486,23 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
             <p style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 36, lineHeight: 1, margin: 0, color: TONO[j.liebre.tono] }}>
               {j.liebre.dias === 0 ? "Vas al paso de la liebre" : `Vas ${nDias(Math.abs(j.liebre.dias))} por ${j.liebre.dias > 0 ? "delante" : "detrás"}`}
             </p>
-            <p style={{ fontSize: 14, margin: "6px 0 4px" }}>
-              {j.llegada.hecho ? "Temario dominado. Quedan los simulacros. "
-                : j.llegada.fecha ? <>A tu ritmo acabas el temario el <strong>{diaMes(j.llegada.fecha)}</strong>. </>
-                : j.llegada.motivo === "parado" ? "En las últimas semanas no has avanzado en el mapa. " : "En dos semanas te diremos cuándo acabas a tu ritmo. "}
-              Objetivo: {diaMes(j.liebre.fechaTemario)}.
+            <p style={{ fontSize: 14, margin: "8px 0 2px" }}>
+              Tu fecha es el <strong>{fechaLarga(j.perfil.fecha_objetivo)}</strong>. Para llegar bien, el temario tiene que estar dominado el <strong>{fechaLarga(j.liebre.fechaTemario)}</strong>; lo que queda después es para simulacros.
+            </p>
+            <p style={{ fontSize: 14, margin: "0 0 6px", color: C.inkSoft }}>
+              {j.llegada.hecho ? "Ya tienes el temario dominado."
+                : j.llegada.fecha ? <>Al ritmo que llevas, lo acabarías el <strong style={{ color: C.ink }}>{fechaLarga(j.llegada.fecha)}</strong>.</>
+                : j.llegada.motivo === "parado" ? "En las últimas semanas no has avanzado, así que todavía no hay fecha estimada."
+                : "Dentro de dos semanas, cuando haya datos, te diremos en qué fecha lo acabarías al ritmo que llevas."}
             </p>
             <Pista lb={j.liebre} perfil={j.perfil} />
+            <p style={{ color: C.inkSoft, fontSize: 12, margin: "2px 0 0", display: "flex", gap: "2px 14px", flexWrap: "wrap" }}>
+              <span><span style={{ color: C.steel }}>◆</span> temario dominado</span>
+              <span><span style={{ color: C.ink }}>⚑</span> tu fecha</span>
+              <span>arriba, la liebre; abajo, tú</span>
+            </p>
             <p style={{ color: C.inkSoft, fontSize: 13, margin: "4px 0 0" }}>
-              Día {Math.min(j.liebre.dia + 1, j.liebre.total)} de {j.liebre.total} · avance {Math.round(j.A * 100)} % · cada tema dominado son {f1(j.liebre.diasPorTema)} días
+              Día {fmtN(Math.min(j.liebre.dia + 1, j.liebre.total))} de {fmtN(j.liebre.total)} hasta tu fecha · llevas hecho el {Math.round(j.A * 100)} % del temario · cada tema que dominas te adelanta {fmtN(j.liebre.diasPorTema)} día{Math.round(j.liebre.diasPorTema) === 1 ? "" : "s"}
             </p>
             {(j.vencida || j.liebre.recalcular) && (
               <p style={{ fontSize: 13, margin: "8px 0 0", padding: "8px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 5 }}>

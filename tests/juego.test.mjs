@@ -123,6 +123,10 @@ test("plan: 119 días, 21 de tramo final, temario el 9 de marzo", () => {
   assert.equal(p.total, 119);
   assert.equal(p.diasTemario, 98);
   assert.equal(p.fechaTemario, "2027-03-09");
+  // con una fecha a años vista, el tramo final no pasa de dos meses
+  const lejos = plan({ fecha_inicio: "2026-11-29", fecha_objetivo: "2030-06-16", avance_inicial: 0 });
+  assert.equal(lejos.total, 1295);
+  assert.equal(lejos.fechaTemario, "2030-04-17");
 });
 test("liebre: el día 28 con 6,6 temas hechos vas 12 días por detrás", () => {
   const creditos = [...Array(5).fill(1), ...Array(4).fill(0.4), ...Array(31).fill(0)];
