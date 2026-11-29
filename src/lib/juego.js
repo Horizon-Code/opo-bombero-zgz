@@ -6,24 +6,33 @@ import { sumarDias, diasEntre, lunesDe } from "./fisicas.js";
 
 export { sumarDias, diasEntre, lunesDe };
 
-export const ESTADO = { SIN_VER: 0, EN_ESTUDIO: 1, ESTUDIADO: 2, CONTROLADO: 3, EXTINGUIDO: 4, REBROTE: 5 };
-export const NOMBRE_ESTADO = ["Sin ver", "En estudio", "Estudiado", "Controlado", "Extinguido", "Rebrote"];
+export const ESTADO = { SIN_VER: 0, EN_ESTUDIO: 1, ESTUDIADO: 2, DOMINADO: 3, IMBATIBLE: 4, COMANDANTE: 5, REBROTE: 6 };
+export const NOMBRE_ESTADO = ["Sin ver", "En estudio", "Estudiado", "Dominado", "Imbatible", "Comandante de bombero", "Rebrote"];
+export const esDominado = (e) => e === ESTADO.DOMINADO || e === ESTADO.IMBATIBLE || e === ESTADO.COMANDANTE;
 
 // Todos los números del diseño, con nombre, para poder retocarlos con datos reales.
 export const CFG = {
-  CREDITO: [0, 0.2, 0.4, 0.7, 1, 0.5],  // cuánto del tema cuenta cada estado
   TEMAS: 40,
-  MIN_VISTAS_APARTADO: 3,     // preguntas contestadas para dar un apartado por preguntado
-  ACIERTO_VERDE: 80,          // % de acierto de un subtema para estar en verde (el de las bolitas)
+  // Niveles de un tema. Los tres últimos van sobre el TOTAL de preguntas del tema:
+  // cuántas tienes bien (la última vez que las contestaste), no cuántas has contestado.
+  RECORRIDO: 0.5,             // contestadas para dar el tema por estudiado sin marcar casillas
+  DOMINADO: 0.85,             // «al menos el 85» → tema terminado para la liebre
+  IMBATIBLE: 0.95,            // «más del 95»
+  COMANDANTE: 0.99,           // «el 99»
+  // Cuánto del tema cuenta cada cosa
+  CRED_EN_ESTUDIO: 0.2,       // tema empezado
+  CRED_ESTUDIADO: 0.4,        // leído y esquematizado, o medio tema contestado
+  CRED_TESTS: 0.6,            // lo que se gana poco a poco con preguntas bien, hasta dominarlo
+  CRED_REBROTE: 0.5,
+  // Repasos de un tema dominado
+  REPASOS_DIAS: [7, 30],      // días desde que se domina
+  REPASO_CADA: 30,            // después, uno cada 30 días
   REPASO_MIN: 10,             // preguntas del tema que hacen falta para que cuente como repaso
-  REPASO_OK: 80,              // % para superar un repaso
-  EXTINGUIDO_PCT: 90,         // % del último repaso para extinguir
-  REPASOS_DIAS: [1, 7, 30],   // días desde que se controla el tema
-  REPASOS_PARA_EXTINGUIR: 2,  // con el repaso de los 7 días superado
-  REPASO_CADA: 30,            // después del tercero, uno cada 30 días
+  REPASO_OK: 80,              // % para superarlo
   GRACIA_REPASO: 7,           // días de retraso antes del rebrote
-  L_MINUTO: 1, L_PREGUNTA: 1.5, L_SIMULACRO_EXTRA: 50, L_REPASO: 20, L_SUBE: 30, L_EXTINGUE: 60,
-  TOPE_MANO_DIA: 180,         // litros al día de estudio apuntado a mano
+  // Litros
+  L_MINUTO: 1, L_PREGUNTA: 1.5, L_SIMULACRO_EXTRA: 50, L_REPASO: 20, L_ESTUDIADO: 30, L_DOMINADO: 60, L_GALON: 30,
+  CRONO_MAX_MIN: 240,         // minutos seguidos de cronómetro que se guardan como mucho
   SEMANA_CORTA: 0.7,          // con el 70 % la racha no se rompe
   DETRAS_SUBE: 7,             // días por detrás a partir de los que crece la cisterna
   SUBE: 0.1, SUBE_TOPE: 0.25,
@@ -34,7 +43,7 @@ export const CFG = {
 };
 
 const REG_VACIO = {
-  lectura: false, esquema: false, estudiado_el: null, controlado_el: null, extinguido_el: null,
+  lectura: false, esquema: false, estudiado_el: null, dominado_el: null, imbatible_el: null, comandante_el: null,
   repasos: 0, ultimo_repaso: null, ultimo_pct: null,
 };
 export const regVacio = () => ({ ...REG_VACIO });
@@ -43,50 +52,62 @@ const mayor = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
 /* ---------- focos ---------- */
 
-// Día a partir del que cuenta el siguiente repaso de un tema controlado
+// Preguntas que hay que tener bien para cada nivel, en un tema de `total` preguntas
+export function metas(total) {
+  return {
+    recorrido: Math.ceil(CFG.RECORRIDO * total),
+    dominado: Math.ceil(CFG.DOMINADO * total),
+    imbatible: Math.min(total, Math.floor(CFG.IMBATIBLE * total) + 1), // «más del 95»
+    comandante: Math.ceil(CFG.COMANDANTE * total),
+  };
+}
+
+// Día a partir del que cuenta el siguiente repaso de un tema dominado
 export function fechaRepaso(reg) {
-  if (!reg.controlado_el) return null;
+  if (!reg.dominado_el) return null;
   const k = reg.repasos || 0;
   const base = k < CFG.REPASOS_DIAS.length
-    ? sumarDias(reg.controlado_el, CFG.REPASOS_DIAS[k])
-    : sumarDias(reg.ultimo_repaso || reg.controlado_el, CFG.REPASO_CADA);
+    ? sumarDias(reg.dominado_el, CFG.REPASOS_DIAS[k])
+    : sumarDias(reg.ultimo_repaso || reg.dominado_el, CFG.REPASO_CADA);
   return reg.ultimo_repaso ? mayor(base, sumarDias(reg.ultimo_repaso, 1)) : base;
 }
 
 // datos: lo que la app sabe del tema hoy
-//   { apartados, preguntados, subtemasFlojos, vistas, estudio, respuestas: [[fecha, acertada], …] }
-//   (respuestas = la última respuesta de cada pregunta del tema que se ha contestado alguna vez)
+//   { total, vistas, bien, estudio, respuestas: [[fecha, acertada], …] }
+//   total = preguntas del tema; vistas = contestadas alguna vez; bien = con la última respuesta correcta;
+//   respuestas = la última respuesta de cada pregunta contestada.
 // reg: lo guardado del tema (casillas, fechas y repasos).
-// Devuelve el estado y el reg actualizado (cambiado = true si hay que guardarlo).
+// Devuelve el estado, cuánto cuenta el tema (credito, de 0 a 1) y el reg actualizado
+// (cambiado = true si hay que guardarlo).
 export function evaluarTema(datos, regGuardado, hoy) {
   const r = { ...REG_VACIO, ...(regGuardado || {}) };
-  const recorrido = datos.apartados > 0 && datos.preguntados >= datos.apartados;
-  const info = { toca: null, vencido: false, fallado: false, repasoN: 0, repasoPct: null, recorrido };
-  let estado;
+  const m = metas(datos.total);
+  const hay = datos.total > 0;
+  const nivel = !hay ? 0
+    : datos.bien >= m.comandante ? ESTADO.COMANDANTE
+    : datos.bien >= m.imbatible ? ESTADO.IMBATIBLE
+    : datos.bien >= m.dominado ? ESTADO.DOMINADO : 0;
+  const recorrido = hay && datos.vistas >= m.recorrido;
+  const info = { toca: null, vencido: false, fallado: false, repasoN: 0, repasoPct: null, metas: m };
 
-  if (!r.controlado_el && recorrido && datos.subtemasFlojos === 0) {
-    r.controlado_el = hoy; r.repasos = 0; r.ultimo_repaso = null; r.ultimo_pct = null;
-    if (!r.estudiado_el) r.estudiado_el = hoy;
-  }
+  // fechas de la primera vez que se llega a cada nivel (dan litros una sola vez)
+  if (nivel && !r.dominado_el) { r.dominado_el = hoy; r.repasos = 0; r.ultimo_repaso = null; r.ultimo_pct = null; }
+  if (nivel >= ESTADO.IMBATIBLE && !r.imbatible_el) r.imbatible_el = hoy;
+  if (nivel === ESTADO.COMANDANTE && !r.comandante_el) r.comandante_el = hoy;
+  const estudiado = nivel > 0 || (r.lectura && r.esquema) || recorrido;
+  if (estudiado && !r.estudiado_el) r.estudiado_el = hoy;
 
-  if (!r.controlado_el) {
-    if ((r.lectura && r.esquema) || recorrido) {
-      estado = ESTADO.ESTUDIADO;
-      if (!r.estudiado_el) r.estudiado_el = hoy;
-    } else {
-      estado = datos.vistas > 0 || datos.estudio || r.lectura || r.esquema ? ESTADO.EN_ESTUDIO : ESTADO.SIN_VER;
-    }
-  } else {
-    // Repasos: cuentan las respuestas dadas desde el día en que toca
+  // Repasos: desde que se domina por primera vez. Cuentan las respuestas dadas desde el día en que toca.
+  if (r.dominado_el) {
     for (let i = 0; i < 6; i++) {
       const toca = fechaRepaso(r);
       const resp = datos.respuestas.filter(([f]) => f && f >= toca);
       const n = resp.length;
       const pct = n ? Math.round((100 * resp.filter(([, ok]) => ok).length) / n) : null;
-      info.toca = toca; info.repasoN = n; info.repasoPct = pct;
+      info.repasoN = n; info.repasoPct = pct;
       if (n >= CFG.REPASO_MIN && pct >= CFG.REPASO_OK) {
         r.repasos = (r.repasos || 0) + 1;
-        r.ultimo_repaso = resp.reduce((m, [f]) => (f > m ? f : m), toca);
+        r.ultimo_repaso = resp.reduce((mx, [f]) => (f > mx ? f : mx), toca);
         r.ultimo_pct = pct;
         continue;
       }
@@ -95,19 +116,27 @@ export function evaluarTema(datos, regGuardado, hoy) {
     }
     info.toca = fechaRepaso(r);
     info.vencido = diasEntre(info.toca, hoy) > CFG.GRACIA_REPASO;
-    if (info.fallado || info.vencido) estado = ESTADO.REBROTE;
-    else if (r.repasos >= CFG.REPASOS_PARA_EXTINGUIR && r.ultimo_pct >= CFG.EXTINGUIDO_PCT) {
-      estado = ESTADO.EXTINGUIDO;
-      if (!r.extinguido_el) r.extinguido_el = hoy;
-    } else estado = ESTADO.CONTROLADO;
+  }
+
+  let estado, credito;
+  if (info.fallado || info.vencido) { estado = ESTADO.REBROTE; credito = CFG.CRED_REBROTE; }
+  else if (nivel) { estado = nivel; credito = 1; }
+  else {
+    const empezado = datos.vistas > 0 || datos.estudio || r.lectura || r.esquema;
+    estado = estudiado ? ESTADO.ESTUDIADO : empezado ? ESTADO.EN_ESTUDIO : ESTADO.SIN_VER;
+    const base = estudiado ? CFG.CRED_ESTUDIADO : empezado ? CFG.CRED_EN_ESTUDIO : 0;
+    // sube poco a poco: cada pregunta bien acerca el tema a Dominado
+    credito = base + CFG.CRED_TESTS * (hay ? Math.min(1, datos.bien / m.dominado) : 0);
+    credito = Math.min(0.99, credito);
   }
 
   const antes = { ...REG_VACIO, ...(regGuardado || {}) };
   const cambiado = CAMPOS_REG.some((k) => r[k] !== antes[k]);
-  return { estado, reg: r, cambiado, ...info, credito: CFG.CREDITO[estado] };
+  return { estado, credito, reg: r, cambiado, ...info };
 }
 
-export const avance = (estados) => estados.reduce((a, e) => a + CFG.CREDITO[e], 0) / (estados.length || 1);
+// creditos: lo que cuenta cada tema (0 a 1), los 40
+export const avance = (creditos) => creditos.reduce((a, c) => a + c, 0) / (creditos.length || 1);
 
 /* ---------- liebre ---------- */
 
@@ -156,29 +185,24 @@ export function llegada(perfil, A, hoy, fotos = []) {
 /* ---------- cisterna ---------- */
 
 // Litros de la semana que empieza en `lunes`.
-//   estudio: [{ fecha, minutos, origen: 'crono' | 'mano' }]
+//   estudio: [{ fecha, minutos }] (solo lo cronometrado en la app)
 //   preguntas: nº de preguntas contestadas esa semana (temario + callejero)
 //   simulacros: nº de simulacros completos esa semana
-//   regs: los reg de los 40 temas (para los extras por subir de estado y por repasar)
+//   regs: los reg de los 40 temas (para los extras por subir de nivel y por repasar)
 //   extrasDesde: día de alta. Lo que ya estaba conseguido ese día no da extras: se premia lo que sube después.
 export function litrosSemana({ lunes, estudio = [], preguntas = 0, simulacros = 0, regs = [], extrasDesde = null }) {
   const fin = sumarDias(lunes, 6);
   const dentro = (f) => !!f && f >= lunes && f <= fin;
   const premia = (f) => dentro(f) && (!extrasDesde || f > extrasDesde);
-  const porDia = {};
-  for (const s of estudio) {
-    if (!dentro(s.fecha)) continue;
-    const d = (porDia[s.fecha] ||= { crono: 0, mano: 0 });
-    d[s.origen === "crono" ? "crono" : "mano"] += Number(s.minutos) || 0;
-  }
   let lEstudio = 0;
-  for (const d of Object.values(porDia)) lEstudio += (d.crono + Math.min(CFG.TOPE_MANO_DIA, d.mano)) * CFG.L_MINUTO;
+  for (const s of estudio) if (dentro(s.fecha)) lEstudio += (Number(s.minutos) || 0) * CFG.L_MINUTO;
   const lPreguntas = preguntas * CFG.L_PREGUNTA + simulacros * CFG.L_SIMULACRO_EXTRA;
   let lExtra = 0;
   for (const r of regs) {
-    if (premia(r.estudiado_el)) lExtra += CFG.L_SUBE;
-    if (premia(r.controlado_el)) lExtra += CFG.L_SUBE;
-    if (premia(r.extinguido_el)) lExtra += CFG.L_EXTINGUE;
+    if (premia(r.estudiado_el)) lExtra += CFG.L_ESTUDIADO;
+    if (premia(r.dominado_el)) lExtra += CFG.L_DOMINADO;
+    if (premia(r.imbatible_el)) lExtra += CFG.L_GALON;
+    if (premia(r.comandante_el)) lExtra += CFG.L_GALON;
     if (premia(r.ultimo_repaso)) lExtra += CFG.L_REPASO;
   }
   const r = (x) => Math.round(x);
@@ -230,17 +254,17 @@ export function racha(semanas, primerLunes, hastaLunes) {
 
 // estados: los 40, en orden. notasSimulacro: notas sobre 10 de los simulacros completos.
 export function hitos({ estados, notasSimulacro = [], callejero = null, aptasFisicas = 0, hayTest = false, cumplidas = 0 }) {
-  const dom = (e) => e === ESTADO.CONTROLADO || e === ESTADO.EXTINGUIDO;
-  const controlados = estados.filter(dom).length;
-  const extinguidos = estados.filter((e) => e === ESTADO.EXTINGUIDO).length;
+  const dominados = estados.filter(esDominado).length;
+  const hay = (e) => estados.some((x) => x >= e && esDominado(x));
   const mejorNota = notasSimulacro.length ? Math.max(...notasSimulacro) : null;
   return [
     { id: "salida", titulo: "Línea de salida", detalle: "Primer test hecho", hecho: hayTest },
-    { id: "foco1", titulo: "Primer foco extinguido", hecho: extinguidos >= 1 },
-    { id: "parte1", titulo: "Parte I controlada", detalle: "Temas 1 a 8", hecho: estados.slice(0, 8).every(dom) },
-    { id: "medio", titulo: "Medio temario controlado", detalle: "20 temas", hecho: controlados >= 20 },
-    { id: "controlado", titulo: "Temario controlado", detalle: "40 temas", hecho: controlados >= CFG.TEMAS },
-    { id: "extinguido", titulo: "Temario extinguido", detalle: "40 temas", hecho: extinguidos >= CFG.TEMAS },
+    { id: "dom1", titulo: "Primer tema dominado", hecho: dominados >= 1 },
+    { id: "parte1", titulo: "Parte I dominada", detalle: "Temas 1 a 8", hecho: estados.slice(0, 8).every(esDominado) },
+    { id: "medio", titulo: "Medio temario dominado", detalle: "20 temas", hecho: dominados >= 20 },
+    { id: "temario", titulo: "Temario dominado", detalle: "40 temas", hecho: dominados >= CFG.TEMAS },
+    { id: "imbatible1", titulo: "Primer tema imbatible", detalle: "Más del 95 % bien", hecho: hay(ESTADO.IMBATIBLE) },
+    { id: "comandante1", titulo: "Primer Comandante de bombero", detalle: "El 99 % bien", hecho: hay(ESTADO.COMANDANTE) },
     { id: "sim5", titulo: "Simulacro con 5 o más", detalle: "Hito de la app, no nota de corte", hecho: mejorNota != null && mejorNota >= 5 },
     { id: "sim7", titulo: "Simulacro con 7 o más", detalle: "Hito de la app, no nota de corte", hecho: mejorNota != null && mejorNota >= 7 },
     { id: "callejero", titulo: "Callejero al 80 %", detalle: "Con todas las preguntas vistas", hecho: !!callejero && callejero.total > 0 && callejero.vistas >= callejero.total && callejero.acierto >= 80 },
@@ -258,10 +282,10 @@ export function siguienteAccion(temas, hoy) {
   const primero = (f) => temas.find(f);
   let t = primero((x) => x.estado === ESTADO.REBROTE);
   if (t) return { tipo: "test", tema: t.n, texto: `Apagar el rebrote del tema ${t.n}` };
-  t = primero((x) => (x.estado === ESTADO.CONTROLADO || x.estado === ESTADO.EXTINGUIDO) && x.toca && x.toca <= hoy);
+  t = primero((x) => esDominado(x.estado) && x.toca && x.toca <= hoy);
   if (t) return { tipo: "test", tema: t.n, texto: `Repaso del tema ${t.n}: te toca hoy` };
   t = primero((x) => x.estado === ESTADO.ESTUDIADO);
-  if (t) return { tipo: "test", tema: t.n, texto: `Test del tema ${t.n} para controlarlo` };
+  if (t) return { tipo: "test", tema: t.n, texto: `Test del tema ${t.n} para dominarlo` };
   t = primero((x) => x.estado === ESTADO.EN_ESTUDIO);
   if (t) return { tipo: "tema", tema: t.n, texto: `Seguir con el tema ${t.n}` };
   t = primero((x) => x.estado === ESTADO.SIN_VER);

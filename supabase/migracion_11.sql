@@ -3,9 +3,9 @@
 -- Cuatro tablas nuevas para el Panel (diseño: claude/gamificacion-diseno.md):
 -- · juego_perfil: fecha objetivo y horas por semana que el alumno dice en el alta,
 --   y el avance que tenía ese día (de ahí sale la liebre).
--- · estudio_sesiones: cada rato de estudio apuntado (con cronómetro o a mano).
+-- · estudio_sesiones: cada rato de estudio cronometrado en la app.
 -- · juego_temas: lo que se guarda de cada tema (casillas de lectura y esquema, cuándo
---   se controló y los repasos superados).
+--   se dominó por primera vez y los repasos superados).
 -- · juego_semanas: una fila por semana con los litros, el tamaño de la cisterna, los
 --   entrenos y el resultado al cerrarla (de ahí sale la racha).
 -- RLS: cada usuario solo ve y toca lo suyo. No toca tablas ni políticas existentes.
@@ -29,8 +29,7 @@ create table if not exists public.estudio_sesiones (
   fecha date not null default current_date,
   tema smallint check (tema between 1 and 40),
   tipo text not null default 'lectura' check (tipo in ('lectura', 'esquema', 'tarjetas', 'otro')),
-  minutos integer not null check (minutos between 1 and 600),
-  origen text not null default 'mano' check (origen in ('crono', 'mano')),
+  minutos integer not null check (minutos between 1 and 240),
   created_at timestamptz not null default now()
 );
 create index if not exists estudio_sesiones_user_fecha on public.estudio_sesiones (user_id, fecha);
@@ -41,8 +40,9 @@ create table if not exists public.juego_temas (
   lectura boolean not null default false,
   esquema boolean not null default false,
   estudiado_el date,
-  controlado_el date,
-  extinguido_el date,
+  dominado_el date,
+  imbatible_el date,
+  comandante_el date,
   repasos smallint not null default 0 check (repasos >= 0),
   ultimo_repaso date,
   ultimo_pct smallint check (ultimo_pct between 0 and 100),

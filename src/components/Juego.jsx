@@ -4,7 +4,7 @@
 // Toda la lógica está en src/lib/juego.js (funciones puras); aquí solo se juntan los datos y se pinta.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { C, FONT_DISPLAY, FONT_BODY, Card, H2, inputStyle, btnStyle, hoy } from "./ui";
-import { estructura, bloquesDeTema, bloquesDeNodo, statsBloques, statsDe, estado as estadoBolita, idsDeBloques } from "../lib/banco";
+import { estructura, bloquesDeTema, idsDeBloques } from "../lib/banco";
 import { todasLasPreguntas } from "../lib/callejero";
 import { puntosBaremo } from "../lib/baremo";
 import * as F from "../lib/fisicas";
@@ -23,6 +23,7 @@ const nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 const fmtN = (n) => Math.round(n).toLocaleString("es-ES");
 const TOTAL_CALLEJERO = todasLasPreguntas().length;
+const pc = (x) => Math.round(x * 100);
 const TIPOS_ESTUDIO = [["lectura", "Lectura"], ["esquema", "Esquema"], ["tarjetas", "Tarjetas"], ["otro", "Otro"]];
 
 /* ============================================================
@@ -56,20 +57,18 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
   // ---- los 40 focos ----
   const focos = useMemo(() => {
     if (!ok || !listo) return null;
-    const sb = statsBloques(progreso);
     const conEstudio = new Set(estudioD.map((s) => s.tema).filter(Boolean));
     return estructura.temas.map((t) => {
-      const bl = bloquesDeTema(t.n);
-      const preguntados = bl.filter((id) => sb[id].vistas >= Math.min(J.CFG.MIN_VISTAS_APARTADO, sb[id].total)).length;
-      const grupos = t.nodos.map((nd) => statsDe(bloquesDeNodo(t.n, nd.id), sb));
-      if (t.compartidos.length) grupos.push(statsDe(t.compartidos.map((c) => c.id), sb));
-      const subtemasFlojos = grupos.filter((s) => estadoBolita(s).color !== "verde").length;
+      const ids = idsDeBloques(bloquesDeTema(t.n));
       const respuestas = [];
-      for (const id of idsDeBloques(bl)) {
+      let bien = 0;
+      for (const id of ids) {
         const p = progreso[id];
-        if (p && p.vistas) respuestas.push([p.ultima_fecha ? String(p.ultima_fecha) : null, !!p.ultimo_resultado]);
+        if (!p || !p.vistas) continue;
+        respuestas.push([p.ultima_fecha ? String(p.ultima_fecha) : null, !!p.ultimo_resultado]);
+        if (p.ultimo_resultado) bien++;
       }
-      const datos = { apartados: bl.length, preguntados, subtemasFlojos, subtemas: grupos.length, vistas: respuestas.length, estudio: conEstudio.has(t.n), respuestas };
+      const datos = { total: ids.length, vistas: respuestas.length, bien, estudio: conEstudio.has(t.n), respuestas };
       const ev = J.evaluarTema(datos, temasD[t.n], HOY);
       return { n: t.n, titulo: t.titulo, parte: t.parte, datos, ...ev };
     });
@@ -88,7 +87,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
   const m = useMemo(() => {
     if (!focos) return null;
     const estados = focos.map((f) => f.estado);
-    const A = J.avance(estados);
+    const A = J.avance(focos.map((f) => f.credito));
     const perfil = d.perfil;
     const regs = focos.map((f) => f.reg);
     const fin = J.sumarDias(LUNES, 6);
@@ -195,7 +194,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
       if (e === p.estados[i]) return;
       if (e === E.REBROTE) partes.push(`Rebrote en el tema ${i + 1}: un repaso de 10 preguntas lo apaga`);
       else if (p.estados[i] === E.REBROTE) partes.push(`Rebrote apagado en el tema ${i + 1}`);
-      else if (J.CFG.CREDITO[e] > J.CFG.CREDITO[p.estados[i]]) partes.push(`Tema ${i + 1} pasa a ${J.NOMBRE_ESTADO[e]}`);
+      else if (e > p.estados[i]) partes.push(e === E.COMANDANTE ? `Tema ${i + 1}: Comandante de bombero` : `Tema ${i + 1} pasa a ${J.NOMBRE_ESTADO[e]}`);
     });
     const cruza = (u) => p.litros < u * p.tanque && ahora.litros >= u * ahora.tanque;
     if (cruza(1)) partes.push("Cisterna llena: semana hecha");
@@ -229,8 +228,8 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
         semanas: cambiaHoras ? x.semanas.map((s) => (s.semana === LUNES ? { ...s, tanque: J.cisternaBase(horas_semana) } : s)) : x.semanas,
       }));
     },
-    async apuntarEstudio({ tema, tipo, minutos, origen }) {
-      const fila = await addEstudio({ fecha: HOY, tema: tema || null, tipo, minutos, origen }, uid);
+    async apuntarEstudio({ tema, tipo, minutos }) {
+      const fila = await addEstudio({ fecha: HOY, tema: tema || null, tipo, minutos }, uid);
       setD((x) => ({ ...x, estudio: [fila, ...x.estudio] }));
       const l = Math.round(minutos * J.CFG.L_MINUTO);
       const total = (m?.litros.total || 0) + l;
@@ -395,16 +394,27 @@ function Anillo({ hechas, plan }) {
 }
 
 const ESTILO_FOCO = [
-  { bg: C.bg, bd: C.line, fg: C.inkSoft },
-  { bg: "#FBE4E2", bd: "#EDA6A0", fg: C.red },
-  { bg: "#FDF0C4", bd: "#F5CF55", fg: AMBAR },
-  { bg: "#DCE7EB", bd: "#8FB0BD", fg: C.steel },
-  { bg: C.green, bd: C.green, fg: "#fff" },
-  { bg: C.red, bd: C.red, fg: "#fff" },
+  { bg: C.bg, bd: C.line, fg: C.inkSoft },          // sin ver
+  { bg: "#FBE4E2", bd: "#EDA6A0", fg: C.red },      // en estudio
+  { bg: "#FDF0C4", bd: "#F5CF55", fg: AMBAR },      // estudiado
+  { bg: C.green, bd: C.green, fg: "#fff" },         // dominado
+  { bg: C.steel, bd: C.steel, fg: "#fff" },         // imbatible
+  { bg: C.ink, bd: C.ink, fg: C.yellow },           // comandante de bombero
+  { bg: C.red, bd: C.red, fg: "#fff" },             // rebrote
 ];
 const LEYENDA = [
-  [0, "Sin ver"], [1, "En estudio 20 %"], [2, "Estudiado 40 %"], [3, "Controlado 70 %"], [4, "Extinguido 100 %"], [5, "Rebrote 50 %"],
+  [0, "Sin ver"], [1, "En estudio"], [2, "Estudiado"], [3, "Dominado"], [4, "Imbatible"], [5, "Comandante"], [6, "Rebrote"],
 ];
+const Galon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "58%", height: "58%", marginTop: "14%" }}>
+    <path fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" d="M5 9.500l7-4.500 7 4.500M5 15l7-4.500 7 4.500M5 20.500l7-4.500 7 4.500" />
+  </svg>
+);
+const Estrella = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "62%", height: "62%", marginTop: "14%" }}>
+    <path fill="currentColor" d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" />
+  </svg>
+);
 
 function Foco({ f, elegido, onClick }) {
   const s = ESTILO_FOCO[f.estado];
@@ -415,8 +425,14 @@ function Foco({ f, elegido, onClick }) {
       <span style={f.estado === E.SIN_VER ? { fontSize: 13, fontWeight: 600 } : { position: "absolute", top: 2, left: 4, fontSize: 10, fontWeight: 600 }}>{f.n}</span>
       {(f.estado === E.EN_ESTUDIO || f.estado === E.REBROTE) && <Llama />}
       {f.estado === E.ESTUDIADO && <Llama size="44%" />}
-      {f.estado === E.CONTROLADO && <Gota />}
-      {f.estado === E.EXTINGUIDO && <Check />}
+      {f.estado === E.DOMINADO && <Check />}
+      {f.estado === E.IMBATIBLE && <Galon />}
+      {f.estado === E.COMANDANTE && <Estrella />}
+      {(f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO) && (
+        <span aria-hidden="true" style={{ position: "absolute", left: 3, right: 3, bottom: 3, height: 3, borderRadius: 2, background: "rgba(0,0,0,.12)", overflow: "hidden" }}>
+          <span style={{ display: "block", height: "100%", width: `${pc(f.credito)}%`, background: s.fg }} />
+        </span>
+      )}
     </button>
   );
 }
@@ -468,14 +484,14 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
               {j.liebre.dias === 0 ? "Vas al paso de la liebre" : `Vas ${nDias(Math.abs(j.liebre.dias))} por ${j.liebre.dias > 0 ? "delante" : "detrás"}`}
             </p>
             <p style={{ fontSize: 14, margin: "6px 0 4px" }}>
-              {j.llegada.hecho ? "Temario extinguido. Quedan los simulacros. "
+              {j.llegada.hecho ? "Temario dominado. Quedan los simulacros. "
                 : j.llegada.fecha ? <>A tu ritmo acabas el temario el <strong>{diaMes(j.llegada.fecha)}</strong>. </>
                 : j.llegada.motivo === "parado" ? "En las últimas semanas no has avanzado en el mapa. " : "En dos semanas te diremos cuándo acabas a tu ritmo. "}
               Objetivo: {diaMes(j.liebre.fechaTemario)}.
             </p>
             <Pista lb={j.liebre} perfil={j.perfil} />
             <p style={{ color: C.inkSoft, fontSize: 13, margin: "4px 0 0" }}>
-              Día {Math.min(j.liebre.dia + 1, j.liebre.total)} de {j.liebre.total} · avance {Math.round(j.A * 100)} % · cada foco extinguido son {f1(j.liebre.diasPorTema)} días
+              Día {Math.min(j.liebre.dia + 1, j.liebre.total)} de {j.liebre.total} · avance {Math.round(j.A * 100)} % · cada tema dominado son {f1(j.liebre.diasPorTema)} días
             </p>
             {(j.vencida || j.liebre.recalcular) && (
               <p style={{ fontSize: 13, margin: "8px 0 0", padding: "8px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 5 }}>
@@ -529,7 +545,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         <Card>
           <div id="jg-mapa" />
           <H2>Mapa de focos</H2>
-          <Que>Cada casilla es un tema. Estudiarlo lo empieza a apagar y los tests lo rematan. Si no lo repasas, rebrota.</Que>
+          <Que>Cada casilla es un tema. Estudiarlo lo empieza a apagar y los tests lo rematan. Si no lo repasas, rebrota. Toca uno para ver qué le falta.</Que>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: C.inkSoft, marginBottom: 6 }}>
             <span>Parte I · primera fila</span><span>Parte II · temas 9 a 40</span>
           </div>
@@ -580,10 +596,10 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         <details>
           <summary style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 16, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}>Cómo funciona</summary>
           <div style={{ fontSize: 14, color: C.inkSoft, display: "grid", gap: 8, marginTop: 10, maxWidth: 680 }}>
-            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Cada tema pasa por cinco estados.</strong> En estudio: has apuntado estudio o contestado alguna pregunta. Estudiado: has marcado lectura y esquema, o has contestado 3 preguntas de cada apartado. Controlado: además, todos sus subtemas van al 80 % de acierto o más. Extinguido: has superado el repaso de los 7 días con un 90 %.</p>
-            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>El estudio cuenta, pero solo no basta.</strong> Leer y hacer esquemas llena la cisterna y lleva el tema hasta el 40 %. El resto lo dan los tests.</p>
-            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Repasos.</strong> Un tema controlado se repasa al día siguiente, a los 7 días y a los 30: 10 preguntas o más del tema con el 80 %. Si fallas el repaso o lo dejas pasar más de una semana, rebrota.</p>
-            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Litros.</strong> 1 por minuto de estudio (a mano, hasta 180 al día), 1,5 por pregunta contestada, 50 más por simulacro completo, 20 por repaso superado, 30 cuando un tema sube de estado y 60 cuando se extingue.</p>
+            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Niveles de un tema.</strong> En estudio: lo has empezado. Estudiado: has marcado lectura y esquema, o has contestado la mitad de sus preguntas. Dominado: tienes bien el 85 % de todas sus preguntas. Imbatible: más del 95 %. Comandante de bombero: el 99 %. Cuenta la última vez que contestaste cada pregunta.</p>
+            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Un tema está terminado al dominarlo.</strong> Leer y esquematizar cuenta hasta el 40 %. El resto sube poco a poco con cada pregunta que tienes bien. Imbatible y Comandante son galones: no te retrasan si no llegas.</p>
+            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Repasos.</strong> Un tema dominado se repasa a los 7 días y a los 30, y luego cada 30: 10 preguntas o más del tema con el 80 %. Si fallas el repaso o lo dejas pasar más de una semana, rebrota y cuenta la mitad hasta que lo repases.</p>
+            <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>Litros.</strong> 1 por minuto de estudio cronometrado aquí, 1,5 por pregunta contestada, 50 más por simulacro completo, 20 por repaso superado, 30 cuando un tema pasa a Estudiado, 60 cuando lo dominas y 30 por cada galón.</p>
             <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>La semana.</strong> Va de lunes a domingo. Cisterna llena{j.cuerpo?.plan ? " y entrenos hechos" : ""}: suma a la racha. Con el 70 %, ni suma ni rompe. Por debajo, la racha vuelve a cero salvo que tengas un comodín.</p>
             <p style={{ margin: 0 }}><strong style={{ color: C.ink }}>La liebre.</strong> Sale de donde estabas el día que empezaste y llega al 100 % del mapa unas semanas antes de tu fecha, para dejar el final a los simulacros. Si vas más de 7 días por detrás, la cisterna de la semana siguiente crece un 10 %.</p>
           </div>
@@ -698,19 +714,23 @@ function ResumenSemana({ j }) {
 function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
   const d = f.datos;
   const reg = f.reg;
+  const mt = f.metas;
   const s = ESTILO_FOCO[f.estado];
+  const bien = `tienes bien ${fmtN(d.bien)} de ${fmtN(d.total)}`;
+  const repaso = f.toca ? (f.toca <= j.HOY ? "Te toca repaso: 10 preguntas o más del tema con el 80 %." : `Repaso el ${diaMes(f.toca)}.`) : "";
   let falta;
-  if (f.estado === E.SIN_VER) falta = "Empieza con un test o apunta un rato de estudio.";
-  else if (f.estado === E.EN_ESTUDIO) falta = `Para pasar a Estudiado: marca lectura y esquema, o contesta 3 preguntas de cada apartado (llevas ${d.preguntados} de ${d.apartados}).`;
-  else if (f.estado === E.ESTUDIADO) falta = `Para controlarlo: 3 preguntas de cada apartado (llevas ${d.preguntados} de ${d.apartados}) y todos los subtemas al 80 % o más (${d.subtemas - d.subtemasFlojos} de ${d.subtemas}).`;
-  else if (f.estado === E.CONTROLADO) falta = `${f.toca <= j.HOY ? "Te toca repaso" : `Repaso el ${diaMes(f.toca)}`}: 10 preguntas o más con el 80 %.${reg.repasos < J.CFG.REPASOS_PARA_EXTINGUIR ? " Con el repaso de los 7 días al 90 % queda extinguido." : " Con un repaso al 90 % queda extinguido."}`;
-  else if (f.estado === E.EXTINGUIDO) falta = `Próximo repaso el ${diaMes(f.toca)}.`;
+  if (f.estado === E.SIN_VER) falta = "Empieza con un test o pon el cronómetro y estudia un rato.";
+  else if (f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO)
+    falta = `Para dominarlo necesitas tener bien ${fmtN(mt.dominado)} de sus ${fmtN(d.total)} preguntas, el 85 %. Llevas ${fmtN(d.bien)}: te faltan ${fmtN(mt.dominado - d.bien)}.${f.estado === E.EN_ESTUDIO ? " Leerlo y hacer el esquema ya cuenta un 40 %." : ""}`;
+  else if (f.estado === E.DOMINADO) falta = `Tema terminado: ${bien}. ${repaso} Imbatible con ${fmtN(mt.imbatible)} bien (te faltan ${fmtN(mt.imbatible - d.bien)}).`;
+  else if (f.estado === E.IMBATIBLE) falta = `Más del 95 %: ${bien}. ${repaso} Comandante de bombero con ${fmtN(mt.comandante)} bien (te faltan ${fmtN(mt.comandante - d.bien)}).`;
+  else if (f.estado === E.COMANDANTE) falta = `El 99 %: ${bien}. ${repaso}`;
   else falta = f.fallado ? `En el repaso llevas un ${f.repasoPct} % en ${f.repasoN} preguntas. Súbelo al 80 % y se apaga.` : `El repaso tocaba el ${diaMes(f.toca)}. Un test de 10 preguntas con el 80 % lo apaga.`;
   return (
     <Card>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
         <span style={{ fontSize: 12, fontWeight: 600, padding: "2px 9px", borderRadius: 99, background: s.bg, color: s.fg, border: `1px solid ${s.bd}` }}>{J.NOMBRE_ESTADO[f.estado]}</span>
-        <span style={{ fontSize: 12, color: C.inkSoft }}>llevas hecho el {Math.round(f.credito * 100)} % de este tema{recomendado ? " · es el recomendado" : ""}</span>
+        <span style={{ fontSize: 12, color: C.inkSoft }}>llevas hecho el {pc(f.credito)} % de este tema{recomendado ? " · es el recomendado" : ""}</span>
       </div>
       <div style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.3 }}>Tema {f.n} · {f.titulo}</div>
       <p style={{ fontSize: 14, color: C.inkSoft, margin: "6px 0 10px" }}>{falta}</p>
@@ -725,19 +745,18 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" onClick={onTest} style={btnStyle()}>Test de este tema</button>
-        <button type="button" onClick={onEstudiar} style={{ ...btnStyle("transparent", C.ink), border: `2px solid ${C.ink}`, padding: "7px 16px" }}>Apuntar estudio</button>
+        <button type="button" onClick={onEstudiar} style={{ ...btnStyle("transparent", C.ink), border: `2px solid ${C.ink}`, padding: "7px 16px" }}>Estudiar con cronómetro</button>
       </div>
     </Card>
   );
 }
 
-/* ---------- apuntar estudio: cronómetro o a mano ---------- */
+/* ---------- estudiar con cronómetro (solo cuenta lo cronometrado en la app) ---------- */
 const CLAVE_CRONO = "juegoCrono";
 const leerCrono = () => { try { return JSON.parse(localStorage.getItem(CLAVE_CRONO) || "null"); } catch { return null; } };
 function Estudio({ j, temaInicial }) {
   const [tema, setTema] = useState(temaInicial || 1);
   const [tipo, setTipo] = useState("lectura");
-  const [minutos, setMinutos] = useState(30);
   const [crono, setCrono] = useState(null);
   const [seg, setSeg] = useState(0);
   const [error, setError] = useState("");
@@ -752,68 +771,55 @@ function Estudio({ j, temaInicial }) {
     return () => clearInterval(t);
   }, [crono]);
 
-  const guardar = async (min, origen) => {
-    setError(""); setOcupado(true);
-    try { await j.apuntarEstudio({ tema: Number(tema), tipo, minutos: min, origen }); }
-    catch (e) { console.error(e); setError("No se pudo guardar. Inténtalo otra vez."); setOcupado(false); return false; }
-    setOcupado(false);
-    return true;
-  };
   const empezar = () => {
     const c = { inicio: Date.now(), tema: Number(tema), tipo };
     try { localStorage.setItem(CLAVE_CRONO, JSON.stringify(c)); } catch {}
-    setCrono(c);
+    setError(""); setCrono(c);
   };
   const soltar = () => { try { localStorage.removeItem(CLAVE_CRONO); } catch {} setCrono(null); setSeg(0); };
   const parar = async () => {
-    const min = Math.min(240, Math.round(seg / 60));
-    if (min < 1) { soltar(); return; }
-    if (await guardar(min, "crono")) soltar();
-  };
-  const aMano = async (ev) => {
-    ev.preventDefault();
-    const min = Math.round(Number(minutos));
-    if (!(min >= 1 && min <= 600)) { setError("Pon entre 1 y 600 minutos."); return; }
-    await guardar(min, "mano");
+    const min = Math.min(J.CFG.CRONO_MAX_MIN, Math.round(seg / 60));
+    if (min < 1) { soltar(); setError("Menos de un minuto no se guarda."); return; }
+    setError(""); setOcupado(true);
+    try { await j.apuntarEstudio({ tema: Number(tema), tipo, minutos: min }); soltar(); }
+    catch (e) { console.error(e); setError("No se pudo guardar. Inténtalo otra vez."); }
+    setOcupado(false);
   };
 
-  const reloj = `${Math.floor(seg / 3600) ? `${Math.floor(seg / 3600)}:` : ""}${String(Math.floor((seg % 3600) / 60)).padStart(seg >= 3600 ? 2 : 1, "0")}:${String(seg % 60).padStart(2, "0")}`;
+  const h = Math.floor(seg / 3600);
+  const reloj = `${h ? `${h}:` : ""}${String(Math.floor((seg % 3600) / 60)).padStart(h ? 2 : 1, "0")}:${String(seg % 60).padStart(2, "0")}`;
   const recientes = j.estudio.slice(0, 4);
   return (
     <Card>
-      <H2>Apuntar estudio</H2>
-      <Que>Leer, hacer esquemas o tarjetas también cuenta: 1 litro por minuto.</Que>
+      <H2>Estudiar con cronómetro</H2>
+      <Que>Leer, hacer esquemas o tarjetas también cuenta: 1 litro por minuto. Solo cuenta lo que cronometres aquí.</Que>
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 8 }}>
         <select id="jg-est-tema" aria-label="Tema" value={tema} disabled={!!crono} onChange={(e) => setTema(e.target.value)} style={{ ...inputStyle, minWidth: 0 }}>
           {j.focos.map((f) => <option key={f.n} value={f.n}>Tema {f.n} · {f.titulo}</option>)}
         </select>
-        <select id="jg-est-tipo" aria-label="Qué has hecho" value={tipo} disabled={!!crono} onChange={(e) => setTipo(e.target.value)} style={{ ...inputStyle, minWidth: 0 }}>
+        <select id="jg-est-tipo" aria-label="Qué vas a hacer" value={tipo} disabled={!!crono} onChange={(e) => setTipo(e.target.value)} style={{ ...inputStyle, minWidth: 0 }}>
           {TIPOS_ESTUDIO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>
       </div>
-      {crono ? (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 34, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{reloj}</span>
-          <button type="button" onClick={parar} disabled={ocupado} style={btnStyle()}>Parar y guardar</button>
-          <button type="button" onClick={soltar} style={{ ...btnStyle("transparent", C.inkSoft), border: `1px solid ${C.line}` }}>Descartar</button>
-          {seg > 240 * 60 && <span style={{ fontSize: 12, color: C.inkSoft }}>Se guardan como mucho 4 horas seguidas.</span>}
-        </div>
-      ) : (
-        <form onSubmit={aMano} style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-          <button type="button" onClick={empezar} style={btnStyle(C.ink, C.yellow)}>Empezar cronómetro</button>
-          <span style={{ fontSize: 13, color: C.inkSoft }}>o a mano:</span>
-          <input id="jg-est-min" aria-label="Minutos" type="number" min="1" max="600" value={minutos} onChange={(e) => setMinutos(e.target.value)} style={{ ...inputStyle, width: 76 }} />
-          <span style={{ fontSize: 13, color: C.inkSoft }}>min</span>
-          <button type="submit" disabled={ocupado} style={{ ...btnStyle("transparent", C.ink), border: `2px solid ${C.ink}`, padding: "7px 14px" }}>Apuntar</button>
-        </form>
-      )}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
+        {crono ? (
+          <>
+            <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 34, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{reloj}</span>
+            <button type="button" id="jg-crono-parar" onClick={parar} disabled={ocupado} style={btnStyle()}>Parar y guardar</button>
+            <button type="button" onClick={soltar} style={{ ...btnStyle("transparent", C.inkSoft), border: `1px solid ${C.line}` }}>Descartar</button>
+            {seg > J.CFG.CRONO_MAX_MIN * 60 && <span style={{ fontSize: 12, color: C.inkSoft }}>Se guardan como mucho 4 horas seguidas.</span>}
+          </>
+        ) : (
+          <button type="button" id="jg-crono-empezar" onClick={empezar} style={btnStyle(C.ink, C.yellow)}>Empezar cronómetro</button>
+        )}
+      </div>
       {error && <p style={{ color: C.red, fontSize: 13, margin: "8px 0 0" }}>{error}</p>}
       {recientes.length > 0 && (
         <div style={{ marginTop: 10, fontSize: 13, color: C.inkSoft }}>
-          {recientes.map((s) => (
-            <div key={s.id} style={{ display: "flex", gap: 8, alignItems: "center", borderTop: `1px solid ${C.line}`, padding: "5px 0" }}>
-              <span style={{ flex: 1 }}>{diaMesCorto(s.fecha)} · {s.tema ? `tema ${s.tema}` : "sin tema"} · {s.minutos} min{s.origen === "mano" ? " (a mano)" : ""}</span>
-              <button type="button" onClick={() => j.borrarEstudio(s.id).catch(() => setError("No se pudo borrar."))} style={{ background: "none", border: "none", padding: "4px 0", color: C.steel, textDecoration: "underline", fontSize: 13, fontFamily: FONT_BODY }}>Borrar</button>
+          {recientes.map((x) => (
+            <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center", borderTop: `1px solid ${C.line}`, padding: "5px 0" }}>
+              <span style={{ flex: 1 }}>{diaMesCorto(x.fecha)} · {x.tema ? `tema ${x.tema}` : "sin tema"} · {x.minutos} min</span>
+              <button type="button" onClick={() => j.borrarEstudio(x.id).catch(() => setError("No se pudo borrar."))} style={{ background: "none", border: "none", padding: "4px 0", color: C.steel, textDecoration: "underline", fontSize: 13, fontFamily: FONT_BODY }}>Borrar</button>
             </div>
           ))}
         </div>

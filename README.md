@@ -33,8 +33,8 @@ Sin IA ni API de pago: el temario es fijo y las preguntas salen del corpus (`cor
 ### El Panel: saber si vas al ritmo
 Motor en `src/lib/juego.js` (funciones puras, con tests) y pantalla en `src/components/Juego.jsx`. Tablas: migración 11.
 - **Liebre**: el alumno pone una fecha objetivo y la app le dice cuántos días va por delante o por detrás, y cuándo acabaría a su ritmo.
-- **Cisterna**: el trabajo de la semana en litros (1 por minuto de estudio apuntado, 1,5 por pregunta contestada). Llena es semana hecha.
-- **Mapa de focos**: los 40 temas con su estado. En estudio 20 %, estudiado 40 %, controlado 70 %, extinguido 100 %; si no se repasa, rebrota (50 %).
+- **Cisterna**: el trabajo de la semana en litros (1 por minuto de estudio cronometrado en la app, 1,5 por pregunta contestada). Llena es semana hecha.
+- **Mapa de focos**: los 40 temas con su nivel. Estudiado (leído y esquematizado, o medio tema contestado) cuenta un 40 %; de ahí sube poco a poco hasta Dominado (el 85 % de las preguntas del tema bien), que es tema terminado. Imbatible (más del 95 %) y Comandante de bombero (99 %) son galones. Un tema dominado se repasa a los 7 y a los 30 días; si no, rebrota y cuenta la mitad.
 - **Racha**: semanas seguidas cumplidas, con comodines. Si el alumno usa el plan de físicas, sus entrenos también cuentan.
 - Sin la migración 11 el Panel lo avisa y el resto de la app funciona igual.
 

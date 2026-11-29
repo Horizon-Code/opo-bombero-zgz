@@ -208,11 +208,11 @@ export const deshacerSesionFis = async (id) => {
 
 /* ---------- el juego: liebre, cisterna y focos (migración 11) ---------- */
 // Si la migración 11 no está aplicada devuelve { error }, para que el Panel lo diga y siga funcionando.
-const CAMPOS_TEMA_JUEGO = "tema,lectura,esquema,estudiado_el,controlado_el,extinguido_el,repasos,ultimo_repaso,ultimo_pct";
+const CAMPOS_TEMA_JUEGO = "tema,lectura,esquema,estudiado_el,dominado_el,imbatible_el,comandante_el,repasos,ultimo_repaso,ultimo_pct";
 export const getJuego = async () => {
   const [p, e, t, s] = await Promise.all([
     supabase.from("juego_perfil").select("fecha_inicio,fecha_objetivo,horas_semana,avance_inicial").maybeSingle(),
-    supabase.from("estudio_sesiones").select("id,fecha,tema,tipo,minutos,origen,created_at").order("created_at", { ascending: false }).limit(1000),
+    supabase.from("estudio_sesiones").select("id,fecha,tema,tipo,minutos,created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("juego_temas").select(CAMPOS_TEMA_JUEGO),
     supabase.from("juego_semanas").select("semana,litros,tanque,cuerpo_hechas,cuerpo_plan,avance,resultado").order("semana"),
   ]);
@@ -237,7 +237,7 @@ export const guardarPerfilJuego = async (perfil, userId) => {
 };
 export const addEstudio = async (fila, userId) => {
   const { data, error } = await supabase.from("estudio_sesiones").insert({ ...fila, user_id: userId })
-    .select("id,fecha,tema,tipo,minutos,origen,created_at").single();
+    .select("id,fecha,tema,tipo,minutos,created_at").single();
   if (error) throw error;
   return data;
 };

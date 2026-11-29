@@ -175,16 +175,6 @@ export default function App() {
 /* ============ PANEL ============ */
 function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTest, onSimulacro, onFisicas }) {
   // Todo sale de lo que ya registra la app: tests hechos y progreso por pregunta (nada a mano)
-  const diasConEstudio = new Set([
-    ...resultados.map((r) => String(r.fecha)),
-    ...Object.values(progreso).map((p) => String(p.ultima_fecha)),
-  ]);
-  let racha = 0;
-  for (let i = 0; i <= 400; i++) {
-    if (diasConEstudio.has(fechaLocal(-i))) racha++;
-    else if (i === 0) continue; // hoy aún no has estudiado: la racha de ayer sigue viva
-    else break;
-  }
   const hace7 = fechaLocal(-6);
   const preguntasSemana = Object.values(progreso).filter((p) => p.ultima_fecha && String(p.ultima_fecha) >= hace7).length;
   const sg = statsDe(Object.keys(bloquePorId), statsBloques(progreso));
@@ -208,8 +198,6 @@ function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTes
       <Hoy juego={juego} onTest={onTest} onSimulacro={onSimulacro} onFisicas={onFisicas} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
         {[
-          // con el juego activo, la racha es de semanas y está arriba
-          ...(juego.perfil ? [] : [{ label: "Racha de estudio", value: `${racha} d`, color: C.red }]),
           { label: "Preguntas / 7 días", value: preguntasSemana.toLocaleString("es-ES"), color: C.steel },
           { label: "Temario dominado", value: `${pctDominado.toFixed(pctDominado < 10 ? 1 : 0).replace(".", ",")} %`, color: C.steel },
           { label: "Media tests", value: mediaGlobal != null ? `${mediaGlobal}%` : "—", color: C.ink },
