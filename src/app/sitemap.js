@@ -1,4 +1,5 @@
 import { SITE, ACTUALIZADO } from "../lib/site";
+import { TEMAS_PAGINA, ACTUALIZADO_TEMAS } from "../lib/temas";
 
 const PAGINAS = [
   { ruta: "/", changeFrequency: "weekly", priority: 1 },
@@ -14,9 +15,16 @@ const PAGINAS = [
 ];
 
 export default function sitemap() {
-  return PAGINAS.map(({ ruta, ...resto }) => ({
+  const paginas = PAGINAS.map(({ ruta, ...resto }) => ({
     url: `${SITE}${ruta}`,
     lastModified: new Date(ACTUALIZADO[ruta]),
     ...resto,
   }));
+  const temas = TEMAS_PAGINA.map((t) => ({
+    url: `${SITE}/temario/${t.slug}`,
+    lastModified: new Date(ACTUALIZADO_TEMAS),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+  return [...paginas, ...temas];
 }

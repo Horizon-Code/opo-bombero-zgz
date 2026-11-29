@@ -16,7 +16,7 @@ export const ACTUALIZADO = {
   "/privacidad": "2026-10-12",
   "/aviso-legal": "2026-10-12",
   "/convocatoria-2026": "2026-11-13",
-  "/temario": "2026-11-13",
+  "/temario": "2026-11-29",
   "/examen": "2026-11-13",
   "/callejero": "2026-11-13",
   "/pruebas-fisicas": "2026-11-13",
