@@ -18,7 +18,7 @@ const CRITERIOS = [
 ];
 
 /* ============ TEMARIO Y TESTS ============ */
-export function Temario({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso, onVistos, vista = "temario", setVista }) {
+export function Temario({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso, onVistos, vista = "temario", setVista, arranque = null, onArranque }) {
   const [quiz, setQuiz] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -68,6 +68,17 @@ export function Temario({ user, progreso, setProgreso, resultados, setResultados
 
   const lanzarSimulacro = () =>
     empezar(simulacro(progreso), { titulo: "Simulacro oficial · 100 preguntas · 75 minutos", modo: "examen", limite: 75 * 60, origen: "simulacro" });
+
+  // Test pedido desde el Panel («Siguiente mejor acción» o el mapa de focos): arranca al entrar
+  useEffect(() => {
+    if (!arranque) return;
+    onArranque?.();
+    if (arranque.simulacro) lanzarSimulacro();
+    else if (arranque.temas?.length) {
+      const ts = arranque.temas;
+      testDeTemas(ts, ts.length === 1 ? `Tema ${ts[0]} · ${temaPorNumero[ts[0]].titulo}` : `Temas ${ts.join(", ")} · ${n} preguntas`);
+    }
+  }, [arranque]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalFalladas = useMemo(() => Object.values(progreso).filter((p) => p.ultimo_resultado === false).length, [progreso]);
   const repasarFalladas = () => {

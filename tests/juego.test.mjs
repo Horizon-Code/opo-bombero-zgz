@@ -1,0 +1,247 @@
+// Tests del motor del juego (focos, liebre, cisterna, racha). Ejecutar con: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, avance, plan, liebre, llegada,
+  litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, sumarDias,
+} from "../src/lib/juego.js";
+
+const HOY = "2026-12-29";
+const E = ESTADO;
+const cerca = (a, b, tol = 0.05) => assert.ok(Math.abs(a - b) <= tol, `${a} no está cerca de ${b}`);
+// Tema de 261 preguntas, como el tema 1
+const datos = (x = {}) => ({ total: 261, vistas: 0, bien: 0, estudio: false, respuestas: [], ...x });
+const resp = (fecha, n, ok) => Array.from({ length: n }, (_, i) => [fecha, i < ok]);
+
+/* ---------- focos ---------- */
+test("metas del tema 1 (261 preguntas)", () => {
+  assert.deepEqual(metas(261), { recorrido: 131, dominado: 222, imbatible: 248, comandante: 259 });
+  // «más del 95»: con 100 preguntas hacen falta 96, no 95
+  assert.deepEqual(metas(100), { recorrido: 50, dominado: 85, imbatible: 96, comandante: 99 });
+});
+test("foco: sin ver, en estudio y estudiado", () => {
+  assert.equal(evaluarTema(datos(), null, HOY).estado, E.SIN_VER);
+  assert.equal(evaluarTema(datos(), null, HOY).credito, 0);
+  const emp = evaluarTema(datos({ estudio: true }), null, HOY);
+  assert.equal(emp.estado, E.EN_ESTUDIO);
+  assert.equal(emp.credito, 0.2);
+  assert.equal(evaluarTema(datos(), { lectura: true }, HOY).estado, E.EN_ESTUDIO);
+  const e = evaluarTema(datos(), { lectura: true, esquema: true }, HOY);
+  assert.equal(e.estado, E.ESTUDIADO);
+  assert.equal(e.reg.estudiado_el, HOY);
+  assert.equal(e.cambiado, true);
+  assert.equal(e.credito, 0.4); // el estudio sin tests no pasa del 40 %
+  // con la mitad de las preguntas contestadas también es estudiado
+  assert.equal(evaluarTema(datos({ vistas: 130, bien: 0 }), null, HOY).estado, E.EN_ESTUDIO);
+  assert.equal(evaluarTema(datos({ vistas: 131, bien: 0 }), null, HOY).estado, E.ESTUDIADO);
+});
+test("foco: sube poco a poco con las preguntas bien", () => {
+  // leído y esquematizado, con 111 bien de las 222 que piden: mitad del camino → 70 %
+  cerca(evaluarTema(datos({ vistas: 120, bien: 111 }), { lectura: true, esquema: true }, HOY).credito, 0.7, 0.001);
+  // sin leer y con menos de medio tema contestado: 20 % + 60 % × mitad del camino
+  cerca(evaluarTema(datos({ vistas: 120, bien: 111 }), null, HOY).credito, 0.5, 0.001);
+  // una pregunta antes de dominarlo sigue sin ser el 100 %
+  const casi = evaluarTema(datos({ vistas: 261, bien: 221 }), null, HOY);
+  assert.equal(casi.estado, E.ESTUDIADO);
+  assert.ok(casi.credito < 1 && casi.credito > 0.98);
+});
+test("foco: dominado, imbatible y comandante van sobre el total del tema", () => {
+  const d = evaluarTema(datos({ vistas: 230, bien: 222 }), null, HOY);
+  assert.equal(d.estado, E.DOMINADO);
+  assert.equal(d.credito, 1);
+  assert.equal(d.reg.dominado_el, HOY);
+  assert.equal(d.reg.estudiado_el, HOY);
+  assert.equal(d.toca, sumarDias(HOY, 7));
+  assert.equal(evaluarTema(datos({ vistas: 250, bien: 247 }), null, HOY).estado, E.DOMINADO);
+  const i = evaluarTema(datos({ vistas: 250, bien: 248 }), null, HOY);
+  assert.equal(i.estado, E.IMBATIBLE);
+  assert.equal(i.reg.imbatible_el, HOY);
+  assert.equal(evaluarTema(datos({ vistas: 261, bien: 258 }), null, HOY).estado, E.IMBATIBLE);
+  const c = evaluarTema(datos({ vistas: 261, bien: 259 }), null, HOY);
+  assert.equal(c.estado, E.COMANDANTE);
+  assert.equal(c.reg.comandante_el, HOY);
+  assert.equal(c.credito, 1);
+  // acertar el 100 % de lo contestado no basta si queda medio tema sin ver
+  assert.equal(evaluarTema(datos({ vistas: 130, bien: 130 }), null, HOY).estado, E.EN_ESTUDIO);
+});
+test("foco: si bajas del 85 % dejas de estar dominado, sin rebrote", () => {
+  const reg = { ...regVacio(), estudiado_el: "2026-12-20", dominado_el: "2026-12-27" };
+  const e = evaluarTema(datos({ vistas: 261, bien: 200 }), reg, HOY);
+  assert.equal(e.estado, E.ESTUDIADO);
+  cerca(e.credito, 0.4 + 0.6 * (200 / 222), 0.001);
+  assert.equal(e.cambiado, false);
+});
+test("repasos: a los 7 y a los 30 días, y después cada 30", () => {
+  const c = "2026-12-01";
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 0 }), "2026-12-08");
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 1, ultimo_repaso: "2026-12-08" }), "2026-12-31");
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 2, ultimo_repaso: "2026-12-31" }), "2027-01-30");
+  // un repaso hecho muy tarde no vale también para el siguiente
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 1, ultimo_repaso: "2027-01-02" }), "2027-01-03");
+  assert.equal(fechaRepaso({ dominado_el: null }), null);
+});
+test("repasos: superar, fallar, apagar el rebrote y vencer", () => {
+  const base = { ...regVacio(), estudiado_el: "2026-11-20", dominado_el: "2026-12-01" };
+  const dom = { vistas: 261, bien: 230 };
+  // antes de que toque, lo contestado no cuenta como repaso
+  let e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-05", 20, 5) }), base, "2026-12-05");
+  assert.equal(e.estado, E.DOMINADO);
+  // repaso de los 7 días superado
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), base, "2026-12-08");
+  assert.equal(e.estado, E.DOMINADO);
+  assert.equal(e.reg.repasos, 1);
+  assert.equal(e.reg.ultimo_repaso, "2026-12-08");
+  assert.equal(e.reg.ultimo_pct, 92);
+  assert.equal(e.toca, "2026-12-31");
+  // las mismas respuestas no cuentan dos veces
+  const otra = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), e.reg, "2026-12-09");
+  assert.equal(otra.reg.repasos, 1);
+  assert.equal(otra.cambiado, false);
+  // fallado: rebrote, y cuenta la mitad
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 10, 6) }), base, "2026-12-08");
+  assert.equal(e.estado, E.REBROTE);
+  assert.equal(e.fallado, true);
+  assert.equal(e.credito, 0.5);
+  // se apaga al volver a pasar del 80 %
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-09", 10, 9) }), base, "2026-12-09");
+  assert.equal(e.estado, E.DOMINADO);
+  // menos de 10 preguntas no es un repaso
+  assert.equal(evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 9, 2) }), base, "2026-12-08").estado, E.DOMINADO);
+  // vencido más de 7 días
+  assert.equal(evaluarTema(datos(dom), base, "2026-12-15").estado, E.DOMINADO);
+  const v = evaluarTema(datos(dom), base, "2026-12-16");
+  assert.equal(v.estado, E.REBROTE);
+  assert.equal(v.vencido, true);
+  // un imbatible también rebrota si no se repasa
+  assert.equal(evaluarTema(datos({ vistas: 261, bien: 260 }), base, "2026-12-16").estado, E.REBROTE);
+});
+
+/* ---------- liebre: ejemplo del documento ---------- */
+const PERFIL = { fecha_inicio: "2026-12-01", fecha_objetivo: "2027-03-30", avance_inicial: 0 };
+test("plan: 119 días, 21 de tramo final, temario el 9 de marzo", () => {
+  const p = plan(PERFIL);
+  assert.equal(p.total, 119);
+  assert.equal(p.diasTemario, 98);
+  assert.equal(p.fechaTemario, "2027-03-09");
+});
+test("liebre: el día 28 con 6,6 temas hechos vas 12 días por detrás", () => {
+  const creditos = [...Array(5).fill(1), ...Array(4).fill(0.4), ...Array(31).fill(0)];
+  const A = avance(creditos);
+  cerca(A, 0.165, 0.0001);
+  const l = liebre(PERFIL, A, "2026-12-29");
+  assert.equal(l.dia, 28);
+  cerca(l.esperado, 28 / 98, 0.0001);
+  assert.equal(l.dias, -12);
+  assert.equal(l.tono, "rojo");
+  assert.equal(l.recalcular, false);
+  cerca(l.diasPorTema, 2.45, 0.001);
+});
+test("liebre: tonos y salida desde el avance del día de alta", () => {
+  assert.equal(liebre(PERFIL, 0.5, "2026-12-29").tono, "ok");
+  assert.equal(liebre(PERFIL, 0.25, "2026-12-29").tono, "ambar");
+  assert.equal(liebre(PERFIL, 0, "2027-01-05").recalcular, true);
+  // quien empieza con el 50 % hecho y no avanza va por detrás, no por delante
+  const p = { ...PERFIL, avance_inicial: 0.5 };
+  assert.equal(liebre(p, 0.5, "2026-12-01").dias, 0);
+  assert.ok(liebre(p, 0.5, "2026-12-29").dias < 0);
+  cerca(liebre(p, 0.75, "2027-01-19").ventaja, 0, 0.001); // mitad del camino en la mitad del tiempo
+});
+test("llegada: ritmo de las últimas semanas", () => {
+  assert.equal(llegada(PERFIL, 0.1, "2026-12-10").fecha, null); // menos de 14 días de datos
+  const l = llegada(PERFIL, 0.165, "2026-12-29");
+  assert.equal(l.fecha, sumarDias("2026-12-29", Math.ceil((1 - 0.165) / (0.165 / 28))));
+  assert.equal(llegada(PERFIL, 0, "2026-12-29").motivo, "parado");
+  // con fotos semanales usa la más cercana a 28 días
+  const f = llegada(PERFIL, 0.5, "2027-02-01", [{ fecha: "2027-01-04", avance: 0.3 }, { fecha: "2027-01-25", avance: 0.48 }]);
+  assert.equal(f.fecha, sumarDias("2027-02-01", Math.ceil(0.5 / (0.2 / 28))));
+  assert.equal(llegada(PERFIL, 1, "2027-02-01").hecho, true);
+});
+
+/* ---------- cisterna ---------- */
+test("litros: estudio cronometrado, preguntas, simulacro y extras", () => {
+  const lunes = "2026-12-28";
+  const l = litrosSemana({
+    lunes,
+    estudio: [
+      { fecha: "2026-12-28", minutos: 30 },
+      { fecha: "2026-12-29", minutos: 200 },
+      { fecha: "2026-12-27", minutos: 90 },   // semana anterior: no cuenta
+    ],
+    preguntas: 40, simulacros: 1,
+    regs: [
+      { dominado_el: "2026-12-30" },                                  // +60
+      { imbatible_el: "2027-01-03", ultimo_repaso: "2027-01-03" },    // +30 +20
+      { comandante_el: "2026-12-31", estudiado_el: "2026-12-20" },    // +30 (estudiado fue otra semana)
+      { estudiado_el: "2026-12-28" },                                 // +30
+    ],
+  });
+  assert.equal(l.estudio, 230);
+  assert.equal(l.preguntas, 110);
+  assert.equal(l.extra, 170);
+  assert.equal(l.total, 510);
+  // lo que ya estaba conseguido el día de alta no da extras
+  const alta = litrosSemana({ lunes, extrasDesde: "2026-12-30", regs: [{ dominado_el: "2026-12-30" }, { dominado_el: "2026-12-31" }] });
+  assert.equal(alta.extra, 60);
+});
+test("cisterna: base, crecimiento y tope", () => {
+  assert.equal(cisternaBase(8), 480);
+  assert.equal(tamanoCisterna(480, 480, -7), 480);
+  assert.equal(tamanoCisterna(480, 480, -8), 528);
+  assert.equal(tamanoCisterna(480, 528, -8), 581);
+  assert.equal(tamanoCisterna(480, 581, -30), 600);
+  assert.equal(tamanoCisterna(480, 600, 2), 480);
+});
+test("semana: cumplida, corta y perdida", () => {
+  assert.equal(resultadoSemana({ litros: 480, tanque: 480, hechas: 4, plan: 4 }), "cumplida");
+  assert.equal(resultadoSemana({ litros: 480, tanque: 480, hechas: 3, plan: 4 }), "corta");
+  assert.equal(resultadoSemana({ litros: 336, tanque: 480, hechas: 4, plan: 4 }), "corta");
+  assert.equal(resultadoSemana({ litros: 335, tanque: 480, hechas: 4, plan: 4 }), "perdida");
+  assert.equal(resultadoSemana({ litros: 480, tanque: 480, hechas: 2, plan: 4 }), "perdida");
+  assert.equal(resultadoSemana({ litros: 480, tanque: 480 }), "cumplida"); // sin físicas
+});
+
+/* ---------- racha ---------- */
+test("racha: comodines, semanas cortas y huecos", () => {
+  const L = (i) => sumarDias("2026-11-30", 7 * i);
+  const fila = (i, resultado) => ({ semana: L(i), resultado });
+  const seis = [0, 1, 2, 3, 4, 5].map((i) => fila(i, "cumplida"));
+  let r = racha(seis, L(0), L(6));
+  assert.equal(r.racha, 6); assert.equal(r.comodines, 1); assert.equal(r.cumplidas, 6);
+  // corta: ni suma ni rompe
+  r = racha([...seis, fila(6, "corta")], L(0), L(7));
+  assert.equal(r.racha, 6);
+  // perdida con comodín: se salva
+  r = racha([...seis, fila(6, "perdida")], L(0), L(7));
+  assert.equal(r.racha, 6); assert.equal(r.comodines, 0); assert.equal(r.detalle[6].comodin, true);
+  // sin fila = perdida; la segunda ya no tiene comodín
+  r = racha(seis, L(0), L(8));
+  assert.equal(r.racha, 0); assert.equal(r.mejor, 6);
+  // la semana del alta no rompe nada
+  r = racha([fila(1, "cumplida")], L(0), L(2));
+  assert.equal(r.racha, 1);
+  assert.equal(r.detalle[0].resultado, "corta");
+  // tope de dos comodines
+  r = racha(Array.from({ length: 18 }, (_, i) => fila(i, "cumplida")), L(0), L(18));
+  assert.equal(r.comodines, CFG.COMODIN_MAX);
+});
+
+/* ---------- hitos y siguiente acción ---------- */
+test("hitos", () => {
+  const estados = [...Array(7).fill(E.DOMINADO), E.IMBATIBLE, E.REBROTE, ...Array(31).fill(E.SIN_VER)];
+  const h = Object.fromEntries(hitos({ estados, notasSimulacro: [4.2, 5.5], hayTest: true, cumplidas: 4, aptasFisicas: 2,
+    callejero: { vistas: 100, total: 1100, acierto: 95 } }).map((x) => [x.id, x.hecho]));
+  assert.deepEqual(h, { salida: true, dom1: true, parte1: true, medio: false, temario: false, imbatible1: true, comandante1: false,
+    sim5: true, sim7: false, callejero: false, aptos: false, g4: true, g12: false, g24: false });
+  // un rebrote no cuenta como dominado ni como imbatible
+  const r = Object.fromEntries(hitos({ estados: [E.REBROTE, ...Array(39).fill(E.SIN_VER)] }).map((x) => [x.id, x.hecho]));
+  assert.equal(r.dom1, false); assert.equal(r.imbatible1, false);
+});
+test("siguiente acción: orden de prioridad", () => {
+  const t = (n, estado, toca = null) => ({ n, estado, toca });
+  assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05"), t(2, E.ESTUDIADO), t(3, E.REBROTE)], HOY).tema, 3);
+  assert.equal(siguienteAccion([t(1, E.COMANDANTE, HOY), t(2, E.ESTUDIADO)], HOY).tema, 1);
+  assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05"), t(2, E.EN_ESTUDIO), t(3, E.ESTUDIADO)], HOY).tema, 3);
+  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER), t(3, E.EN_ESTUDIO)], HOY).tema, 3);
+  assert.equal(siguienteAccion([t(1, E.IMBATIBLE, "2027-01-05"), t(2, E.SIN_VER)], HOY).tipo, "tema");
+  assert.equal(siguienteAccion([t(1, E.DOMINADO, "2027-01-05")], HOY).tipo, "simulacro");
+});
