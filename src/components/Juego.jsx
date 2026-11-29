@@ -503,8 +503,6 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
   const j = juego;
   const [sel, setSel] = useState(null);
   const [ajustes, setAjustes] = useState(false);
-  const refEstudio = useRef(null);
-  const [temaEstudio, setTemaEstudio] = useState(null);
 
   if (j.cargando) return null;
   if (j.error)
@@ -519,7 +517,6 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
 
   const elegido = sel ?? j.siguiente.tema ?? 1;
   const foco = j.focos[elegido - 1];
-  const estudiar = (tema) => { setTemaEstudio(tema); refEstudio.current?.scrollIntoView({ behavior: "smooth", block: "center" }); };
   const hacerSiguiente = () => {
     const s = j.siguiente;
     if (s.tipo === "simulacro") onSimulacro();
@@ -630,8 +627,9 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
         </Card>
 
         <div style={{ display: "grid", gap: 14 }}>
-          <DetalleTema f={foco} j={j} recomendado={sel == null} onTest={() => onTest(foco.n)} onEstudiar={() => estudiar(foco.n)} />
-          <div ref={refEstudio}><Estudio j={j} temaInicial={temaEstudio ?? elegido} key={temaEstudio ?? "x"} /></div>
+          <DetalleTema f={foco} j={j} recomendado={sel == null} onTest={() => onTest(foco.n)} />
+          {/* el cronómetro se pone solo en el tema elegido arriba */}
+          <Estudio j={j} temaInicial={elegido} key={elegido} />
         </div>
       </div>
 
@@ -779,7 +777,7 @@ function ResumenSemana({ j }) {
 }
 
 /* ---------- detalle del tema elegido ---------- */
-function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
+function DetalleTema({ f, j, recomendado, onTest }) {
   const d = f.datos;
   const reg = f.reg;
   const mt = f.metas;
@@ -813,8 +811,10 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
         })}
         <span style={{ fontSize: 12, padding: "4px 0", color: C.inkSoft }}>Llevas {fmtN(d.bien)} de {fmtN(d.total)}.</span>
       </div>
-      {f.estado <= E.ESTUDIADO && (
-        <div style={{ display: "flex", gap: "6px 16px", flexWrap: "wrap", marginBottom: 10 }}>
+      {/* Las casillas solo salen cuando sirven: antes de que el tema esté estudiado, o si ya se marcaron */}
+      {(f.estado < E.ESTUDIADO || (f.estado === E.ESTUDIADO && (reg.lectura || reg.esquema))) && (
+        <div style={{ display: "flex", gap: "6px 16px", flexWrap: "wrap", marginBottom: 10, padding: "8px 10px", background: C.bg, borderRadius: 5 }}>
+          <span style={{ flexBasis: "100%", fontSize: 13, color: C.inkSoft }}>¿Ya lo has leído y le has hecho el esquema? Márcalo y el tema pasa a Estudiado, que cuenta un 40 %.</span>
           {[["lectura", "Lectura completa"], ["esquema", "Esquema o tarjetas hechas"]].map(([k, t]) => (
             <label key={k} htmlFor={`jg-${k}-${f.n}`} style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: 14, minHeight: 32 }}>
               <input id={`jg-${k}-${f.n}`} type="checkbox" checked={!!reg[k]} onChange={(e) => j.marcarCasilla(f.n, k, e.target.checked)} style={{ width: 18, height: 18 }} />{t}
@@ -824,7 +824,6 @@ function DetalleTema({ f, j, recomendado, onTest, onEstudiar }) {
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" onClick={onTest} style={btnStyle()}>Test de este tema</button>
-        <button type="button" onClick={onEstudiar} style={{ ...btnStyle("transparent", C.ink), border: `2px solid ${C.ink}`, padding: "7px 16px" }}>Estudiar con cronómetro</button>
       </div>
     </Card>
   );
@@ -871,7 +870,7 @@ function Estudio({ j, temaInicial }) {
   return (
     <Card>
       <H2>Estudiar con cronómetro</H2>
-      <Que>Leer, hacer esquemas o tarjetas también cuenta: 1 litro por minuto. Solo cuenta lo que cronometres aquí.</Que>
+      <Que>Mide el tiempo que estudias y lo suma a la cisterna de la semana: 1 litro por minuto. Solo cuenta lo que cronometres aquí.</Que>
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 8 }}>
         <select id="jg-est-tema" aria-label="Tema" value={tema} disabled={!!crono} onChange={(e) => setTema(e.target.value)} style={{ ...inputStyle, minWidth: 0 }}>
           {j.focos.map((f) => <option key={f.n} value={f.n}>Tema {f.n} · {f.titulo}</option>)}
