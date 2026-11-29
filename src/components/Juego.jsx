@@ -285,6 +285,48 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .jg-mov, .jg-agua, .jg-anillo, .jg-foco { transition: none !important; } .jg-ola, .jg-rebrote, .jg-aviso { animation: none !important; } }
 `;
 
+// Botón «i» que abre una explicación en una ventana. Se cierra con el botón, con Escape o tocando fuera.
+function Info({ titulo, children }) {
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    if (!abierto) return;
+    const tecla = (e) => { if (e.key === "Escape") setAbierto(false); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [abierto]);
+  return (
+    <>
+      <button type="button" onClick={() => setAbierto(true)} aria-label={`Explicación: ${titulo}`} title="Ver explicación"
+        style={{ width: 24, height: 24, borderRadius: 99, border: `1.5px solid ${C.steel}`, background: "transparent", color: C.steel, fontFamily: "Georgia, serif", fontStyle: "italic", fontWeight: 700, fontSize: 14, lineHeight: 1, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", textTransform: "none", flexShrink: 0 }}>
+        i
+      </button>
+      {abierto && (
+        <div onClick={() => setAbierto(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(22,25,29,.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}
+            style={{ background: C.panel, color: C.ink, borderRadius: 8, borderTop: `6px solid ${C.yellow}`, padding: "18px 18px 16px", width: "min(460px, 100%)", maxHeight: "85vh", overflowY: "auto", fontFamily: FONT_BODY, fontSize: 14, fontWeight: 400, letterSpacing: 0, textTransform: "none", lineHeight: 1.45, boxShadow: "0 12px 40px rgba(0,0,0,.35)" }}>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 22, lineHeight: 1.1, marginBottom: 10 }}>{titulo}</div>
+            <div style={{ display: "grid", gap: 8, color: C.inkSoft }}>{children}</div>
+            <button type="button" autoFocus onClick={() => setAbierto(false)} style={{ ...btnStyle(), marginTop: 14 }}>Entendido</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+const P = ({ children }) => <p style={{ margin: 0 }}>{children}</p>;
+const B = ({ children }) => <strong style={{ color: C.ink }}>{children}</strong>;
+const InfoRacha = () => (
+  <Info titulo="Por qué con el 70 % no pierdes la racha">
+    <P>La racha cuenta las semanas seguidas en las que llenas la cisterna entera. Cada semana acaba de una de estas tres formas:</P>
+    <P><B>Llenas el 100 %.</B> La racha sube una semana.</P>
+    <P><B>Te quedas entre el 70 % y el 99 %.</B> La racha se queda como estaba: ni sube ni se pierde.</P>
+    <P><B>No llegas al 70 %.</B> La racha vuelve a cero, salvo que tengas un comodín.</P>
+    <P><B>Para qué sirve el tramo del medio.</B> Si llevas ocho semanas cumpliendo y una te sale al 85 % porque has tenido un imprevisto, no sería justo borrarlo todo. Y así, aunque la semana venga torcida, sigue mereciendo la pena estudiar para salvar lo que llevas.</P>
+    <P><B>Por qué no suma.</B> Porque una semana al 70 % no es una semana cumplida. Si sumara, bastaría con hacer siempre el 70 %.</P>
+  </Info>
+);
+
 const Que = ({ children }) => <p style={{ color: C.inkSoft, fontSize: 13, lineHeight: 1.35, margin: "-4px 0 10px" }}>{children}</p>;
 const Cifra = ({ n, children }) => (
   <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 28, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
@@ -514,7 +556,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
 
           <div style={{ display: "grid", gridTemplateColumns: j.cuerpo.plan ? "1.55fr 1fr" : "1fr", gap: 14 }}>
             <Card style={{ display: "grid", gap: 6, alignContent: "start" }}>
-              <H2>Cisterna</H2>
+              <H2>Cisterna <InfoRacha /></H2>
               <Que>Tu trabajo de la semana. Cada minuto de estudio y cada pregunta echan litros. Llena es semana hecha.</Que>
               <Cisterna p={j.litros.total / j.tanque} />
               <Cifra n={fmtN(j.litros.total)}>de {fmtN(j.tanque)} litros</Cifra>
@@ -580,7 +622,7 @@ export function Hoy({ juego, onTest, onSimulacro, onFisicas }) {
 
       {j.perfil && (
         <Card>
-          <H2>Racha e hitos</H2>
+          <H2>Racha e hitos <InfoRacha /></H2>
           <Que>Semanas seguidas con la cisterna llena{j.cuerpo.plan ? " y los entrenos hechos" : ""}. Un comodín salva una semana mala.</Que>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Escudo />
