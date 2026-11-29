@@ -95,7 +95,8 @@ const TITULO_BREVE = {
   40: "Decretos 158 y 159/2014",
 };
 
-// Normas con su ficha consolidada en el BOE (referencias comprobadas el 29/11/2026)
+// Normas con su ficha consolidada en el BOE (referencias comprobadas el 29/11/2026).
+// Cotejadas con el Anexo I de las bases (bases2107.pdf, zaragoza.es) el 29/11/2026.
 const boe = (id) => `https://www.boe.es/buscar/act.php?id=${id}`;
 const N = {
   ce: { nombre: "Constitución Española de 1978", url: boe("BOE-A-1978-31229") },
@@ -112,6 +113,7 @@ const N = {
   lgss: { nombre: "Texto Refundido de la Ley General de la Seguridad Social (RDL 8/2015)", url: boe("BOE-A-2015-11724") },
   lprl: { nombre: "Ley 31/1995, de Prevención de Riesgos Laborales", url: boe("BOE-A-1995-24292") },
   trlt: { nombre: "Texto Refundido de la Ley sobre Tráfico y Seguridad Vial (RDL 6/2015)", url: boe("BOE-A-2015-11722") },
+  rdl339: { nombre: "Real Decreto Legislativo 339/1990, texto articulado anterior de la Ley de Tráfico (derogado; el temario lo cita por las equivalencias de artículos)" },
   rgc: { nombre: "Reglamento General de Circulación (RD 1428/2003)", url: boe("BOE-A-2003-23514") },
   rgv: { nombre: "Reglamento General de Vehículos (RD 2822/1998)", url: boe("BOE-A-1999-1826") },
   rd836: { nombre: "Real Decreto 836/2012, de vehículos de transporte sanitario por carretera", url: boe("BOE-A-2012-7655") },
@@ -140,7 +142,7 @@ const FUENTES_TEMA = {
   7: [N.trebep, N.l53, N.cp, N.igualdad, N.l7_2018],
   8: [N.trebep, N.lgss, N.lprl],
   9: [N.l1_2013, N.d158, ESCUELA],
-  10: [N.trlt, N.rgc, N.rgv, N.cp, N.rd836],
+  10: [N.trlt, N.rdl339, N.rgc, N.rgv, N.cp, N.rd836],
   11: [ESCUELA, MANUALES],
   12: [doc("Fichas e inventarios de los vehículos del Servicio (Escuela de Bomberos de Zaragoza)"), ESCUELA],
   13: [doc("Fichas e inventarios de los vehículos del Servicio (Escuela de Bomberos de Zaragoza)"), ESCUELA],
@@ -163,7 +165,7 @@ const FUENTES_TEMA = {
   30: [MANUALES, ESCUELA],
   31: [N.cte, MANUALES, ESCUELA],
   32: [doc("Guías de la American Heart Association (AHA) 2020: soporte vital básico")],
-  33: [doc("International Trauma Life Support (ITLS): evaluación del paciente de trauma")],
+  33: [doc("International Trauma Life Support (ITLS), 3.ª edición en español")],
   34: [ESCUELA, doc("Manual del programa de gestión de servicios IPSIGE")],
   35: [N.cte],
   36: [N.pemuz],
