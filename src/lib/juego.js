@@ -24,31 +24,45 @@ export const CFG = {
   CRED_ESTUDIADO: 0.4,        // leído y esquematizado, o medio tema contestado
   CRED_TESTS: 0.6,            // lo que se gana poco a poco con preguntas bien, hasta dominarlo
   CRED_REBROTE: 0.5,
-  // Repasos de un tema dominado
-  REPASOS_DIAS: [7, 30],      // días desde que se domina
-  REPASO_CADA: 30,            // después, uno cada 30 días
-  REPASO_MIN: 10,             // preguntas del tema que hacen falta para que cuente como repaso
+  // Repasos de un tema dominado (diseño: claude/planificador-diseno.md, punto 4.2)
+  REPASO_PCT: 0.02, REPASO_MIN: 10, REPASO_MAX: 40, // tamaño: el 2 % del tema, entre 10 y 40 preguntas
   REPASO_OK: 80,              // % para superarlo
+  REPASO_PRIMERO: 7,          // días hasta el primer repaso (y tras apagar un rebrote)
+  REPASO_PROP: 0.15,          // los siguientes: el 15 % de los días que faltan para la fecha…
+  REPASO_INT_MIN: 14, REPASO_INT_MAX: 45, // …entre 14 y 45 días
+  REPASO_INT_DEFECTO: 30,     // sin fecha objetivo, o en repasos guardados antes de este cambio
+  REPASO_PREMIO: 1.3, REPASO_PREMIO_PCT: 90, // si sale al 90 % o más, el siguiente se aleja un 30 %
   GRACIA_REPASO: 7,           // días de retraso antes del rebrote
   // Litros
   L_MINUTO: 1, L_PREGUNTA: 1.5, L_SIMULACRO_EXTRA: 50, L_REPASO: 20, L_ESTUDIADO: 30, L_DOMINADO: 60, L_GALON: 30,
   CRONO_MAX_MIN: 240,         // minutos seguidos de cronómetro que se guardan como mucho
   SEMANA_CORTA: 0.7,          // con el 70 % la racha no se rompe
-  DETRAS_SUBE: 7,             // días por detrás a partir de los que crece la cisterna
-  SUBE: 0.1, SUBE_TOPE: 0.25,
+  DETRAS_SUBE: 7,             // días por detrás a partir de los que la liebre se pone en rojo
   DETRAS_RECALCULAR: 21,
   FINAL_MIN_DIAS: 21, FINAL_PCT: 0.15, FINAL_MAX_DIAS: 60, // tramo final reservado a simulacros: entre 3 semanas y 2 meses
   COMODIN_CADA: 6, COMODIN_MAX: 2,
   LLEGADA_MIN_DIAS: 14, LLEGADA_VENTANA: 28,
+  // Planificador (claude/planificador-diseno.md, punto 5.1). Todo es decisión de diseño salvo donde se cita.
+  VUELTA_FINAL_DIAS: 21,      // en las 3 últimas semanas, cada tema dominado recibe un último repaso
+  DIAS_LIGEROS: 2,            // los 2 últimos días: solo falladas y descansar
+  LIGERO_PREGUNTAS: 30,
+  P_DEFECTO: 0.65, P_MIN: 0.5, P_MAX: 0.95, P_MUESTRA: 200,       // acierto personal
+  SEG_DEFECTO: 60, SEG_MIN: 30, SEG_MAX: 150, SEG_MUESTRA: 300,   // segundos por pregunta
+  CALLEJERO_PCT: 0.15, CALLEJERO_META: 0.85, // cuota diaria de callejero y su meta (la mitad al llegar)
+  TAREA_MIN: 10,              // preguntas mínimas de una tarea
+  LECTURA_MIN: 45,            // minutos de lectura por tema nuevo, si el alumno la activa
+  CUMPLIMIENTO_AVISO: 0.9, CUMPLIMIENTO_SEMANAS: 4, CUMPLIMIENTO_MIN_SEMANAS: 2,
+  SIMULACRO_CADA: 28, SIMULACRO_CADA_FINAL: 7, SIMULACRO_DESDE: 10, SIMULACRO_MIN: 75, SIMULACRO_PREGUNTAS: 100,
+  HORAS_K_MAX: 6,             // para «necesitas X horas»: se prueba hasta 6 veces tu tiempo actual
+  HORIZONTE_MAX: 2200,        // días como mucho que se simulan
 };
 
 const REG_VACIO = {
   lectura: false, esquema: false, estudiado_el: null, dominado_el: null, imbatible_el: null, comandante_el: null,
-  repasos: 0, ultimo_repaso: null, ultimo_pct: null,
+  repasos: 0, ultimo_repaso: null, ultimo_pct: null, intervalo: null, rebrote: false,
 };
 export const regVacio = () => ({ ...REG_VACIO });
 const CAMPOS_REG = Object.keys(REG_VACIO);
-const mayor = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
 /* ---------- focos ---------- */
 
@@ -62,14 +76,27 @@ export function metas(total) {
   };
 }
 
+const acotar = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// Preguntas de un repaso: el 2 % del tema, entre 10 y 40 (y nunca más que el tema entero)
+export function tamanoRepaso(total) {
+  if (!(total > 0)) return CFG.REPASO_MIN;
+  return Math.min(total, acotar(Math.ceil(CFG.REPASO_PCT * total), CFG.REPASO_MIN, CFG.REPASO_MAX));
+}
+
+// Días hasta el siguiente repaso: el 15 % de los que faltan para la fecha, entre 14 y 45.
+// Si el repaso salió al 90 % o más, se alarga un 30 % (sin pasar de 45).
+// Base: Cepeda et al. (2008), el hueco óptimo es una fracción del tiempo hasta el examen.
+export function intervaloRepaso({ diasHasta = null, pct = null } = {}) {
+  const base = diasHasta == null ? CFG.REPASO_INT_DEFECTO : acotar(Math.round(CFG.REPASO_PROP * diasHasta), CFG.REPASO_INT_MIN, CFG.REPASO_INT_MAX);
+  return pct != null && pct >= CFG.REPASO_PREMIO_PCT ? Math.min(CFG.REPASO_INT_MAX, Math.round(base * CFG.REPASO_PREMIO)) : base;
+}
+
 // Día a partir del que cuenta el siguiente repaso de un tema dominado
 export function fechaRepaso(reg) {
   if (!reg.dominado_el) return null;
-  const k = reg.repasos || 0;
-  const base = k < CFG.REPASOS_DIAS.length
-    ? sumarDias(reg.dominado_el, CFG.REPASOS_DIAS[k])
-    : sumarDias(reg.ultimo_repaso || reg.dominado_el, CFG.REPASO_CADA);
-  return reg.ultimo_repaso ? mayor(base, sumarDias(reg.ultimo_repaso, 1)) : base;
+  if (!reg.repasos || !reg.ultimo_repaso) return sumarDias(reg.dominado_el, CFG.REPASO_PRIMERO);
+  return sumarDias(reg.ultimo_repaso, reg.intervalo || CFG.REPASO_INT_DEFECTO);
 }
 
 // datos: lo que la app sabe del tema hoy
@@ -77,9 +104,10 @@ export function fechaRepaso(reg) {
 //   total = preguntas del tema; vistas = contestadas alguna vez; bien = con la última respuesta correcta;
 //   respuestas = la última respuesta de cada pregunta contestada.
 // reg: lo guardado del tema (casillas, fechas y repasos).
+// ctx: { fechaObjetivo } para calcular el intervalo del siguiente repaso.
 // Devuelve el estado, cuánto cuenta el tema (credito, de 0 a 1) y el reg actualizado
 // (cambiado = true si hay que guardarlo).
-export function evaluarTema(datos, regGuardado, hoy) {
+export function evaluarTema(datos, regGuardado, hoy, ctx = {}) {
   const r = { ...REG_VACIO, ...(regGuardado || {}) };
   const m = metas(datos.total);
   const hay = datos.total > 0;
@@ -88,10 +116,11 @@ export function evaluarTema(datos, regGuardado, hoy) {
     : datos.bien >= m.imbatible ? ESTADO.IMBATIBLE
     : datos.bien >= m.dominado ? ESTADO.DOMINADO : 0;
   const recorrido = hay && datos.vistas >= m.recorrido;
-  const info = { toca: null, vencido: false, fallado: false, repasoN: 0, repasoPct: null, metas: m };
+  const tamRep = tamanoRepaso(datos.total);
+  const info = { toca: null, vencido: false, fallado: false, repasoN: 0, repasoPct: null, metas: m, tamRep };
 
   // fechas de la primera vez que se llega a cada nivel (dan litros una sola vez)
-  if (nivel && !r.dominado_el) { r.dominado_el = hoy; r.repasos = 0; r.ultimo_repaso = null; r.ultimo_pct = null; }
+  if (nivel && !r.dominado_el) { r.dominado_el = hoy; r.repasos = 0; r.ultimo_repaso = null; r.ultimo_pct = null; r.intervalo = null; r.rebrote = false; }
   if (nivel >= ESTADO.IMBATIBLE && !r.imbatible_el) r.imbatible_el = hoy;
   if (nivel === ESTADO.COMANDANTE && !r.comandante_el) r.comandante_el = hoy;
   const estudiado = nivel > 0 || (r.lectura && r.esquema) || recorrido;
@@ -105,17 +134,22 @@ export function evaluarTema(datos, regGuardado, hoy) {
       const n = resp.length;
       const pct = n ? Math.round((100 * resp.filter(([, ok]) => ok).length) / n) : null;
       info.repasoN = n; info.repasoPct = pct;
-      if (n >= CFG.REPASO_MIN && pct >= CFG.REPASO_OK) {
+      if (n >= tamRep && pct >= CFG.REPASO_OK) {
         r.repasos = (r.repasos || 0) + 1;
         r.ultimo_repaso = resp.reduce((mx, [f]) => (f > mx ? f : mx), toca);
         r.ultimo_pct = pct;
+        // tras un rebrote se vuelve a empezar por 7 días; si no, el intervalo depende de lo que falte
+        r.intervalo = r.rebrote ? CFG.REPASO_PRIMERO
+          : intervaloRepaso({ diasHasta: ctx.fechaObjetivo ? diasEntre(r.ultimo_repaso, ctx.fechaObjetivo) : null, pct });
+        r.rebrote = false;
         continue;
       }
-      info.fallado = n >= CFG.REPASO_MIN;
+      info.fallado = n >= tamRep;
       break;
     }
     info.toca = fechaRepaso(r);
     info.vencido = diasEntre(info.toca, hoy) > CFG.GRACIA_REPASO;
+    if (info.fallado || info.vencido) r.rebrote = true;
   }
 
   let estado, credito;
@@ -262,12 +296,6 @@ export function litrosSemana({ lunes, estudio = [], preguntas = 0, simulacros = 
 
 export const cisternaBase = (horasSemana) => Math.round((Number(horasSemana) || 0) * 60 * CFG.L_MINUTO);
 
-// Cisterna de la semana nueva: crece un 10 % si vas más de 7 días por detrás (tope +25 %); si no, la base.
-export function tamanoCisterna(base, anterior, ventaja) {
-  if (ventaja >= -CFG.DETRAS_SUBE) return base;
-  return Math.min(Math.round(base * (1 + CFG.SUBE_TOPE)), Math.round(Math.max(base, anterior || base) * (1 + CFG.SUBE)));
-}
-
 // plan = 0 → quien no usa las físicas juega solo con la cisterna
 export function resultadoSemana({ litros, tanque, hechas = 0, plan: planFis = 0 }) {
   const cabeza = tanque > 0 ? litros / tanque : 0;
@@ -338,7 +366,7 @@ export function planAcciones(temas, hoy, cuantas = 4, ruta = null) {
   const num = (x) => Number(x).toLocaleString("es-ES");
   const test = (t, texto, motivo) => out.push({ tipo: "test", tema: t.n, texto, motivo });
   for (const t of temas) if (t.estado === ESTADO.REBROTE)
-    test(t, `Apagar el rebrote del tema ${t.n}`, "Se le pasó el repaso o lo fallaste, y ahora cuenta la mitad. Con 10 preguntas al 80 % vuelve a contar entero.");
+    test(t, `Apagar el rebrote del tema ${t.n}`, "Se le pasó el repaso o lo fallaste, y ahora cuenta la mitad. Con un repaso al 80 % vuelve a contar entero.");
   for (const t of temas) if (esDominado(t.estado) && t.toca && t.toca <= hoy)
     test(t, `Repaso del tema ${t.n}`, "Le toca repaso. Si lo dejas pasar más de una semana, rebrota.");
   const por = Object.fromEntries(temas.map((t) => [t.n, t]));

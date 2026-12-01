@@ -70,8 +70,18 @@ function peso(p, criterio, id) {
   const w = pesoBase(p, criterio);
   return w > 0 && criterio !== "falladas" && COMB_BUENA.has(id) ? w * FACTOR_COMBINADA : w;
 }
+// Criterios: «inteligente», «nuevas», «falladas», «azar», «pendientes» (nunca vistas o falladas: lo que
+// todavía no tienes bien, para avanzar hacia dominar el tema) y «repaso» (solo las que tienes bien, con más
+// peso las que llevas más tiempo sin contestar y las que alguna vez fallaste: mide si las retienes).
+function pesoRepaso(p) {
+  if (!p || !p.vistas || p.ultimo_resultado !== true) return 0;
+  const t = p.ultima_fecha ? Date.parse(String(p.ultima_fecha)) : NaN;
+  const dias = Number.isFinite(t) ? Math.max(0, (Date.now() - t) / 86400000) : 30;
+  return (1 + dias / 30) * (p.aciertos < p.vistas ? 2 : 1);
+}
 function pesoBase(p, criterio) {
   if (criterio === "azar") return 1;
+  if (criterio === "repaso") return pesoRepaso(p);
   if (!p || !p.vistas) return criterio === "falladas" ? 0 : 4;          // nunca vista
   if (p.ultimo_resultado === false) return criterio === "nuevas" ? 0 : 6; // fallada la última vez
   if (criterio !== "inteligente") return 0;

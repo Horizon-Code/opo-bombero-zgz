@@ -1,7 +1,7 @@
 "use client";
 // Pestaña «Callejero»: la segunda prueba del primer ejercicio (conocimiento del Municipio de Zaragoza).
 // Las preguntas salen del Anexo III de las bases (368 calles con entrada y salida, 52 polígonos).
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { C, FONT_DISPLAY, FONT_BODY, Card, H2, StripeBar, Vacio, Leyenda, inputStyle, btnStyle, hoy, COLOR_ESTADO } from "./ui";
 import { Quiz, Resultado } from "./Temario";
 import { esCallejero } from "./Avisos";
@@ -38,7 +38,7 @@ const Punto = ({ s }) => (
     style={{ width: 10, height: 10, borderRadius: "50%", background: colorItem(s), display: "inline-block", flexShrink: 0 }} />
 );
 
-export function Callejero({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso }) {
+export function Callejero({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso, arranque = null, onArranque, onPlan }) {
   const [quiz, setQuiz] = useState(null);
   const [n, setN] = useState(20);
   const [que, setQue] = useState("calles");
@@ -60,15 +60,28 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
   const callesDominadas = CALLES.filter((c) => porItem[c.id]?.vistas && !porItem[c.id].fallada).length;
   const polDominados = POLIGONOS.filter((p) => porItem[p.id]?.vistas && !porItem[p.id].fallada).length;
 
-  function empezar(preguntas, { titulo, modo: m = modo, limite = m === "examen" ? preguntas.length * 36 : null }) {
+  function empezar(preguntas, { titulo, modo: m = modo, limite = m === "examen" ? preguntas.length * 36 : null, desdePlan = false }) {
     setAviso("");
     if (!preguntas.length) { setAviso("No hay preguntas que cumplan ese criterio. Prueba con «Inteligente» o «Al azar»."); return; }
-    setQuiz({ titulo, modo: m, limite, origen: "callejero", preguntas, inicio: Date.now() });
+    setQuiz({ titulo, modo: m, limite, origen: "callejero", preguntas, inicio: Date.now(), desdePlan });
     window.scrollTo({ top: 0 });
   }
   const test = () => empezar(elegirPreguntas({ n, tipos: QUE[que].tipos, criterio, progreso }), { titulo: `Callejero · ${QUE[que].titulo} · ${n} preguntas` });
   const simulacro = () => empezar(simulacroCallejero(progreso), { titulo: "Simulacro de callejero · 50 preguntas · 30 minutos", modo: "examen", limite: 30 * 60 });
   const repasar = () => empezar(elegirPreguntas({ n, criterio: "falladas", progreso }), { titulo: `Callejero · repaso de falladas`, modo: "practica" });
+
+  // Tarea del plan de hoy: preguntas que aún no tienes bien; si no hay tantas, las del criterio inteligente
+  useEffect(() => {
+    if (!arranque) return;
+    onArranque?.();
+    const cuantas = Math.max(1, arranque.n || 20);
+    let qs = elegirPreguntas({ n: cuantas, criterio: "pendientes", progreso });
+    if (qs.length < cuantas) {
+      const ya = new Set(qs.map((q) => q.id));
+      qs = qs.concat(elegirPreguntas({ n: cuantas, criterio: "inteligente", progreso }).filter((q) => !ya.has(q.id)).slice(0, cuantas - qs.length));
+    }
+    empezar(qs, { titulo: `Plan de hoy · callejero · ${qs.length} preguntas`, modo: "practica", desdePlan: true });
+  }, [arranque]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function registrar(pares) {
     const prev = progresoRef.current;
@@ -87,7 +100,8 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
   async function terminar(respuestas) {
     const res = corregir(quiz.preguntas, respuestas);
     if (quiz.modo === "examen") registrar(quiz.preguntas.map((q, i) => ({ q, r: respuestas[i] })));
-    const fila = { fecha: hoy(), preguntas: quiz.preguntas.length, aciertos: res.aciertos, fallos: res.fallos, blancos: res.blancos, nota: res.nota, por_tema: {}, origen: "callejero" };
+    const fila = { fecha: hoy(), preguntas: quiz.preguntas.length, aciertos: res.aciertos, fallos: res.fallos, blancos: res.blancos, nota: res.nota, por_tema: {}, origen: "callejero",
+      segundos: Math.max(1, Math.round((Date.now() - quiz.inicio) / 1000)) };
     const r = await addResultado(fila, user.id);
     if (r) setResultados([...resultados, r]);
     setQuiz({ ...quiz, respuestas, resultado: res, guardado: !!r });
@@ -97,7 +111,7 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
     return <Quiz quiz={quiz} senalar={senalar} onRespuesta={(q, r) => registrar([{ q, r }])} onTerminar={terminar} onSalir={() => setQuiz(null)} />;
   if (quiz && quiz.resultado)
     return (
-      <Resultado quiz={quiz} senalar={senalar} onVolver={() => setQuiz(null)}
+      <Resultado quiz={quiz} senalar={senalar} onVolver={() => setQuiz(null)} onPlan={quiz.desdePlan && onPlan ? () => { setQuiz(null); onPlan(); } : null}
         onRepetir={(ids) => empezar(quiz.preguntas.filter((q) => ids.includes(q.id)), { titulo: "Callejero · repaso de lo fallado", modo: "practica" })} />
     );
 
