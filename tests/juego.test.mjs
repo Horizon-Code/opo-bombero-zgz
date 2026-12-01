@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import {
   CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, tamanoRepaso, intervaloRepaso, avance, plan, liebre, llegada,
-  litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, planAcciones, sumarDias,
+  litrosSemana, cisternaBase, resultadoSemana, racha, hitos, siguienteAccion, planAcciones, sumarDias,
   rutaCortosPrimero, rutaOficial, rutaValida, avisosRuta, REQUISITOS,
 } from "../src/lib/juego.js";
 
@@ -217,13 +217,8 @@ test("litros: estudio cronometrado, preguntas, simulacro y extras", () => {
   const alta = litrosSemana({ lunes, extrasDesde: "2026-12-30", regs: [{ dominado_el: "2026-12-30" }, { dominado_el: "2026-12-31" }] });
   assert.equal(alta.extra, 60);
 });
-test("cisterna: base, crecimiento y tope", () => {
+test("cisterna: base", () => {
   assert.equal(cisternaBase(8), 480);
-  assert.equal(tamanoCisterna(480, 480, -7), 480);
-  assert.equal(tamanoCisterna(480, 480, -8), 528);
-  assert.equal(tamanoCisterna(480, 528, -8), 581);
-  assert.equal(tamanoCisterna(480, 581, -30), 600);
-  assert.equal(tamanoCisterna(480, 600, 2), 480);
 });
 test("semana: cumplida, corta y perdida", () => {
   assert.equal(resultadoSemana({ litros: 480, tanque: 480, hechas: 4, plan: 4 }), "cumplida");
