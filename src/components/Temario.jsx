@@ -18,7 +18,7 @@ const CRITERIOS = [
 ];
 
 /* ============ TEMARIO Y TESTS ============ */
-export function Temario({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso, onVistos, vista = "temario", setVista, arranque = null, onArranque }) {
+export function Temario({ user, progreso, setProgreso, resultados, setResultados, avisos = [], onAviso, onVistos, vista = "temario", setVista, arranque = null, onArranque, onPlan }) {
   const [quiz, setQuiz] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -41,14 +41,14 @@ export function Temario({ user, progreso, setProgreso, resultados, setResultados
 
   // ---- arrancar un test a partir de una lista de ids ----
   // en modo examen, 45 s por pregunta (los 75 minutos del examen real para 100)
-  async function empezar(ids, { titulo, modo: m = modo, limite = m === "examen" ? ids.length * 45 : null, origen = "test" }) {
+  async function empezar(ids, { titulo, modo: m = modo, limite = m === "examen" ? ids.length * 45 : null, origen = "test", desdePlan = false }) {
     setError("");
     if (!ids.length) { setError("No hay preguntas que cumplan ese criterio en lo que has elegido."); return; }
     setCargando(true);
     try {
       const preguntas = await getPreguntasPorIds(ids);
       if (!preguntas.length) throw new Error("vacío");
-      setQuiz({ titulo, modo: m, limite, origen, preguntas, inicio: Date.now() });
+      setQuiz({ titulo, modo: m, limite, origen, preguntas, inicio: Date.now(), desdePlan });
       window.scrollTo({ top: 0 });
     } catch (e) {
       console.error(e);
@@ -66,14 +66,38 @@ export function Temario({ user, progreso, setProgreso, resultados, setResultados
   const aleatorio = () =>
     testDeTemas(estructura.temas.map((t) => t.n), `Aleatorio · ${n} preguntas de todo el temario`);
 
-  const lanzarSimulacro = () =>
-    empezar(simulacro(progreso), { titulo: "Simulacro oficial · 100 preguntas · 75 minutos", modo: "examen", limite: 75 * 60, origen: "simulacro" });
+  const lanzarSimulacro = (desdePlan = false) =>
+    empezar(simulacro(progreso), { titulo: "Simulacro oficial · 100 preguntas · 75 minutos", modo: "examen", limite: 75 * 60, origen: "simulacro", desdePlan });
+
+  // Tarea del plan de hoy: el tamaño y el criterio los decide el plan.
+  // avance y pulido → preguntas que aún no tienes bien; repaso y rebrote → solo las que tienes bien.
+  // Si el criterio no da para tantas, se completa con el «inteligente».
+  function lanzarTarea(a) {
+    if (a.tipo === "simulacro") return lanzarSimulacro(true);
+    const cuantas = Math.max(1, a.n || n);
+    if (a.tipo === "falladas") {
+      const fall = Object.entries(progreso).filter(([, p]) => p.ultimo_resultado === false).map(([id]) => id);
+      const ids = elegir([fall], cuantas, "azar", progreso);
+      return empezar(ids.length ? ids : elegir([Object.keys(progreso)], cuantas, "repaso", progreso),
+        { titulo: `Plan de hoy · repaso de falladas · ${cuantas} preguntas`, origen: "repaso", desdePlan: true });
+    }
+    const pool = idsDeBloques(bloquesDeTema(a.tema));
+    const crit = a.tipo === "repaso" || a.tipo === "rebrote" ? "repaso" : "pendientes";
+    let ids = elegir([pool], cuantas, crit, progreso);
+    if (ids.length < cuantas) {
+      const ya = new Set(ids);
+      ids = ids.concat(elegir([pool.filter((id) => !ya.has(id))], cuantas - ids.length, "inteligente", progreso));
+    }
+    const que = { avance: "avanzar", pulido: "pulir", repaso: "repaso", rebrote: "apagar el rebrote" }[a.tipo] || "test";
+    empezar(ids, { titulo: `Plan de hoy · Tema ${a.tema} · ${que} · ${ids.length} preguntas`, origen: crit === "repaso" ? "repaso" : "test", desdePlan: true });
+  }
 
   // Test pedido desde el Panel («Siguiente mejor acción» o el mapa de focos): arranca al entrar
   useEffect(() => {
     if (!arranque) return;
     onArranque?.();
     if (arranque.simulacro) lanzarSimulacro();
+    else if (arranque.tipo) lanzarTarea(arranque);
     else if (arranque.temas?.length) {
       const ts = arranque.temas;
       testDeTemas(ts, ts.length === 1 ? `Tema ${ts[0]} · ${temaPorNumero[ts[0]].titulo}` : `Temas ${ts.join(", ")} · ${n} preguntas`);
@@ -107,6 +131,7 @@ export function Temario({ user, progreso, setProgreso, resultados, setResultados
     const fila = {
       fecha: hoy(), preguntas: quiz.preguntas.length, aciertos: res.aciertos, fallos: res.fallos, blancos: res.blancos,
       nota: res.nota, por_tema: res.porTema, origen: quiz.origen,
+      segundos: Math.max(1, Math.round((Date.now() - quiz.inicio) / 1000)), // para medir cuánto tardas por pregunta
     };
     const r = await addResultado(fila, user.id);
     if (r) setResultados([...resultados, r]);
@@ -118,7 +143,7 @@ export function Temario({ user, progreso, setProgreso, resultados, setResultados
     return <Quiz quiz={quiz} senalar={senalar} onRespuesta={(q, r) => registrar([{ q, r }])} onTerminar={terminar} onSalir={() => setQuiz(null)} />;
   if (quiz && quiz.resultado)
     return (
-      <Resultado quiz={quiz} senalar={senalar} onVolver={() => setQuiz(null)}
+      <Resultado quiz={quiz} senalar={senalar} onVolver={() => setQuiz(null)} onPlan={quiz.desdePlan && onPlan ? () => { setQuiz(null); onPlan(); } : null}
         onRepetir={(ids) => empezar(ids, { titulo: "Repaso de lo fallado en el test anterior", modo: "practica", origen: "repaso" })} />
     );
 
@@ -433,7 +458,7 @@ export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir }) {
 }
 
 /* ============ RESULTADO ============ */
-export function Resultado({ quiz, senalar, onVolver, onRepetir }) {
+export function Resultado({ quiz, senalar, onVolver, onRepetir, onPlan = null }) {
   const { aciertos, fallos, blancos, nota, porTema } = quiz.resultado;
   const total = quiz.preguntas.length;
   const examen100 = total === 100;
@@ -453,6 +478,7 @@ export function Resultado({ quiz, senalar, onVolver, onRepetir }) {
         <p style={{ fontSize: 12, color: C.inkSoft, margin: "0 0 14px" }}>{quiz.guardado ? "Guardado en tu historial." : "Progreso guardado; el resumen del test no se pudo guardar."}</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           {fallidas.length > 0 && <button onClick={() => onRepetir(fallidas.map(({ q }) => q.id))} style={btnStyle(C.steel)}>Repasar las {fallidas.length} falladas</button>}
+          {onPlan && <button onClick={onPlan} style={btnStyle(C.ink, C.yellow)}>Volver al plan de hoy</button>}
           <button onClick={onVolver} style={btnStyle()}>Volver al temario</button>
         </div>
       </Card>

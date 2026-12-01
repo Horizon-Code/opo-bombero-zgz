@@ -86,7 +86,8 @@ export const InfoNiveles = () => (
     <P><B>Dominado: el 85 % bien.</B> El tema está terminado y cuenta entero.</P>
     <P><B>Imbatible: más del 95 % bien.</B> Es un galón: no hace falta para llegar a tu fecha.</P>
     <P><B>Comandante de bombero: el 99 % bien.</B> El galón más alto.</P>
-    <P><B>Rebrote.</B> Un tema dominado que no has repasado a tiempo, o cuyo repaso has fallado. Cuenta la mitad hasta que lo repases: 10 preguntas o más del tema con el 80 %. Los repasos tocan a los 7 días, a los 30 y luego cada 30.</P>
+    <P><B>Rebrote.</B> Un tema dominado que no has repasado a tiempo, o cuyo repaso has fallado. Cuenta la mitad hasta que lo repases con el 80 %.</P>
+    <P><B>Repasos.</B> El primero, 7 días después de dominar el tema. Los siguientes se separan más cuanto más lejos está tu fecha (entre 14 y 45 días), y se alejan un poco más si el repaso sale al 90 % o más. Cada repaso es el 2 % de las preguntas del tema, entre 10 y 40, y solo de las que tienes bien.</P>
     <P>El porcentaje de cada casilla es cuánto llevas hecho de ese tema.</P>
   </Info>
 );

@@ -35,6 +35,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
 
   const ok = !!d && !d.error;
   const estudioD = d?.estudio, temasD = d?.temas;
+  const fechaObjetivo = d?.perfil?.fecha_objetivo || null;
 
   // ---- los 40 focos ----
   const focos = useMemo(() => {
@@ -51,10 +52,10 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
         if (p.ultimo_resultado) bien++;
       }
       const datos = { total: ids.length, vistas: respuestas.length, bien, estudio: conEstudio.has(t.n), respuestas };
-      const ev = J.evaluarTema(datos, temasD[t.n], HOY);
+      const ev = J.evaluarTema(datos, temasD[t.n], HOY, { fechaObjetivo });
       return { n: t.n, titulo: t.titulo, parte: t.parte, datos, ...ev };
     });
-  }, [ok, listo, progreso, estudioD, temasD, HOY]);
+  }, [ok, listo, progreso, estudioD, temasD, HOY, fechaObjetivo]);
 
   // Guarda lo que cambie de cada tema (fechas de estado y repasos)
   useEffect(() => {
@@ -195,7 +196,7 @@ export function useJuego({ user, progreso, progresoCallejero, resultados, marcas
     const partes = [];
     m.estados.forEach((e, i) => {
       if (e === p.estados[i]) return;
-      if (e === E.REBROTE) partes.push(`Rebrote en el tema ${i + 1}: un repaso de 10 preguntas lo apaga`);
+      if (e === E.REBROTE) partes.push(`Rebrote en el tema ${i + 1}: un repaso de ${m.focos[i].tamRep} preguntas lo apaga`);
       else if (p.estados[i] === E.REBROTE) partes.push(`Rebrote apagado en el tema ${i + 1}`);
       else if (e > p.estados[i]) partes.push(e === E.COMANDANTE ? `Tema ${i + 1}: Comandante de bombero` : `Tema ${i + 1} pasa a ${J.NOMBRE_ESTADO[e]}`);
     });

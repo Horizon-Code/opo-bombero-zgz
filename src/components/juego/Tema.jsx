@@ -12,7 +12,7 @@ export function DetalleTema({ f, j, recomendado, onTest }) {
   const mt = f.metas;
   const s = ESTILO_FOCO[f.estado];
   const bien = `tienes bien ${fmtN(d.bien)} de ${fmtN(d.total)}`;
-  const repaso = f.toca ? (f.toca <= j.HOY ? "Te toca repaso: 10 preguntas o más del tema con el 80 %." : `Repaso el ${diaMes(f.toca)}.`) : "";
+  const repaso = f.toca ? (f.toca <= j.HOY ? `Te toca repaso: ${f.tamRep} preguntas o más del tema con el 80 %.` : `Repaso el ${diaMes(f.toca)}.`) : "";
   let falta;
   if (f.estado === E.SIN_VER) falta = "Empieza con un test o pon el cronómetro y estudia un rato.";
   else if (f.estado === E.EN_ESTUDIO || f.estado === E.ESTUDIADO)
@@ -20,7 +20,7 @@ export function DetalleTema({ f, j, recomendado, onTest }) {
   else if (f.estado === E.DOMINADO) falta = `Tema terminado: ${bien}. ${repaso} Imbatible con ${fmtN(mt.imbatible)} bien (te faltan ${fmtN(mt.imbatible - d.bien)}).`;
   else if (f.estado === E.IMBATIBLE) falta = `Más del 95 %: ${bien}. ${repaso} Comandante de bombero con ${fmtN(mt.comandante)} bien (te faltan ${fmtN(mt.comandante - d.bien)}).`;
   else if (f.estado === E.COMANDANTE) falta = `El 99 %: ${bien}. ${repaso}`;
-  else falta = f.fallado ? `En el repaso llevas un ${f.repasoPct} % en ${f.repasoN} preguntas. Súbelo al 80 % y se apaga.` : `El repaso tocaba el ${diaMes(f.toca)}. Un test de 10 preguntas con el 80 % lo apaga.`;
+  else falta = f.fallado ? `En el repaso llevas un ${f.repasoPct} % en ${f.repasoN} preguntas. Súbelo al 80 % y se apaga.` : `El repaso tocaba el ${diaMes(f.toca)}. Un repaso de ${f.tamRep} preguntas con el 80 % lo apaga.`;
   return (
     <Card>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>

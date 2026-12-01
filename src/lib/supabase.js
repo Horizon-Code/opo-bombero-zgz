@@ -27,8 +27,15 @@ export async function logout() {
 /* ---------- resultados ---------- */
 export const getResultados = async () =>
   (await supabase.from("resultados").select("*").order("created_at")).data || [];
-export const addResultado = async (r, userId) =>
-  (await supabase.from("resultados").insert({ ...r, user_id: userId }).select().single()).data;
+export const addResultado = async (r, userId) => {
+  let { data, error } = await supabase.from("resultados").insert({ ...r, user_id: userId }).select().single();
+  if (error && "segundos" in r) { // sin la migración 13 todavía: se guarda sin la duración
+    const { segundos, ...resto } = r;
+    ({ data } = await supabase.from("resultados").insert({ ...resto, user_id: userId }).select().single());
+    if (data) data = { ...data, segundos };
+  }
+  return data;
+};
 
 /* ---------- marcas y objetivos ---------- */
 export const getMarcas = async () =>
@@ -208,13 +215,15 @@ export const deshacerSesionFis = async (id) => {
 
 /* ---------- el juego: liebre, cisterna y focos (migración 11) ---------- */
 // Si la migración 11 no está aplicada devuelve { error }, para que el Panel lo diga y siga funcionando.
-const CAMPOS_TEMA_JUEGO = "tema,lectura,esquema,estudiado_el,dominado_el,imbatible_el,comandante_el,repasos,ultimo_repaso,ultimo_pct";
+// juego_dias es de la migración 13: si falta, el plan funciona igual pero no se guarda entre visitas.
 export const getJuego = async () => {
-  const [p, e, t, s] = await Promise.all([
+  const desde = new Date(Date.now() - 70 * 86400000).toISOString().slice(0, 10);
+  const [p, e, t, s, dd] = await Promise.all([
     supabase.from("juego_perfil").select("*").maybeSingle(),
     supabase.from("estudio_sesiones").select("id,fecha,tema,tipo,minutos,created_at").order("created_at", { ascending: false }).limit(1000),
-    supabase.from("juego_temas").select(CAMPOS_TEMA_JUEGO),
+    supabase.from("juego_temas").select("*"),
     supabase.from("juego_semanas").select("semana,litros,tanque,cuerpo_hechas,cuerpo_plan,avance,resultado").order("semana"),
+    supabase.from("juego_dias").select("fecha,minutos,tareas,litros,litros_plan").gte("fecha", desde),
   ]);
   const falta = [p, e, t, s].find((r) => r.error);
   if (falta) {
@@ -226,22 +235,36 @@ export const getJuego = async () => {
     estudio: e.data || [],
     temas: Object.fromEntries((t.data || []).map((r) => [r.tema, r])),
     semanas: s.data || [],
+    dias: dd.error ? [] : dd.data || [],
+    sinMigracion13: !!dd.error,
   };
+};
+export const guardarDiasJuego = async (filas, userId) => {
+  if (!filas.length) return true;
+  const { error } = await supabase.from("juego_dias")
+    .upsert(filas.map((f) => ({ ...f, user_id: userId, updated_at: new Date().toISOString() })));
+  if (error) console.error("guardarDiasJuego (¿falta la migración 13?):", error);
+  return !error;
 };
 // Las columnas de la ruta son de la migración 12. Si aún no está aplicada, guarda lo demás y
 // devuelve la ruta tal como se pidió, para que funcione durante la sesión aunque no quede guardada.
+// Columnas que llegaron después de la migración 11: si una migración no está aplicada, se guarda
+// lo demás y se devuelve lo pedido, para que funcione durante la sesión aunque no quede guardado.
+const PERFIL_POR_MIGRACION = [["minutos_dia", "lee_antes", "plan_desde"], ["ruta_tipo", "ruta", "medida"]];
 export const guardarPerfilJuego = async (perfil, userId) => {
   const guardar = (fila) => supabase.from("juego_perfil")
     .upsert({ ...fila, user_id: userId, updated_at: new Date().toISOString() }).select("*").single();
-  let { data, error } = await guardar(perfil);
-  if (error && ("ruta_tipo" in perfil || "medida" in perfil)) {
-    console.error("guardarPerfilJuego (¿falta la migración 12?):", error);
-    const { ruta_tipo, ruta, medida, ...resto } = perfil;
-    ({ data, error } = await guardar(resto));
-    if (!error) data = { ...data, ruta_tipo, ruta, medida, sinMigracion12: true };
+  let fila = { ...perfil };
+  let { data, error } = await guardar(fila);
+  const quitadas = {};
+  for (const grupo of PERFIL_POR_MIGRACION) {
+    if (!error || !grupo.some((c) => c in fila)) continue;
+    console.error("guardarPerfilJuego (¿falta una migración?):", error);
+    for (const c of grupo) if (c in fila) { quitadas[c] = fila[c]; delete fila[c]; }
+    ({ data, error } = await guardar(fila));
   }
   if (error) throw error;
-  return data;
+  return Object.keys(quitadas).length ? { ...data, ...quitadas, sinMigracion: true } : data;
 };
 export const addEstudio = async (fila, userId) => {
   const { data, error } = await supabase.from("estudio_sesiones").insert({ ...fila, user_id: userId })
@@ -255,9 +278,14 @@ export const delEstudio = async (id) => {
 };
 export const guardarTemasJuego = async (filas, userId) => {
   if (!filas.length) return;
-  const { error } = await supabase.from("juego_temas")
-    .upsert(filas.map((f) => ({ ...f, user_id: userId, updated_at: new Date().toISOString() })));
-  if (error) console.error("guardarTemasJuego:", error);
+  const subir = (fs) => supabase.from("juego_temas")
+    .upsert(fs.map((f) => ({ ...f, user_id: userId, updated_at: new Date().toISOString() })));
+  let { error } = await subir(filas);
+  if (error) { // sin la migración 13: intervalo y rebrote todavía no existen
+    console.error("guardarTemasJuego (¿falta la migración 13?):", error);
+    ({ error } = await subir(filas.map(({ intervalo, rebrote, ...resto }) => resto)));
+    if (error) console.error("guardarTemasJuego:", error);
+  }
 };
 export const guardarSemanasJuego = async (filas, userId) => {
   if (!filas.length) return;

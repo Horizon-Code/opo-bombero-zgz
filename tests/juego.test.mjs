@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import {
-  CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, avance, plan, liebre, llegada,
+  CFG, ESTADO, regVacio, metas, fechaRepaso, evaluarTema, tamanoRepaso, intervaloRepaso, avance, plan, liebre, llegada,
   litrosSemana, cisternaBase, tamanoCisterna, resultadoSemana, racha, hitos, siguienteAccion, planAcciones, sumarDias,
   rutaCortosPrimero, rutaOficial, rutaValida, avisosRuta, REQUISITOS,
 } from "../src/lib/juego.js";
@@ -73,49 +73,77 @@ test("foco: si bajas del 85 % dejas de estar dominado, sin rebrote", () => {
   cerca(e.credito, 0.4 + 0.6 * (200 / 222), 0.001);
   assert.equal(e.cambiado, false);
 });
-test("repasos: a los 7 y a los 30 días, y después cada 30", () => {
+test("repaso: tamaño proporcional al tema", () => {
+  assert.equal(tamanoRepaso(139), 10);
+  assert.equal(tamanoRepaso(261), 10);
+  assert.equal(tamanoRepaso(1037), 21);
+  assert.equal(tamanoRepaso(2372), 40);
+  assert.equal(tamanoRepaso(6), 6);   // nunca más que el tema
+  assert.equal(tamanoRepaso(0), 10);
+});
+test("repaso: intervalo según lo que falta para la fecha", () => {
+  assert.equal(intervaloRepaso({ diasHasta: 300 }), 45);
+  assert.equal(intervaloRepaso({ diasHasta: 120 }), 18);
+  assert.equal(intervaloRepaso({ diasHasta: 120, pct: 92 }), 23);
+  assert.equal(intervaloRepaso({ diasHasta: 120, pct: 89 }), 18);
+  assert.equal(intervaloRepaso({ diasHasta: 60 }), 14);
+  assert.equal(intervaloRepaso({ diasHasta: -5 }), 14);
+  assert.equal(intervaloRepaso({ diasHasta: 1000, pct: 95 }), 45);
+  assert.equal(intervaloRepaso({}), 30);
+});
+test("repasos: el primero a los 7 días y luego el intervalo guardado", () => {
   const c = "2026-12-01";
   assert.equal(fechaRepaso({ dominado_el: c, repasos: 0 }), "2026-12-08");
-  assert.equal(fechaRepaso({ dominado_el: c, repasos: 1, ultimo_repaso: "2026-12-08" }), "2026-12-31");
-  assert.equal(fechaRepaso({ dominado_el: c, repasos: 2, ultimo_repaso: "2026-12-31" }), "2027-01-30");
-  // un repaso hecho muy tarde no vale también para el siguiente
-  assert.equal(fechaRepaso({ dominado_el: c, repasos: 1, ultimo_repaso: "2027-01-02" }), "2027-01-03");
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 1, ultimo_repaso: "2026-12-08", intervalo: 18 }), "2026-12-26");
+  assert.equal(fechaRepaso({ dominado_el: c, repasos: 2, ultimo_repaso: "2026-12-26" }), "2027-01-25"); // sin intervalo guardado: 30
   assert.equal(fechaRepaso({ dominado_el: null }), null);
 });
 test("repasos: superar, fallar, apagar el rebrote y vencer", () => {
   const base = { ...regVacio(), estudiado_el: "2026-11-20", dominado_el: "2026-12-01" };
   const dom = { vistas: 261, bien: 230 };
+  const ctx = { fechaObjetivo: "2027-04-07" }; // 120 días después del 8 de diciembre
   // antes de que toque, lo contestado no cuenta como repaso
-  let e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-05", 20, 5) }), base, "2026-12-05");
+  let e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-05", 20, 5) }), base, "2026-12-05", ctx);
   assert.equal(e.estado, E.DOMINADO);
-  // repaso de los 7 días superado
-  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), base, "2026-12-08");
+  assert.equal(e.tamRep, 10);
+  // repaso de los 7 días superado al 92 %: intervalo con premio
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), base, "2026-12-08", ctx);
   assert.equal(e.estado, E.DOMINADO);
   assert.equal(e.reg.repasos, 1);
   assert.equal(e.reg.ultimo_repaso, "2026-12-08");
   assert.equal(e.reg.ultimo_pct, 92);
+  assert.equal(e.reg.intervalo, 23);
   assert.equal(e.toca, "2026-12-31");
   // las mismas respuestas no cuentan dos veces
-  const otra = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), e.reg, "2026-12-09");
+  const otra = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 12, 11) }), e.reg, "2026-12-09", ctx);
   assert.equal(otra.reg.repasos, 1);
   assert.equal(otra.cambiado, false);
-  // fallado: rebrote, y cuenta la mitad
-  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 10, 6) }), base, "2026-12-08");
+  // fallado: rebrote, cuenta la mitad y queda marcado
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 10, 6) }), base, "2026-12-08", ctx);
   assert.equal(e.estado, E.REBROTE);
   assert.equal(e.fallado, true);
   assert.equal(e.credito, 0.5);
-  // se apaga al volver a pasar del 80 %
-  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-09", 10, 9) }), base, "2026-12-09");
+  assert.equal(e.reg.rebrote, true);
+  // al apagarlo, el siguiente repaso vuelve a 7 días
+  e = evaluarTema(datos({ ...dom, respuestas: resp("2026-12-09", 10, 9) }), e.reg, "2026-12-09", ctx);
   assert.equal(e.estado, E.DOMINADO);
-  // menos de 10 preguntas no es un repaso
-  assert.equal(evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 9, 2) }), base, "2026-12-08").estado, E.DOMINADO);
+  assert.equal(e.reg.rebrote, false);
+  assert.equal(e.reg.intervalo, 7);
+  assert.equal(e.toca, "2026-12-16");
+  // menos preguntas de las que pide el repaso no es un repaso
+  assert.equal(evaluarTema(datos({ ...dom, respuestas: resp("2026-12-08", 9, 2) }), base, "2026-12-08", ctx).estado, E.DOMINADO);
+  // un tema grande pide más preguntas
+  const grande = { total: 2372, vistas: 2372, bien: 2100 };
+  const g = evaluarTema(datos({ ...grande, respuestas: resp("2026-12-08", 30, 30) }), base, "2026-12-08", ctx);
+  assert.equal(g.tamRep, 40);
+  assert.equal(g.reg.repasos, 0);
   // vencido más de 7 días
-  assert.equal(evaluarTema(datos(dom), base, "2026-12-15").estado, E.DOMINADO);
-  const v = evaluarTema(datos(dom), base, "2026-12-16");
+  assert.equal(evaluarTema(datos(dom), base, "2026-12-15", ctx).estado, E.DOMINADO);
+  const v = evaluarTema(datos(dom), base, "2026-12-16", ctx);
   assert.equal(v.estado, E.REBROTE);
   assert.equal(v.vencido, true);
   // un imbatible también rebrota si no se repasa
-  assert.equal(evaluarTema(datos({ vistas: 261, bien: 260 }), base, "2026-12-16").estado, E.REBROTE);
+  assert.equal(evaluarTema(datos({ vistas: 261, bien: 260 }), base, "2026-12-16", ctx).estado, E.REBROTE);
 });
 
 /* ---------- liebre: ejemplo del documento ---------- */

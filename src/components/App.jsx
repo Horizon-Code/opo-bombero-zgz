@@ -59,8 +59,15 @@ export default function App() {
   const [errorCarga, setErrorCarga] = useState(false);
   // El juego (liebre, cisterna y focos) vive aquí para seguir contando mientras se hace un test en otra pestaña
   const juego = useJuego({ user, progreso, progresoCallejero, resultados, marcas, activo: tab === "panel", listo: ready });
-  const [arranque, setArranque] = useState(null); // test pedido desde el Panel: { temas: [n] } o { simulacro: true }
-  const lanzar = (a) => { setArranque(a); setTab("tests"); setVistaTests("temario"); window.scrollTo({ top: 0 }); };
+  // Test pedido desde el Panel: { temas: [n] }, { simulacro: true } o una tarea del plan { tipo, tema, n }
+  const [arranque, setArranque] = useState(null);
+  const [arranqueCallejero, setArranqueCallejero] = useState(null);
+  const lanzar = (a) => {
+    if (a.tipo === "callejero") { setArranqueCallejero(a); setTab("callejero"); }
+    else { setArranque(a); setTab("tests"); setVistaTests("temario"); }
+    window.scrollTo({ top: 0 });
+  };
+  const alPlan = () => { setTab("panel"); window.scrollTo({ top: 0 }); };
   const [intentoCarga, setIntentoCarga] = useState(0);
 
   useEffect(() => {
@@ -154,16 +161,17 @@ export default function App() {
         {tab === "panel" && (
           <Panel progreso={progreso} resultados={resultados} irATemario={() => setTab("tests")}
             juego={juego} onTest={(n) => lanzar({ temas: [n] })} onSimulacro={() => lanzar({ simulacro: true })} onFisicas={() => setTab("fisico")}
+            onTarea={lanzar}
             avisosResueltos={<AvisosResueltos avisos={avisos} onVer={verMisAvisos} onVistos={onVistos} />} />
         )}
         {tab === "tests" && (
           <Temario user={user} progreso={progreso} setProgreso={setProgreso} resultados={resultados} setResultados={setResultados}
             avisos={avisos} onAviso={onAviso} onVistos={onVistos} vista={vistaTests} setVista={setVistaTests}
-            arranque={arranque} onArranque={() => setArranque(null)} />
+            arranque={arranque} onArranque={() => setArranque(null)} onPlan={alPlan} />
         )}
         {tab === "callejero" && (
           <Callejero user={user} progreso={progresoCallejero} setProgreso={setProgresoCallejero} resultados={resultados} setResultados={setResultados}
-            avisos={avisos} onAviso={onAviso} />
+            avisos={avisos} onAviso={onAviso} arranque={arranqueCallejero} onArranque={() => setArranqueCallejero(null)} onPlan={alPlan} />
         )}
         {tab === "fisico" && <Fisicas user={user} marcas={marcas} setMarcas={setMarcas} />}
       </main>
@@ -173,7 +181,7 @@ export default function App() {
 }
 
 /* ============ PANEL ============ */
-function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTest, onSimulacro, onFisicas }) {
+function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTest, onSimulacro, onFisicas, onTarea }) {
   // Todo sale de lo que ya registra la app: tests hechos y progreso por pregunta (nada a mano)
   const hace7 = fechaLocal(-6);
   const preguntasSemana = Object.values(progreso).filter((p) => p.ultima_fecha && String(p.ultima_fecha) >= hace7).length;
@@ -195,7 +203,7 @@ function Panel({ progreso, resultados, irATemario, avisosResueltos, juego, onTes
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {avisosResueltos}
-      <Hoy juego={juego} onTest={onTest} onSimulacro={onSimulacro} onFisicas={onFisicas} />
+      <Hoy juego={juego} onTest={onTest} onSimulacro={onSimulacro} onFisicas={onFisicas} onTarea={onTarea} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
         {[
           { label: "Preguntas / 7 días", value: preguntasSemana.toLocaleString("es-ES"), color: C.steel },
