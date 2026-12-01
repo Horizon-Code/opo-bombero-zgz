@@ -37,13 +37,14 @@ Motor en `src/lib/juego.js` (funciones puras, con tests) y pantalla en `src/comp
 - **Mapa de focos**: los 40 temas con su nivel. Estudiado (leído y esquematizado, o medio tema contestado) cuenta un 40 %; de ahí sube poco a poco hasta Dominado (el 85 % de las preguntas del tema bien), que es tema terminado. Imbatible (más del 95 %) y Comandante de bombero (99 %) son galones. Un tema dominado se repasa a los 7 y a los 30 días; si no, rebrota y cuenta la mitad.
 - **Racha**: semanas seguidas cumplidas, con comodines. Si el alumno usa el plan de físicas, sus entrenos también cuentan.
 - **Ruta**: el orden en que se proponen los temas. Por defecto, la recomendada (primero los temas cortos, respetando qué conviene saber antes); el alumno puede elegir el orden oficial o hacer la suya. La liebre mide trabajo (preguntas), no número de temas, así que vale para cualquier ruta. Necesita la migración 12; sin ella funciona, pero la ruta elegida no se guarda.
+- **Plan del día** (`src/lib/planificador.js`): una simulación día a día desde hoy hasta la fecha objetivo reparte los minutos de cada día en rebrotes, repasos, simulacro, callejero y avance por la ruta. De ella salen el plan de hoy (se congela al abrir la app), «Tu semana» (los 7 días siguientes), «Hasta el examen» y la liebre, que compara la fecha en que acabarías el temario con la que necesitas. Los repasos son el 2 % del tema (entre 10 y 40 preguntas) y se espacian según lo que falte para la fecha (entre 14 y 45 días). Necesita la migración 13; sin ella funciona, pero los cambios de días no se guardan.
 - Sin la migración 11 el Panel lo avisa y el resto de la app funciona igual.
 
 ## Puesta en marcha
 
 ### 1. Supabase
 1. Crea un proyecto en https://supabase.com (el plan gratuito sirve).
-2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_12.sql` (si ya tenías la app, solo las que te falten).
+2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_13.sql` (si ya tenías la app, solo las que te falten).
 3. Project Settings → API: copia la **URL**, la **anon key** y la **service role key** (esta última solo para cargar el banco, nunca en Vercel ni en git).
 
 ### 2. Login con Google
