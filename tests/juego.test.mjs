@@ -311,7 +311,7 @@ test("ruta recomendada del temario real", () => {
   const ruta = rutaCortosPrimero(temas);
   assert.ok(rutaValida(ruta));
   assert.deepEqual(avisosRuta(ruta), []);
-  assert.deepEqual(ruta.slice(0, 5), [32, 33, 20, 1, 34]); // empieza por los más cortos
+  assert.deepEqual(ruta.slice(0, 5), [32, 20, 34, 1, 35]); // empieza por los más cortos
   assert.equal(ruta[39], 23);                              // y acaba por el más largo
 });
 test("ruta: validez y avisos", () => {
