@@ -3,28 +3,45 @@
 // Toda la lógica de entrenamiento está en src/lib/fisicas.js; aquí solo se pinta y se guarda.
 import React, { useEffect, useMemo, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
-import { getFisicas, guardarPerfilFis, guardarEstadosFis, addSesionFis, deshacerSesionFis, addMarca, delMarca } from "../lib/supabase";
+import { getFisicas, guardarPerfilFis, guardarEstadosFis, addSesionFis, deshacerSesionFis, addMarca, updMarca, delMarca } from "../lib/supabase";
 import * as F from "../lib/fisicas";
 import { C, FONT_DISPLAY, hoy, fmtFecha, Card, H2, StripeBar, Vacio, inputStyle, btnStyle } from "./ui";
 
 /* ---------- utilidades ---------- */
-// «1:25», «1:25,4», «21,8», «85» → segundos
-const leerTiempo = (txt) => {
-  const t = String(txt ?? "").trim().replace(",", ".");
-  if (!t) return null;
-  if (t.includes(":")) {
-    const [m, s] = t.split(":");
-    const v = Number(m) * 60 + Number(s || 0);
-    return Number.isFinite(v) && v > 0 ? v : null;
-  }
-  const v = Number(t);
-  return Number.isFinite(v) && v > 0 ? v : null;
+// La lectura de tiempos (y el corrector de erratas) está en src/lib/fisicas.js
+const leerTiempo = (txt, prueba) => F.leerTiempo(txt, { minutos: !!F.EN_MINUTOS[prueba] });
+// Lee y comprueba un campo de marca: { valor, error } (los dos null si está vacío)
+const validarMarca = (txt, prueba) => {
+  if (!String(txt ?? "").trim()) return { valor: null, error: null };
+  const v = leerTiempo(txt, prueba);
+  if (v == null) return { valor: null, error: `No lo entiendo. Escríbelo así: ${EJEMPLO[prueba]}.` };
+  if (!F.marcaPlausible(prueba, v)) return { valor: null, error: `${F.fmtSeg(v)} no puede ser. Escríbelo así: ${EJEMPLO[prueba]}.` };
+  return { valor: v, error: null };
 };
 const fmtPts = (p) => p.toFixed(2).replace(".", ",");
 const perfilMotor = (p) => ({ sexo: p.sexo, soga: p.soga, diaSoga: p.dia_soga, dias: p.dias, impacto: p.impacto });
 const soloPerfil = (p) => ({ sexo: p.sexo, soga: p.soga, dia_soga: p.dia_soga, dias: p.dias, impacto: p.impacto, procesado_hasta: p.procesado_hasta });
 const ultimaMarca = (marcas, prueba) => marcas.filter((m) => m.prueba === prueba).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).slice(-1)[0] || null;
-const HINT = { r1500: "mm:ss, p. ej. 5:30", nat: "mm:ss, p. ej. 1:30", cuerda: "segundos, p. ej. 9,5" };
+const HINT = { r1500: "p. ej. 5:30", nat: "p. ej. 1:30", cuerda: "p. ej. 9,5", nat400: "p. ej. 7:00", nat200: "p. ej. 3:20" };
+const EJEMPLO = { r1500: "5:30 (minutos:segundos)", nat: "1:30 (minutos:segundos)", cuerda: "9,5 (segundos)", nat400: "7:00 (minutos:segundos)", nat200: "3:20 (minutos:segundos)" };
+const COMO_SE_ESCRIBE = "Natación y 1.500 en minutos y segundos: 5:30. Si tu teclado no tiene «:», vale 5.30 o 5,30. Cuerda en segundos: 9,5.";
+
+// Campo de tiempo con lo que ha entendido la app debajo, para que nadie se cuele.
+function CampoTiempo({ prueba, value, onChange, etiqueta: texto, ancho = "100%" }) {
+  const { valor, error } = validarMarca(value, prueba);
+  const vacio = !String(value ?? "").trim();
+  return (
+    <label style={etiqueta}>{texto}
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={HINT[prueba]} inputMode="decimal"
+        aria-invalid={!!error} style={{ ...inputStyle, width: ancho, boxSizing: "border-box", ...(error ? { borderColor: C.red } : {}) }} />
+      {!vacio && (
+        <span aria-live="polite" style={{ fontSize: 12, color: error ? C.red : C.green }}>
+          {error || `Se guardará como ${F.fmtSeg(valor)}`}
+        </span>
+      )}
+    </label>
+  );
+}
 const COLOR = { cuerda: C.yellow, nat: C.steel, r1500: C.red };
 
 const chip = (activo) => ({
@@ -57,11 +74,45 @@ export default function Fisicas({ user, marcas, setMarcas }) {
             d.estados = r.estados;
           } catch (e) { console.error("Semanas sin hacer:", e); }
         }
+        // Corrector: marcas que se colaron mal (p. ej. «6.45» guardado como 6,45 s)
+        const reparadas = {}; const textos = [];
+        for (const p of F.PRUEBAS_FIS) {
+          const e = d.estados?.[p];
+          if (!e) continue;
+          const buena = F.repararMarca(p, e.marca);
+          if (buena) { reparadas[p] = F.corregirMarca(e, buena, d.perfil.sexo); textos.push(`${F.NOMBRE[p].toLowerCase()} (${F.fmtSeg(e.marca)} → ${F.fmtSeg(buena)})`); }
+          // Ritmo crítico calculado con 400/200 mal escritos: se quita y la B se nada por esfuerzo hasta el próximo test
+          if (p === "nat" && e.ref?.B != null && e.ref.B < F.RANGO_MARCA.nat[0]) {
+            const base = reparadas.nat || e;
+            reparadas.nat = { ...base, ref: { ...base.ref, B: null }, ajuste: { ...base.ajuste, B: 1 } };
+          }
+        }
+        if (textos.length) {
+          try {
+            await guardarEstadosFis(reparadas, user.id);
+            d.estados = { ...d.estados, ...reparadas };
+            if (!cancelado) setMensaje(`Hemos corregido tu marca de ${textos.join(" y ")}: se había apuntado mal. Si no es así, toca «Corregir» en su tarjeta.`);
+          } catch (e) { console.error("Reparar marcas:", e); }
+        }
       }
       if (!cancelado) setDatos(d);
     })();
     return () => { cancelado = true; };
   }, [user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Corrector del historial de marcas (las de la gráfica de Progreso)
+  useEffect(() => {
+    const malas = marcas.filter((m) => F.repararMarca(m.prueba, Number(m.valor)) != null);
+    if (!malas.length) return;
+    (async () => {
+      const arregladas = [];
+      for (const m of malas) {
+        try { const r = await updMarca(m.id, { valor: F.repararMarca(m.prueba, Number(m.valor)) }); if (r) arregladas.push(r); }
+        catch (e) { console.error("Reparar marca:", e); }
+      }
+      if (arregladas.length) setMarcas((ms) => ms.map((m) => arregladas.find((a) => a.id === m.id) || m));
+    })();
+  }, [marcas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!datos) return <Card><Vacio texto="Cargando tu plan de físicas…" /></Card>;
   if (datos.error)
@@ -129,13 +180,15 @@ function Alta({ user, marcas, setMarcas, onListo, HOY, LUNES }) {
     const valores = {};
     for (const p of ["r1500", "nat", "cuerda"]) {
       if (!String(f[p]).trim()) continue;
-      const v = leerTiempo(f[p]);
-      if (v == null) return setError(`Revisa la marca de ${F.NOMBRE[p].toLowerCase()} (${HINT[p]}).`);
+      const { valor: v, error: err } = validarMarca(f[p], p);
+      if (err) return setError(`${F.NOMBRE_LARGO[p]}: ${err}`);
       // Si es la misma marca que ya tenías apuntada, se respeta su fecha
       const m = previa(p);
       valores[p] = { valor: v, fecha: m && fmtPrevia(p) === String(f[p]).trim() ? m.fecha : HOY, nueva: !(m && fmtPrevia(p) === String(f[p]).trim()) };
     }
-    const t400 = leerTiempo(f.t400); const t200 = leerTiempo(f.t200);
+    const v400 = validarMarca(f.t400, "nat400"); const v200 = validarMarca(f.t200, "nat200");
+    if (v400.error || v200.error) return setError(`400 y 200 nadando: ${v400.error || v200.error}`);
+    const t400 = v400.valor; const t200 = v200.valor;
     if ((f.t400 || f.t200) && !F.ritmoCritico(t400, t200)) return setError("Revisa los tiempos de 400 y 200 (el de 400 tiene que ser mayor).");
 
     setGuardando(true);
@@ -185,17 +238,15 @@ function Alta({ user, marcas, setMarcas, onListo, HOY, LUNES }) {
           <legend style={{ fontWeight: 600, marginBottom: 8 }}>2. Tu marca actual en cada prueba</legend>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
             {["cuerda", "nat", "r1500"].map((p) => (
-              <label key={p} style={etiqueta}>{F.NOMBRE_LARGO[p]}
-                <input value={f[p]} onChange={set(p)} placeholder={HINT[p]} inputMode="decimal" style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }} />
-              </label>
+              <CampoTiempo key={p} prueba={p} value={f[p]} onChange={set(p)} etiqueta={F.NOMBRE_LARGO[p]} />
             ))}
           </div>
-          <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 6 }}>Si no la sabes, déjala en blanco: tu primera semana de esa prueba será de test.</div>
+          <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 6 }}>{COMO_SE_ESCRIBE} Si no la sabes, déjala en blanco: tu primera semana de esa prueba será de test.</div>
           <details style={{ marginTop: 10 }}>
             <summary style={{ fontSize: 13, cursor: "pointer" }}>Opcional: tus tiempos de 400 y 200 nadando</summary>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginTop: 8 }}>
-              <label style={etiqueta}>400 m a tope<input value={f.t400} onChange={set("t400")} placeholder="p. ej. 7:00" style={inputStyle} /></label>
-              <label style={etiqueta}>200 m a tope<input value={f.t200} onChange={set("t200")} placeholder="p. ej. 3:20" style={inputStyle} /></label>
+              <CampoTiempo prueba="nat400" value={f.t400} onChange={set("t400")} etiqueta="400 m a tope" />
+              <CampoTiempo prueba="nat200" value={f.t200} onChange={set("t200")} etiqueta="200 m a tope" />
             </div>
             <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 6 }}>Con ellos calculamos tu ritmo crítico y la sesión de resistencia de natación lleva tiempos exactos. Sin ellos, se nada por esfuerzo.</div>
           </details>
@@ -301,12 +352,21 @@ function Semana({ user, perfil, datos, actualizar, marcas, setMarcas, setMensaje
     const dg = e && F.diagnostico(e);
     if (dg) avisos.push({ t: `${F.NOMBRE[p]}: ${dg.texto}`, color: C.steel });
   }
+  // Corregir una marca mal apuntada: cambia la marca y su fila del historial, no cuenta como test
+  const corregir = async (p, valor) => {
+    const antes = estados[p];
+    await guardarEstado(p, F.corregirMarca(antes, valor, perfil.sexo));
+    const fila = marcas.filter((m) => m.prueba === p && m.fecha === antes.fechaTest).slice(-1)[0] || ultimaMarca(marcas, p);
+    const r = fila ? await updMarca(fila.id, { valor }) : await addMarca({ prueba: p, valor, fecha: antes.fechaTest || HOY }, user.id);
+    if (r) setMarcas((ms) => (fila ? ms.map((m) => (m.id === r.id ? r : m)) : [...ms, r]));
+    setMensaje(`Marca de ${F.NOMBRE[p].toLowerCase()} corregida: ${F.fmtSeg(valor)}. Tus entrenos ya van con ella.`);
+  };
   const aplazar = async (p) => { await guardarEstado(p, F.aplazarTest(estados[p], HOY)); setMensaje(`Test de ${F.NOMBRE[p].toLowerCase()} aplazado una semana.`); };
 
   return (
     <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-        {F.PRUEBAS_FIS.map((p) => <TarjetaPrueba key={p} prueba={p} estado={estados[p]} perfil={perfil} />)}
+        {F.PRUEBAS_FIS.map((p) => <TarjetaPrueba key={p} prueba={p} estado={estados[p]} perfil={perfil} onCorregir={(v) => corregir(p, v)} />)}
       </div>
 
       {F.tocaDominadas(estados.cuerda || F.estadoInicial("cuerda"), HOY) && (
@@ -355,7 +415,33 @@ function Semana({ user, perfil, datos, actualizar, marcas, setMarcas, setMensaje
   );
 }
 
-function TarjetaPrueba({ prueba, estado, perfil }) {
+function TarjetaPrueba({ prueba, estado, perfil, onCorregir }) {
+  const [editando, setEditando] = useState(false);
+  const [txt, setTxt] = useState("");
+  const [error, setError] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const abrir = () => { setTxt(prueba === "cuerda" ? String(estado.marca).replace(".", ",") : F.fmtSeg(estado.marca)); setError(null); setEditando(true); };
+  const guardar = async () => {
+    const { valor, error: err } = validarMarca(txt, prueba);
+    if (err || !valor) return setError(err || `Escríbelo así: ${EJEMPLO[prueba]}.`);
+    setGuardando(true);
+    try { await onCorregir(valor); setEditando(false); }
+    catch (e) { console.error(e); setError("No se pudo guardar. Inténtalo otra vez."); }
+    finally { setGuardando(false); }
+  };
+  if (editando) {
+    return (
+      <Card style={{ padding: 14, borderTop: `4px solid ${COLOR[prueba]}`, display: "grid", gap: 8 }}>
+        <CampoTiempo prueba={prueba} value={txt} onChange={setTxt} etiqueta={`Corregir ${F.NOMBRE_LARGO[prueba].toLowerCase()}`} />
+        <div style={{ fontSize: 12, color: C.inkSoft }}>Solo para arreglar una marca mal apuntada. Si has hecho un test nuevo, regístralo en su sesión.</div>
+        {error && <div role="alert" style={aviso(C.red)}>{error}</div>}
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={guardar} disabled={guardando} style={btnStyle()}>{guardando ? "Guardando…" : "Guardar"}</button>
+          <button onClick={() => setEditando(false)} style={{ ...btnStyle("transparent", C.ink), border: `1px solid ${C.ink}` }}>Cancelar</button>
+        </div>
+      </Card>
+    );
+  }
   const m = F.marcasBaremo(prueba, perfil.sexo);
   const s = estado?.marca != null ? F.situacionBaremo(prueba, estado.marca, perfil.sexo) : null;
   const ref = estado?.ref?.A;
@@ -373,6 +459,7 @@ function TarjetaPrueba({ prueba, estado, perfil }) {
           </div>
           <div style={{ fontSize: 12, color: C.inkSoft, margin: "2px 0 8px" }}>
             {fmtFecha(estado.fechaTest)}{semanas != null ? ` · hace ${semanas} sem.` : ""} · el 10: {F.fmtSeg(m.diez)}
+            {" · "}<button onClick={abrir} style={{ border: "none", background: "transparent", padding: 0, color: C.steel, textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Corregir</button>
           </div>
           <StripeBar pct={s.avance * 100} color={s.enDiez ? C.green : s.apto ? C.yellow : C.red} />
           <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 6 }}>
@@ -465,8 +552,8 @@ function Registrar({ sesion: s, onGuardar }) {
               </label>
             ))}
           </div>
-          <div style={{ fontSize: 12, color: C.inkSoft }}>Deja en blanco las series que no hiciste.</div>
-          <div><button disabled={guardando} onClick={() => enviar({ modo: "tiempos", tiempos: tiempos.map(leerTiempo) })} style={btnStyle()}>Guardar</button></div>
+          <div style={{ fontSize: 12, color: C.inkSoft }}>Deja en blanco las series que no hiciste. Las de más de un minuto, como 1:25 (vale 1.25); las cortas, en segundos: 21,8.</div>
+          <div><button disabled={guardando} onClick={() => enviar({ modo: "tiempos", tiempos: tiempos.map((t, i) => F.leerTiempo(t, { minutos: (s.series[i]?.objetivo ?? 0) >= 60 })) })} style={btnStyle()}>Guardar</button></div>
         </>
       )}
       {modo === "sensacion" && (
@@ -488,9 +575,12 @@ function RegistrarTest({ prueba, perfil, onGuardar }) {
   const [guardando, setGuardando] = useState(false);
   const enviar = async () => {
     setError(null);
-    const marca = leerTiempo(v.marca);
-    if (!marca) return setError(`Apunta tu tiempo (${HINT[prueba]}).`);
-    const t400 = leerTiempo(v.t400); const t200 = leerTiempo(v.t200);
+    const { valor: marca, error: err } = validarMarca(v.marca, prueba);
+    if (err) return setError(err);
+    if (!marca) return setError(`Apunta tu tiempo. Escríbelo así: ${EJEMPLO[prueba]}.`);
+    const v400 = validarMarca(v.t400, "nat400"); const v200 = validarMarca(v.t200, "nat200");
+    if (v400.error || v200.error) return setError(`400 y 200: ${v400.error || v200.error}`);
+    const t400 = v400.valor; const t200 = v200.valor;
     if ((v.t400 || v.t200) && !F.ritmoCritico(t400, t200)) return setError("Revisa los tiempos de 400 y 200 (el de 400 tiene que ser mayor).");
     setGuardando(true);
     try { await onGuardar({ marca, t400, t200 }); } catch (e) { console.error(e); setError("No se pudo guardar. Inténtalo otra vez."); setGuardando(false); }
@@ -498,16 +588,15 @@ function RegistrarTest({ prueba, perfil, onGuardar }) {
   return (
     <div style={{ borderTop: `1px dashed ${C.line}`, paddingTop: 10, display: "grid", gap: 10 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-        <label style={etiqueta}>{prueba === "cuerda" ? "Mejor intento" : "Tu tiempo"}
-          <input value={v.marca} onChange={(e) => setV({ ...v, marca: e.target.value })} placeholder={HINT[prueba]} inputMode="decimal" style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }} />
-        </label>
+        <CampoTiempo prueba={prueba} value={v.marca} onChange={(x) => setV({ ...v, marca: x })} etiqueta={prueba === "cuerda" ? "Mejor intento" : "Tu tiempo"} />
         {prueba === "nat" && (
           <>
-            <label style={etiqueta}>400 m (opcional)<input value={v.t400} onChange={(e) => setV({ ...v, t400: e.target.value })} placeholder="p. ej. 7:00" style={inputStyle} /></label>
-            <label style={etiqueta}>200 m (opcional)<input value={v.t200} onChange={(e) => setV({ ...v, t200: e.target.value })} placeholder="p. ej. 3:20" style={inputStyle} /></label>
+            <CampoTiempo prueba="nat400" value={v.t400} onChange={(x) => setV({ ...v, t400: x })} etiqueta="400 m (opcional)" />
+            <CampoTiempo prueba="nat200" value={v.t200} onChange={(x) => setV({ ...v, t200: x })} etiqueta="200 m (opcional)" />
           </>
         )}
       </div>
+      <div style={{ fontSize: 12, color: C.inkSoft }}>{COMO_SE_ESCRIBE}</div>
       {prueba === "cuerda" && !perfil.soga && <div style={{ fontSize: 12, color: C.inkSoft }}>Si esta semana no puedes ir a un sitio con soga, aplázalo desde el aviso de arriba.</div>}
       {error && <div role="alert" style={aviso(C.red)}>{error}</div>}
       <div><button disabled={guardando} onClick={enviar} style={btnStyle()}>{guardando ? "Guardando…" : "Guardar test"}</button></div>
