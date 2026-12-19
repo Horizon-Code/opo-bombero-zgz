@@ -299,3 +299,59 @@ test("semanas completas sin registrar cuentan como no hechas", () => {
   assert.equal(r2.estados.r1500.nivel.B, 2);
   assert.equal(r2.procesadoHasta, "2026-11-09");
 });
+
+/* ---------- leer tiempos y corregir erratas (correo de Daniel, 19/12/2026) ---------- */
+import { leerTiempo, marcaPlausible, repararMarca, corregirMarca } from "../src/lib/fisicas.js";
+
+test("leerTiempo: cada uno lo escribe a su manera", () => {
+  const min = { minutos: true };
+  for (const t of ["6:45", "6.45", "6,45", "6'45", "6'45''", "6’45”", "6m45s", "6 min 45", "6min 45 s", "6 45", "405", " 6:45 "])
+    assert.equal(leerTiempo(t, min), 405, t);
+  cerca(leerTiempo("1:25,4", min), 85.4, 0.001);
+  assert.equal(leerTiempo("6", min), 360);
+  assert.equal(leerTiempo("85", min), 85);
+  assert.equal(leerTiempo("1.30", min), 90);
+  // Cuerda y series cortas: segundos con decimales
+  cerca(leerTiempo("9,5"), 9.5, 0.001);
+  cerca(leerTiempo("9.5 s"), 9.5, 0.001);
+  cerca(leerTiempo("21,8"), 21.8, 0.001);
+  assert.equal(leerTiempo("1:25"), 85);
+  // Lo que no se entiende
+  for (const t of ["", "abc", "6:75", "6.75x", "-3"]) assert.equal(leerTiempo(t, min), null, t);
+});
+
+test("marcaPlausible pilla las erratas", () => {
+  assert.equal(marcaPlausible("r1500", 6.45), false);
+  assert.equal(marcaPlausible("r1500", 405), true);
+  assert.equal(marcaPlausible("nat", 1.3), false);
+  assert.equal(marcaPlausible("nat", 90), true);
+  assert.equal(marcaPlausible("cuerda", 9.5), true);
+});
+
+test("repararMarca: lo que se guardó como m.ss vuelve a mm:ss", () => {
+  assert.equal(repararMarca("r1500", 6.45), 405);
+  assert.equal(repararMarca("nat", 1.3), 90);   // «1.30» guardado como 1,3
+  assert.equal(repararMarca("nat", 1.05), 65);
+  assert.equal(repararMarca("nat400", 7), 420);
+  assert.equal(repararMarca("nat", 90), null);  // ya está bien
+  assert.equal(repararMarca("cuerda", 9.5), null); // la cuerda va en segundos
+  assert.equal(repararMarca("r1500", 6.75), null); // 75 s no existe: no se adivina
+});
+
+test("corregirMarca: arregla la errata sin contar como test", () => {
+  const malo = conMarca("r1500", 6.45);           // 6,45 s → mete la prueba en mantenimiento
+  assert.equal(malo.mantenimiento, true);
+  const bien = corregirMarca(malo, 405, "H");
+  assert.equal(bien.marca, 405);
+  assert.equal(bien.ref.A, 405);
+  assert.equal(bien.fechaTest, malo.fechaTest);
+  assert.equal(bien.mantenimiento, false);
+  assert.deepEqual(bien.nivel, { A: 1, B: 1 });
+  // Natación: 1,3 s → 1:30 y no está en base (más rápido de 2:00)
+  const nat = corregirMarca(conMarca("nat", 1.3), 90, "H");
+  assert.equal(nat.base, false);
+  assert.equal(nat.marca, 90);
+  // Una corrección pequeña respeta los niveles
+  const e = conMarca("r1500", 330); e.nivel = { A: 3, B: 2 };
+  assert.deepEqual(corregirMarca(e, 335, "H").nivel, { A: 3, B: 2 });
+});

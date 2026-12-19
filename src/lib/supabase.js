@@ -42,6 +42,8 @@ export const getMarcas = async () =>
   (await supabase.from("marcas").select("*").order("fecha")).data || [];
 export const addMarca = async (m, userId) =>
   (await supabase.from("marcas").insert({ ...m, user_id: userId }).select().single()).data;
+export const updMarca = async (id, cambios) =>
+  (await supabase.from("marcas").update(cambios).eq("id", id).select().single()).data;
 export const delMarca = async (id) => supabase.from("marcas").delete().eq("id", id);
 export const getObjetivos = async () => {
   const rows = (await supabase.from("objetivos").select("*")).data || [];

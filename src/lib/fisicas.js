@@ -156,6 +156,66 @@ export function ritmos(prueba, ref, refB = null) {
   }
   return {};
 }
+/* ---------- leer lo que escribe el alumno ---------- */
+// Cada uno lo escribe a su manera, y en el móvil el teclado numérico a menudo no tiene
+// los dos puntos. Todo esto vale (→ segundos):
+//   «6:45», «6:45,3», «6'45», «6'45''», «6’45”», «6m45s», «6 min 45», «6min 45 s», «405», «21,8», «9,5 s»
+// Con { minutos: true } (natación, 1.500, 400/200 y series de más de un minuto) además:
+//   «6.45», «6,45», «6 45» → 6:45 (un separador y dos cifras detrás)
+//   «6» → 6:00 (un entero de hasta 15 no puede ser segundos en estas pruebas)
+// Lo que no se entiende devuelve null; las erratas imposibles las pilla marcaPlausible.
+export function leerTiempo(txt, { minutos = false } = {}) {
+  let t = String(txt ?? "").trim().toLowerCase()
+    .replace(/[’´`′]/g, "'").replace(/[”″"]|''/g, "s").replace(/\s+/g, " ");
+  if (!t) return null;
+  const num = (x) => Number(String(x).replace(",", "."));
+  const mmss = (m, s = 0) => {
+    const sv = num(s);
+    if (!Number.isFinite(sv) || sv >= 60) return null;
+    const v = Number(m) * 60 + sv;
+    return Number.isFinite(v) && v > 0 ? v : null;
+  };
+  const SEG = "\\d{1,2}(?:[.,]\\d+)?";
+  // Con marca de minutos: 6', 6m, 6 min (y los segundos detrás, si los hay)
+  let r = t.match(new RegExp(`^(\\d{1,2}) ?(?:min|m|') ?(?:(${SEG}) ?(?:s|seg|segundos)?)?$`));
+  if (r) return mmss(r[1], r[2] ?? 0);
+  // Con dos puntos: 6:45, 6:45,3, 6:45 s
+  r = t.match(new RegExp(`^(\\d{1,2}) ?: ?(${SEG}) ?(?:s|seg|segundos)?$`));
+  if (r) return mmss(r[1], r[2]);
+  if (minutos) {
+    r = t.match(/^(\d{1,2}) ?[.,' ] ?(\d{2})$/);
+    if (r) return mmss(r[1], r[2]);
+    if (/^\d{1,2}$/.test(t) && Number(t) <= 15) return mmss(t, 0);
+  }
+  // Solo segundos: 85, 21,8, 9,5 s
+  r = t.match(/^(\d+(?:[.,]\d+)?) ?(?:s|seg|segundos)?$/);
+  if (r) { const v = num(r[1]); return v > 0 ? v : null; }
+  return null;
+}
+
+// Márgenes para pillar erratas (por debajo del récord del mundo o absurdamente lentas), en segundos.
+export const RANGO_MARCA = { nat: [40, 600], r1500: [200, 1800], cuerda: [3, 120], nat400: [200, 2400], nat200: [90, 1200] };
+export const marcaPlausible = (prueba, s) => {
+  const r = RANGO_MARCA[prueba];
+  return s != null && (!r || (s >= r[0] && s <= r[1]));
+};
+// Las pruebas que se escriben en minutos y segundos
+export const EN_MINUTOS = { nat: true, r1500: true, nat400: true, nat200: true };
+
+// Corrector de marcas ya guardadas: antes de leerTiempo({ minutos }), «6.45» se guardaba
+// como 6,45 s. Si una marca de natación o 1.500 es imposible y, leída como m.ss, sí cuadra,
+// devuelve la buena (6,45 → 405 s; 1,3 → 90 s, porque «1.30» se guardó como 1,3).
+// Si no hay nada que reparar, null.
+export function repararMarca(prueba, s) {
+  if (!EN_MINUTOS[prueba] || s == null || !(s > 0) || s >= 60) return null;
+  if (marcaPlausible(prueba, s)) return null;
+  const m = Math.floor(s);
+  const ss = Math.round((s - m) * 100);
+  if (ss >= 60) return null;
+  const v = m * 60 + ss;
+  return marcaPlausible(prueba, v) ? v : null;
+}
+
 export const ritmoCritico = (t400, t200) => (t400 && t200 && t400 > t200 ? (t400 - t200) / 2 : null);
 
 /* ---------- estado inicial ---------- */
@@ -405,6 +465,25 @@ export function siguienteEstado(estado, tipo, cal, { perfil = {}, fecha } = {}) 
   if (eventos.includes("pideDato")) mensaje += " Para seguir subiendo, dinos cómo te fue o haz un test.";
   if (eventos.includes("adelantarTest")) mensaje += " Vas muy por delante de tu marca: mídete.";
   return { estado: e, mensaje, eventos };
+}
+
+/* ---------- corregir una marca mal apuntada ---------- */
+// No es un test nuevo: no cuenta como mejora ni empeora, no cambia la fecha del test
+// y respeta los niveles, salvo que la marca errónea hubiera metido la prueba en
+// mantenimiento o en base (o la sacara de ahí): entonces los niveles vuelven a empezar.
+export function corregirMarca(estado, marca, sexo = "H") {
+  const e = clonar(estado);
+  const eraBase = !!e.base;
+  const eraMant = !!e.mantenimiento;
+  e.marca = marca;
+  if (e.prueba !== "cuerda") { e.ref.A = marca; e.ajuste.A = 1; }
+  if (e.prueba === "nat") e.base = marca > CONFIG.NAT_BASE_LIMITE;
+  e.mantenimiento = puntosBaremo(e.prueba, marca, sexo) === 10;
+  if (e.mantenimiento) { e.nivel.A = CONFIG.NIVEL_MANTENIMIENTO; e.nivel.B = CONFIG.NIVEL_MANTENIMIENTO; }
+  else if (eraMant || eraBase !== !!e.base) { e.nivel.A = 1; e.nivel.B = 1; }
+  e.racha = { A: [], B: [] };
+  e.estancado = false;
+  return e;
 }
 
 /* ---------- aplicar un test (punto 6.3) ---------- */
