@@ -28,8 +28,11 @@ export default function Callejero() {
     <PaginaInfo
       ruta={RUTA}
       titulo="Callejero de bomberos de Zaragoza"
-      entradilla={`El callejero es la segunda prueba del primer ejercicio: 50 preguntas en 30 minutos, justo después del test del temario. Aquí tienes cómo es y la lista oficial completa: ${CALLES.length} calles con su entrada y su salida y ${POLIGONOS.length} polígonos industriales.`}
+      entradilla={`El callejero es la segunda prueba del primer ejercicio: 50 preguntas en 30 minutos, justo después del test del temario. Aquí tienes cómo es la prueba y qué ha cambiado con la rectificación del 1 de diciembre de 2026.`}
     >
+      <p style={aviso}>
+        <strong>El Anexo III ha cambiado.</strong> La rectificación del 1 de diciembre de 2026 (<a href={FUENTES.rectificacion2} rel="noopener">BOPZ núm. 277</a>) sustituye la lista de calles: ahora son unas 400 vías, sin entrada ni salida, y unos 30 polígonos. Además, la base 9.4.C pide conocer la malla básica, los sentidos de circulación oficiales y los puntos clave de la ciudad. Estamos rehaciendo el callejero con el anexo nuevo y con el tipo de preguntas del último examen. Mientras tanto, la lista de abajo es la del anexo anterior: te sirve para situar las calles, pero ya no es la oficial.
+      </p>
       <h2>Cómo es la prueba</h2>
       <ul>
         <li><strong>50 preguntas</strong> tipo test con tres opciones, más 5 de reserva.</li>
@@ -37,7 +40,7 @@ export default function Callejero() {
         <li>+0,10 por acierto, −0,025 por fallo, en blanco no resta. Se puntúa de 0 a 5 y hay que sacar <strong>al menos 2,5</strong>.</li>
         <li>Pregunta por dónde están calles, polígonos y puntos clave de la ciudad (parques de bomberos, hospitales, aeropuerto, estación Intermodal, Romareda, pabellón Príncipe Felipe, Casa Consistorial), y por recorridos y sentidos de circulación.</li>
       </ul>
-      <p>Así lo fija la base 9.4.C de las <a href={FUENTES.basesGenerales} rel="noopener">bases generales</a>. La lista de calles y polígonos es el Anexo III de las <a href={FUENTES.bases} rel="noopener">bases específicas de 2026</a>.</p>
+      <p>Así lo fija la base 9.4.C de las <a href={FUENTES.basesGenerales} rel="noopener">bases generales</a>. La lista de calles y polígonos es el Anexo III de las <a href={FUENTES.bases} rel="noopener">bases específicas de 2026</a>, sustituido por la <a href={FUENTES.rectificacion2} rel="noopener">rectificación del 1 de diciembre</a>.</p>
       <p style={aviso}>Tiene nota mínima propia. Puedes bordar el test del temario y quedarte fuera por el callejero, así que entrénalo desde el principio, no la última semana.</p>
 
       <h2>Por dónde empezar</h2>
@@ -54,7 +57,7 @@ export default function Callejero() {
         <Recorridos recorridos={datos.recorridos} />
       </div>
 
-      <h2>Las {CALLES.length} calles del Anexo III</h2>
+      <h2>Las {CALLES.length} calles del Anexo III anterior</h2>
       <p>Cada calle con la calle por la que empieza (entrada) y por la que acaba (salida), tal como vienen en las bases.</p>
       <details>
         <summary style={{ fontWeight: 700, fontSize: 17, cursor: "pointer" }}>Ver las {CALLES.length} calles</summary>
@@ -68,7 +71,7 @@ export default function Callejero() {
         </table>
       </details>
 
-      <h2>Los {POLIGONOS.length} polígonos industriales</h2>
+      <h2>Los {POLIGONOS.length} polígonos del Anexo III anterior</h2>
       <details>
         <summary style={{ fontWeight: 700, fontSize: 17, cursor: "pointer" }}>Ver los {POLIGONOS.length} polígonos</summary>
         <table style={tabla}>

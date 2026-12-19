@@ -33,6 +33,9 @@ export default function Convocatoria() {
       <p style={aviso}>
         <strong>El plazo para apuntarse ya ha terminado</strong> (fue del 15 de septiembre al 5 de octubre de 2026). A fecha de esta página, el Ayuntamiento todavía no ha publicado la lista provisional de personas admitidas y excluidas. Es el siguiente paso, y lo actualizaremos aquí en cuanto salga.
       </p>
+      <p style={aviso}>
+        <strong>Ojo: el 1 de diciembre de 2026 se rectificaron los anexos I y III</strong> (BOPZ núm. 277). El tema 32 pasa a las guías del ERC (ya no las de la AHA de 2020), el tema 33 a la última versión de ITLS, el tema 34 deja fuera el manual de IPSIGE y el callejero del Anexo III cambia: ahora es una lista de vías sin entrada ni salida. Nuestras preguntas de los temas ya siguen el temario nuevo, y el <a href="/callejero">callejero</a> lo estamos rehaciendo con el anexo nuevo.
+      </p>
 
       <h2>La convocatoria en cifras</h2>
       <table style={tabla}>
@@ -41,7 +44,7 @@ export default function Convocatoria() {
           <tr><th style={th} scope="row">Reparto</th><td style={td}>32 de turno libre ordinario, 3 de ampliación del mismo turno, 1 reservada a víctimas del terrorismo y 1 reservada a mujeres víctimas de violencia de género</td></tr>
           <tr><th style={th} scope="row">De dónde salen</th><td style={td}>Ofertas de empleo público de 2025 y 2026, acumuladas</td></tr>
           <tr><th style={th} scope="row">Sistema</th><td style={td}>Oposición, y después un curso de formación selectivo y obligatorio</td></tr>
-          <tr><th style={th} scope="row">Bases</th><td style={td}>Boletín Oficial de la Provincia de Zaragoza (BOPZ) núm. 170, de 27 de julio de 2026, rectificadas el 4 de septiembre de 2026</td></tr>
+          <tr><th style={th} scope="row">Bases</th><td style={td}>Boletín Oficial de la Provincia de Zaragoza (BOPZ) núm. 170, de 27 de julio de 2026, rectificadas el 4 de septiembre y el 1 de diciembre de 2026</td></tr>
           <tr><th style={th} scope="row">Extracto en el BOE</th><td style={td}>BOE núm. 227, de 14 de septiembre de 2026</td></tr>
           <tr><th style={th} scope="row">Plazo de instancias</th><td style={td}>Del 15 de septiembre al 5 de octubre de 2026, ambos incluidos (cerrado)</td></tr>
         </tbody>
@@ -55,6 +58,7 @@ export default function Convocatoria() {
           <tr><td style={td}>4 sep 2026</td><td style={td}>Se rectifican las bases. El cambio afecta a los permisos de conducir: lo tienes explicado en <a href="/requisitos">requisitos</a>.</td></tr>
           <tr><td style={td}>14 sep 2026</td><td style={td}>Sale el extracto en el BOE y se abre el plazo al día siguiente.</td></tr>
           <tr><td style={td}>5 oct 2026</td><td style={td}>Último día para presentar la instancia.</td></tr>
+          <tr><td style={td}>1 dic 2026</td><td style={td}>Se rectifican los anexos I y III (BOPZ núm. 277): cambian los temas 32, 33 y 34 y la lista del callejero.</td></tr>
           <tr><td style={td}>Pendiente</td><td style={td}>Lista provisional de admitidos y excluidos, y nombre de los vocales del tribunal.</td></tr>
           <tr><td style={td}>Pendiente</td><td style={td}>Lista definitiva y fecha, hora y lugar del primer ejercicio.</td></tr>
         </tbody>
@@ -86,6 +90,7 @@ export default function Convocatoria() {
         <li><a href={FUENTES.ficha} rel="noopener">Ficha de la convocatoria en zaragoza.es</a> (anuncios, listas y fechas)</li>
         <li><a href={FUENTES.bases} rel="noopener">Bases específicas (PDF)</a></li>
         <li><a href={FUENTES.rectificacion} rel="noopener">Rectificación de las bases (4 de septiembre de 2026)</a></li>
+        <li><a href={FUENTES.rectificacion2} rel="noopener">Rectificación de los anexos I y III (1 de diciembre de 2026)</a></li>
         <li><a href={FUENTES.basesGenerales} rel="noopener">Bases generales de turno libre (PDF)</a>, donde está la estructura del examen</li>
       </ul>
     </PaginaInfo>

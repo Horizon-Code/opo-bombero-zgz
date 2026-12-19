@@ -2078,69 +2078,69 @@
  ],
  "32": [
   {
-   "id": "C078-0085",
-   "nodo": "32.3",
-   "pregunta": "Un reanimador SOLO atiende a un lactante en paro. Según las Guías AHA 2020 (SVB pediátrico), activará el sistema de respuesta a emergencias:",
-   "opciones": [
-    "Después de unos 2 minutos de RCP",
-    "Antes de empezar la RCP",
-    "Después de unos 5 minutos de RCP"
-   ],
-   "correcta": 0,
-   "explicacion": "Con el lactante, el reanimador solo hace primero unos 2 minutos de RCP y después activa el sistema, igual que con el niño. La b) aplica la pauta del adulto, que activa antes de comenzar, y los 5 minutos de la c) no corresponden a ningún valor previsto.",
-   "cita": "Activación del sistema: después de unos 2 MINUTOS de RCP, si está solo, active el sistema de respuesta a emergencias."
-  },
-  {
-   "id": "C078-0078",
+   "id": "C092-0064",
    "nodo": "32.2",
-   "pregunta": "Según las Guías AHA 2020 (SVB pediátrico), la relación compresión-ventilación con reanimador único en el niño es:",
+   "pregunta": "Un bombero atiende a un chico de complexión adulta del que desconoce la edad exacta. Según las Guías ERC:",
    "opciones": [
-    "30:2 solo si es mayor de 5 años",
-    "15:2, distinta de la del adulto",
-    "30:2, la misma que en el adulto"
+    "Si por su aspecto lo considera un adulto, debe tratarlo como tal",
+    "Debe aplicar siempre el algoritmo pediátrico mientras no conste que es mayor de edad",
+    "Debe aplicar el algoritmo pediátrico salvo que pese más de 25 kg"
    ],
-   "correcta": 2,
-   "explicacion": "Con un solo reanimador la relación en el niño es 30:2, idéntica a la del adulto. La b) la presenta como 15:2 y distinta, y la a) le añade una condición de edad (mayor de 5 años) que no existe.",
-   "cita": "RELACIÓN con reanimador único: 30:2, la misma que en el adulto."
+   "correcta": 0,
+   "explicacion": "Las guías resuelven la duda por el aspecto: si el reanimador considera que es un adulto, lo trata como tal. Exigir constancia de la mayoría de edad, como hace la b), no es el criterio, y los 25 kg de la c) sirven solo para elegir parches o modo pediátrico del DEA.",
+   "cita": "Si por su aspecto, el reanimador considera que una persona es un adulto, debe tratarla como tal."
   },
   {
-   "id": "C078-0043",
+   "id": "C092-0046",
    "nodo": "32.1",
-   "pregunta": "De acuerdo con las Guías AHA 2020 (SVB en adultos), el relevo entre dos reanimadores tiene por objeto:",
+   "pregunta": "Sobre la técnica de ventilación boca a boca en el adulto, señale la INCORRECTA:",
    "opciones": [
-    "Evitar la fatiga",
-    "Analizar el ritmo con el DEA",
-    "Comprobar el pulso de la víctima"
-   ],
-   "correcta": 0,
-   "explicacion": "El relevo cada 5 ciclos o unos 2 minutos busca evitar la fatiga del que comprime, porque el cansancio reduce la calidad de las compresiones. La b) confunde el relevo con el análisis del ritmo del DEA, que coincide en el tiempo pero es otra cosa, y la c) con la comprobación del pulso.",
-   "cita": "aproximadamente CADA 2 MINUTOS, para evitar la fatiga."
-  },
-  {
-   "id": "C078-0135",
-   "nodo": "32.4",
-   "pregunta": "De acuerdo con las Guías AHA 2020 (obstrucción de la vía aérea), ante una obstrucción LEVE, indique la INCORRECTA:",
-   "opciones": [
-    "Se le anima a toser con fuerza",
-    "Se vigila su estado y evolución",
-    "Se hacen compresiones abdominales"
+    "Se sellan herméticamente los labios alrededor de la boca de la víctima",
+    "Tras insuflar, se observa cómo desciende el pecho mientras sale el aire",
+    "La nariz se pinza con los dedos de la mano que eleva el mentón"
    ],
    "correcta": 2,
-   "explicacion": "En la obstrucción leve no se interviene de forma activa: se anima a toser y se vigila, así que las compresiones abdominales de la c) son la afirmación falsa; se reservan para la grave. La a) y la b) son ciertas, porque animar a toser y vigilar la evolución son justo las dos acciones de la leve.",
-   "cita": "Acciones: ANIMAR A TOSER al paciente y dejar que con su propia tos expulse el cuerpo extraño."
+   "explicacion": "La c) es falsa: la nariz se pinza con el índice y el pulgar de la mano que está en la frente; la otra eleva el mentón. Sellar los labios alrededor de la boca, como dice la a), y observar el descenso del pecho al salir el aire, como dice la b), son pasos literales de la técnica.",
+   "cita": "Pince la nariz con los dedos índice y pulgar de la mano que tiene en la frente y abra la boca de la víctima elevando el mentón."
   },
   {
-   "id": "C078-0124",
-   "nodo": "32.6",
-   "pregunta": "De acuerdo con las Guías AHA 2020 (obstrucción de la vía aérea), ¿cuál es el último paso de la secuencia en el lactante que responde?",
+   "id": "C092-0112",
+   "nodo": "32.3",
+   "pregunta": "Para asegurar la permeabilidad de la vía aérea del recién nacido, se le coloca:",
    "opciones": [
-    "Realizar las compresiones torácicas",
-    "Girar al lactante boca arriba",
-    "Dar hasta 5 palmadas en la espalda"
+    "En decúbito supino con la cabeza en hiperextensión completa",
+    "En decúbito supino con la cabeza en posición neutra, elevando la mandíbula inferior",
+    "En decúbito lateral con la cabeza flexionada sobre el pecho"
+   ],
+   "correcta": 1,
+   "explicacion": "El recién nacido se coloca en decúbito supino con la cabeza en posición neutra y se eleva la mandíbula inferior. La hiperextensión de la a) es la técnica del adolescente y del adulto, y la flexión lateral de la c) cierra la vía aérea.",
+   "cita": "Asegure la permeabilidad de la vía aérea, coloque al RN en decúbito supino con la cabeza en posición neutra, eleve la mandíbula inferior para abrir la vía aérea."
+  },
+  {
+   "id": "C092-0151",
+   "nodo": "32.4",
+   "pregunta": "Para dar golpes entre las escápulas a un lactante con obstrucción completa grave, se le coloca:",
+   "opciones": [
+    "Boca abajo sobre el antebrazo del reanimador, apoyado en su pierna, con la cabeza más baja que el cuerpo",
+    "De pie, inclinado hacia delante y sujeto por el pecho",
+    "Boca arriba sobre las rodillas del reanimador, con la cabeza más alta que el cuerpo"
    ],
    "correcta": 0,
-   "explicacion": "La secuencia termina con las compresiones torácicas (paso 6), una vez girado el lactante boca arriba. La b) es el paso previo, el giro (paso 5), y la c) es el paso 3, las palmadas en la espalda.",
-   "cita": "6. Realice las compresiones torácicas."
+   "explicacion": "El lactante se coloca boca abajo sobre el antebrazo, que descansa sobre la pierna, sujetando la cabeza sin apretar partes blandas y con la cabeza más baja. La b) es la posición del niño y adolescente, y boca arriba sobre las rodillas, como dice la c), es la posición de las compresiones torácicas.",
+   "cita": "Colóquelo boca abajo sobre nuestro antebrazo y este, a su vez, descansando sobre una de nuestras piernas."
+  },
+  {
+   "id": "C092-0169",
+   "nodo": "32.6",
+   "pregunta": "Una víctima sangra abundantemente por una herida en el muslo y la presión manual directa no consigue controlarlo. Hay un torniquete comercial disponible. Según las Guías ERC:",
+   "opciones": [
+    "Se aplica el torniquete comercial",
+    "Se mantiene solo la presión directa hasta que llegue el SEM",
+    "Se improvisa un torniquete con un cinturón en lugar del comercial"
+   ],
+   "correcta": 0,
+   "explicacion": "Si la hemorragia es de una extremidad y no se controla con presión manual directa, se aplica un torniquete comercial si se dispone de él. Mantener solo la presión, como propone la b), deja la hemorragia sin control, y la c) renuncia al torniquete comercial disponible.",
+   "cita": "Si la hemorragia sucede en una extremidad y no consigue controlarla con presión manual directa, aplique un torniquete comercial si dispone de él:"
   }
  ],
  "33": [
@@ -2151,11 +2151,11 @@
    "opciones": [
     "La Valoración de la Escena",
     "La Evaluación Inicial",
-    "La Exploración Continua"
+    "La Reevaluación"
    ],
    "correcta": 2,
-   "explicacion": "La Primaria incluye Valoración de la Escena, Evaluación Inicial y Revisión Rápida o Exploración Enfocada; la Exploración Continua es otra parte.",
-   "cita": "La EVALUACIÓN PRIMARIA incluye a su vez:\n- La Valoración de la Escena.\n- La Evaluación Inicial."
+   "explicacion": "La Evaluación Primaria incluye la Valoración de la Escena, la Evaluación Inicial y la Revisión Rápida de Trauma o la Exploración Enfocada. La Reevaluación es otra de las tres partes de la Evaluación ITLS, la que repite un examen abreviado para detectar cambios; la a) y la b) sí forman parte de la Primaria.",
+   "cita": "La Evaluación Primaria de ITLS incluye:\n- Valoración de la Escena.\n- Evaluación Inicial\n- Revisión Rápida de Trauma o la Exploración Enfocada dependiendo del caso."
   },
   {
    "id": "C079-0044",
@@ -2168,7 +2168,7 @@
    ],
    "correcta": 1,
    "explicacion": "El riesgo de contaminación en trauma viene de dos cosas: las hemorragias frecuentes y la necesidad habitual de manejar la vía aérea en condiciones adversas. La a) y la c) son actuaciones de la atención al trauma, pero no las que se señalan como fuente de esa exposición.",
-   "cita": "sino que requieren con frecuencia manejo de la vía aérea en condiciones adversas."
+   "cita": "Los pacientes de trauma no sólo presentan a menudo hemorragias, sino que requieren con frecuencia un manejo de la vía aérea bajo condiciones adversas."
   },
   {
    "id": "C079-0075",
@@ -2181,7 +2181,7 @@
    ],
    "correcta": 2,
    "explicacion": "La RME va primero: en quien la necesite se aplica antes de moverlo, sea cual sea la movilización, para no provocar lesiones secundarias. La a) y la b) la retrasan a cuando ya se ha movido al paciente.",
-   "cita": "En los pacientes que requieran RME deberá realizarse ÉSTA ANTES DE CUALQUIER MOVILIZACIÓN."
+   "cita": "En los pacientes que requieran una RME deberá realizarse ésta antes de cualquier movilización."
   },
   {
    "id": "C079-0013",
@@ -2194,20 +2194,20 @@
    ],
    "correcta": 0,
    "explicacion": "La herida por arma de fuego en el muslo es el ejemplo típico de mecanismo focalizado y peligroso con lesión aislada: Evaluación Inicial y luego exploración dirigida a la zona. La b) añade una Revisión Rápida completa que aquí no es necesaria, y la c) se salta la Evaluación Inicial, que está presente en todas las vías.",
-   "cita": "B) MECANISMO FOCALIZADO Y PELIGROSO que sugiera lesión aislada (herida de arma de fuego en el muslo, herida por arma blanca en el tórax):\n→ Evaluación Inicial y EXPLORACIÓN ENFOCADA dirigida a la zona de la lesión."
+   "cita": "Si existe un mecanismo de lesión focalizado y peligroso que sugiera una lesión aislada (herida de arma de fuego en el muslo, herida por arma blanca en el tórax, etc.) se realizará una Evaluación Inicial y una Exploración Enfocada dirigida a la zona de la lesión"
   },
   {
    "id": "C079-0053",
    "nodo": "33.2",
-   "pregunta": "El elemento que determina la vía que seguirá toda la Evaluación Primaria es:",
+   "pregunta": "Según el mecanismo de lesión, las víctimas por mecanismo generalizado requieren:",
    "opciones": [
-    "El número total de víctimas",
-    "El mecanismo de lesión",
-    "El nivel de consciencia"
+    "Una Exploración Enfocada limitada al área afectada",
+    "Una Revisión Rápida de Trauma",
+    "Solo la Evaluación Inicial"
    ],
    "correcta": 1,
-   "explicacion": "El mecanismo de lesión es lo que decide la vía de la Evaluación Primaria: generalizado, focalizado o sin amenaza vital. La a), el número de víctimas, condiciona recursos y triaje, y la c), el nivel de consciencia, es un apartado de la Evaluación Inicial.",
-   "cita": "El mecanismo de lesión es el elemento que determina la vía que seguirá toda la Evaluación Primaria"
+   "explicacion": "El mecanismo generalizado, como el accidente de vehículo de motor o la precipitación, obliga a una Revisión Rápida de Trauma, mientras que el focalizado puede necesitar solo un examen limitado al área afectada. La a) es esa Exploración Enfocada propia del focalizado, y la c) se queda corta: la Evaluación Inicial se hace siempre y no sustituye a la revisión.",
+   "cita": "Las víctimas por mecanismo de lesión generalizado requieren una Revisión Rápida de Trauma, mientras que las víctimas con mecanismos focalizados pueden necesitar simplemente un examen limitado al área afectada, lo que se denomina Exploración Enfocada."
   }
  ],
  "34": [
@@ -2264,17 +2264,17 @@
    "cita": "VELOCIDAD (v): la rapidez con la que la onda se traslada. Se mide en METROS POR SEGUNDO."
   },
   {
-   "id": "C080-0287",
-   "nodo": "34.6",
-   "pregunta": "En IPSIGE, la opción «Cambio personal» (personal distinto a la vuelta) solo se puede activar en vehículos:",
+   "id": "C080-0144",
+   "nodo": "34.4",
+   "pregunta": "La gestión de grupos de los Teltronic MDT-400 / DT-410 admite:",
    "opciones": [
-    "Ya llegados al parque",
-    "De vuelta o en el siniestro (colores amarillo y verde)",
-    "Avisados o de camino (colores naranja y rojo)"
+    "1.050 grupos.",
+    "1.005 grupos.",
+    "1.500 grupos."
    ],
-   "correcta": 1,
-   "explicacion": "En cuanto el vehículo llega al parque, el personal queda liberado del servicio y ya no se puede modificar.",
-   "cita": "Sólo se puede activar esta opción en los vehículos que están de vuelta o en el siniestro (colores amarillo y verde)"
+   "correcta": 0,
+   "explicacion": "Los Teltronic MDT-400 / DT-410 gestionan 1.050 grupos, para TMO, DMO o ambos. La b) y la c) juegan con los mismos dígitos reordenados (1.005 y 1.500), que no corresponden a ningún valor previsto.",
+   "cita": "GESTIÓN DE GRUPOS: 1.050 GRUPOS, para TMO, DMO o ambos, con escaneo de grupos y entrada tardía."
   }
  ],
  "35": [
