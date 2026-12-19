@@ -13,6 +13,7 @@ export const FUENTES = {
   ficha: "https://www.zaragoza.es/oferta/ofertaDetalle.jsp?id=2107",
   bases: "https://www.zaragoza.es/cont/paginas/oferta/archivos/bases/bases2107.pdf",
   rectificacion: "https://www.zaragoza.es/oferta/verAnuncio.jsp?idAnuncio=17451",
+  rectificacion2: "https://www.zaragoza.es/oferta/verAnuncio.jsp?idAnuncio=17884",
   instancias: "https://www.zaragoza.es/oferta/verAnuncio.jsp?idAnuncio=17316",
   basesGenerales: "https://www.zaragoza.es/cont/paginas/oferta/archivos/bases-textorefundido/bases_turno_libre.pdf",
 };

@@ -196,15 +196,16 @@ export default async function Landing() {
             <p style={kicker(K.amarillo)}>Segunda prueba del primer ejercicio</p>
             <h2 id="h-call" style={titulo(34, 48)}>El callejero, también gratis</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
-              {[[CALLES.length, "calles del Anexo III con entrada y salida"], [POLIGONOS.length, "polígonos industriales"], [CALLEJERO, "preguntas de callejero"], ["50 / 30′", "simulacro: preguntas y minutos"]].map(([v, t]) => (
+              {[[CALLES.length, "calles para practicar"], [POLIGONOS.length, "polígonos industriales"], [CALLEJERO, "preguntas de callejero"], ["50 / 30′", "simulacro: preguntas y minutos"]].map(([v, t]) => (
                 <div key={t} style={{ border: "1px solid #3A4048", borderRadius: 6, padding: "14px 16px" }}>
                   <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 36 }}>{v}</div>
                   <div style={{ fontSize: 14, color: "#C9CED4" }}>{t}</div>
                 </div>
               ))}
             </div>
+            <p style={{ margin: 0, fontSize: 15, color: "#C9CED4", maxWidth: 720 }}>El Anexo III cambió el 1 de diciembre de 2026 y estamos rehaciendo el callejero con la lista nueva, la malla básica y los sentidos de circulación oficiales.</p>
             <Recorridos recorridos={datos.recorridos} />
-            <a href="/callejero" style={{ fontWeight: 700, color: K.amarillo }}>Ver las {CALLES.length} calles y cómo es la prueba →</a>
+            <a href="/callejero" style={{ fontWeight: 700, color: K.amarillo }}>Cómo es la prueba y qué ha cambiado →</a>
           </div>
         </section>
 

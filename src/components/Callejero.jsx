@@ -130,8 +130,8 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
           Estamos <span style={{ color: C.red }}>mejorando el callejero</span>
         </div>
         <div style={{ fontSize: 14, color: C.inkSoft, marginTop: 4 }}>
-          De momento puedes aprender el Anexo III: la entrada y la salida de cada calle, cómo se unen unas con otras y dónde está cada polígono.
-          Pronto llegarán las rutas a parques de bomberos, hospitales y otros puntos clave, y después los recorridos con sentidos de circulación.
+          El 1 de diciembre de 2026 cambió el Anexo III: ahora es una lista de unas 400 vías, sin entrada ni salida. Lo estamos rehaciendo con el anexo nuevo,
+          la malla básica, los sentidos de circulación oficiales y el tipo de preguntas del último examen. Mientras tanto, estas preguntas del anexo anterior te ayudan a situar las calles, pero ya no son el formato del examen.
         </div>
       </section>
       <Card>

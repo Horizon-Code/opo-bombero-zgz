@@ -6,7 +6,7 @@ import intros from "../data/temas-intro.json";
 import muestras from "../data/muestras.json";
 
 // Fecha de la última modificación real de las páginas de tema (para el sitemap)
-export const ACTUALIZADO_TEMAS = "2026-11-29";
+export const ACTUALIZADO_TEMAS = "2026-12-19";
 
 const CORTO = {
   1: "la-constitucion",
@@ -164,9 +164,9 @@ const FUENTES_TEMA = {
   29: [MANUALES, ESCUELA],
   30: [MANUALES, ESCUELA],
   31: [N.cte, MANUALES, ESCUELA],
-  32: [doc("Guías de la American Heart Association (AHA) 2020: soporte vital básico")],
-  33: [doc("International Trauma Life Support (ITLS), 3.ª edición en español")],
-  34: [ESCUELA, doc("Manual del programa de gestión de servicios IPSIGE")],
+  32: [doc("Guías del European Resuscitation Council (ERC), última versión en español: soporte vital básico y primeros auxilios"), ESCUELA],
+  33: [doc("International Trauma Life Support (ITLS), última versión en español"), ESCUELA],
+  34: [ESCUELA],
   35: [N.cte],
   36: [N.pemuz],
   37: [N.voluntarios],
