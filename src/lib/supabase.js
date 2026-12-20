@@ -150,13 +150,17 @@ export const guardarProgreso = async (filas, userId) => {
   if (error) console.error("guardarProgreso:", error);
 };
 
-/* ---------- progreso del callejero (migración 7) ---------- */
+/* ---------- progreso del callejero (migración 7; en_simulacros, migración 14) ---------- */
+// Solo las preguntas del banco actual (ids «CJ-…»). El progreso del callejero anterior se queda en la tabla sin usarse.
+let sinEnSimulacros = false; // la migración 14 aún no está aplicada
 export const getProgresoCallejero = async () => {
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
+    const campos = `pregunta_id,vistas,aciertos,ultimo_resultado,ultima_fecha${sinEnSimulacros ? "" : ",en_simulacros"}`;
     const { data, error } = await supabase.from("progreso_callejero")
-      .select("pregunta_id,vistas,aciertos,ultimo_resultado,ultima_fecha")
+      .select(campos).like("pregunta_id", "CJ-%")
       .order("pregunta_id").range(desde, desde + 999);
+    if (error && !sinEnSimulacros && /en_simulacros|column/i.test(error.message || "")) { sinEnSimulacros = true; desde -= 1000; continue; }
     if (error) { console.error("getProgresoCallejero:", error); break; }
     filas.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -165,8 +169,21 @@ export const getProgresoCallejero = async () => {
 };
 export const guardarProgresoCallejero = async (filas, userId) => {
   if (!filas.length) return;
-  const { error } = await supabase.from("progreso_callejero").upsert(filas.map((f) => ({ ...f, user_id: userId })));
+  const quitar = (f) => { const { en_simulacros, ...resto } = f; return resto; };
+  const enviar = (fs) => supabase.from("progreso_callejero").upsert(fs.map((f) => ({ ...(sinEnSimulacros ? quitar(f) : f), user_id: userId })));
+  let { error } = await enviar(filas);
+  if (error && !sinEnSimulacros && /en_simulacros|column|schema cache/i.test(error.message || "")) {
+    sinEnSimulacros = true;
+    ({ error } = await enviar(filas));
+  }
   if (error) console.error("guardarProgresoCallejero:", error);
+};
+// Preguntas del callejero con avisos pendientes de 2 o más usuarios (migración 14): no salen hasta revisarlas.
+// Sin la migración, no se retira ninguna.
+export const getCallejeroRetiradas = async () => {
+  const { data, error } = await supabase.rpc("callejero_retiradas");
+  if (error) { console.warn("callejero_retiradas:", error.message); return []; }
+  return data || [];
 };
 
 /* ---------- plan de pruebas físicas (migración 10) ---------- */

@@ -18,7 +18,7 @@ export const ACTUALIZADO = {
   "/convocatoria-2026": "2026-12-19",
   "/temario": "2026-12-19",
   "/examen": "2026-11-13",
-  "/callejero": "2026-12-19",
+  "/callejero": "2026-12-20",
   "/pruebas-fisicas": "2026-11-13",
   "/requisitos": "2026-11-13",
 };

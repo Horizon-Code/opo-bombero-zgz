@@ -1,0 +1,136 @@
+{
+ "version": "2026-12-20c",
+ "banco": "/datos/callejero-banco.54db97cdf3.json",
+ "estudio": "/datos/callejero-estudio.fdee8f91d7.json",
+ "total": 2391,
+ "porTipo": {
+  "ubicacion": 1160,
+  "disposicion": 708,
+  "trayecto": 523
+ },
+ "porSubtipo": {
+  "ubicacion:direccion_de_punto": 38,
+  "ubicacion:distrito_de_punto": 11,
+  "ubicacion:distrito_de_via": 327,
+  "ubicacion:orientacion_relativa": 64,
+  "ubicacion:poligono_barrio": 7,
+  "ubicacion:poligono_distrito": 10,
+  "ubicacion:poligono_mas_cercano": 35,
+  "ubicacion:poligono_situacion": 14,
+  "ubicacion:via_en_distrito": 107,
+  "ubicacion:via_mas_proxima_a_punto": 52,
+  "ubicacion:via_mas_proxima_a_via": 495,
+  "disposicion:cruza_con": 72,
+  "disposicion:desemboca_en": 129,
+  "disposicion:empieza_o_acaba": 119,
+  "disposicion:interseccion": 165,
+  "disposicion:malla_basica": 59,
+  "disposicion:no_cruza": 21,
+  "disposicion:paralela": 87,
+  "disposicion:perpendicular": 17,
+  "disposicion:sentido": 39,
+  "trayecto:calle_intermedia": 291,
+  "trayecto:recorrido_posible": 232
+ },
+ "anexo": {
+  "vias": 407,
+  "poligonos": 31
+ },
+ "capas": {
+  "equipamientos": {
+   "capa": "API de equipamientos de zaragoza.es (fichas de parques, juntas, hospitales y puntos singulares)",
+   "fecha": "consultada el 19/12/2026"
+  },
+  "vias": {
+   "capa": "urbanismo:Vias (callejero oficial)",
+   "fecha": "consultado el 19/12/2026 (ficha del catálogo 22: actualización instantánea)"
+  },
+  "distritos": {
+   "capa": "urbanismo:Distritos_Municipales",
+   "fecha": "consultado el 19/12/2026"
+  },
+  "poligonos_pg": {
+   "capa": "urbanismo:Vias, vías de tipo «Polígono» (PG)",
+   "fecha": "consultado el 19/12/2026"
+  },
+  "anexo": {
+   "capa": "Anexo III de las bases (rectificación)",
+   "fecha": "BOPZ nº 277, 01/12/2026"
+  },
+  "anexo_anterior": {
+   "capa": "Anexo III anterior (situación de los polígonos)",
+   "fecha": "BOPZ nº 170, 27/07/2026"
+  },
+  "malla": {
+   "capa": "Ordenanza de Movilidad Urbana, IT-MOV-03, apartado 5 «Listado de vías de la malla básica»",
+   "fecha": "BOPZ nº 192, 21/08/2024"
+  },
+  "jerarquia": {
+   "capa": "idezar_base:JERARQUIA_VIARIA (sentidos y tipo de vía)",
+   "fecha": "ficha del catálogo 3 actualizada el 22/04/2025; cobertura hasta el 31/08/2024"
+  },
+  "grafo": {
+   "capa": "red dirigida de la fase 1 (urbanismo:Vias + idezar_base:JERARQUIA_VIARIA)",
+   "fecha": "sentidos: ficha 22/04/2025, cobertura hasta 31/08/2024; callejero 19/12/2026"
+  },
+  "osm": {
+   "capa": "OpenStreetMap: calzadas separadas, nodos, sentidos y prohibiciones de giro (solo para comprobar y vetar; © colaboradores de OpenStreetMap, ODbL)",
+   "fecha": "descarga del 20/12/2026 (base 2026-12-20T10:53:02Z)"
+  }
+ },
+ "ejemplos": [
+  {
+   "id": "CJ-UBI-000615",
+   "tipo": "ubicacion",
+   "subtipo": "via_mas_proxima_a_punto",
+   "pregunta": "¿Qué vial se encuentra más próximo a la Junta Municipal de Distrito de Almozara?",
+   "opciones": [
+    "Avenida Pablo Gargallo",
+    "Avenida la Almozara",
+    "Calle Lago"
+   ],
+   "correcta": 0,
+   "explicacion": "Pregunta P15 del examen del 29/03/2025 (misma respuesta que la plantilla definitiva). Desde el punto de la ficha oficial, la Avenida Pablo Gargallo está a 55 m; la Calle Lago, a 315 m, y la Avenida la Almozara, a 242 m.",
+   "capas": [
+    "vias",
+    "distritos",
+    "equipamientos"
+   ]
+  },
+  {
+   "id": "CJ-DIS-000648",
+   "tipo": "disposicion",
+   "subtipo": "no_cruza",
+   "pregunta": "¿Cuál de los siguientes viales no cruza la Avenida Francisco de Goya?",
+   "opciones": [
+    "Calle Arzobispo Domenech",
+    "Calle Cortes de Aragón",
+    "Calle Santa Teresa de Jesús"
+   ],
+   "correcta": 2,
+   "explicacion": "La Calle Cortes de Aragón y la Calle Arzobispo Domenech cruzan la Avenida Francisco de Goya en el callejero oficial; la Calle Santa Teresa de Jesús no la toca (queda a 139 m).",
+   "capas": [
+    "vias"
+   ]
+  },
+  {
+   "id": "CJ-TRA-000005",
+   "tipo": "trayecto",
+   "subtipo": "calle_intermedia",
+   "pregunta": "Si tenemos que ir desde el Parque de Bomberos nº 1 a la Calle Felisa Galé, con un vehículo a motor, llevando a cabo un recorrido lógico, sin rodeos y respetando las normas de circulación, ¿por qué calle de las siguientes sería más posible circular?",
+   "opciones": [
+    "Calle Valle de Gistaín",
+    "Plaza Belén",
+    "Calle Marqués de la Cadena"
+   ],
+   "correcta": 2,
+   "explicacion": "La ruta más corta respetando los sentidos oficiales (1,6 km) pasa por la Calle Marqués de la Cadena. Pasar por la Calle Valle de Gistaín o por la Plaza Belén supondría al menos un 25 % más de recorrido.",
+   "capas": [
+    "grafo",
+    "jerarquia",
+    "vias",
+    "equipamientos"
+   ]
+  }
+ ]
+}

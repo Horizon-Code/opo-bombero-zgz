@@ -6,11 +6,11 @@ import { Cabecera, Pie } from "../components/Publica";
 import Camiseta from "../components/Camiseta";
 import { SITE } from "../lib/site";
 import { TEMAS, miles } from "../lib/temario";
-import { todasLasPreguntas, CALLES, POLIGONOS } from "../lib/callejero";
+import callejero from "../data/callejero-resumen.json";
 import datos from "../data/landing.json";
 import AsiEstudias from "../components/landing/AsiEstudias";
 import Demo from "../components/landing/Demo";
-import Recorridos from "../components/landing/Recorridos";
+import EjemplosCallejero from "../components/landing/EjemplosCallejero";
 import ExploradorTemario from "../components/landing/ExploradorTemario";
 import { K, DISPLAY, titulo, kicker, btnRojo } from "../components/landing/estilos";
 
@@ -26,7 +26,7 @@ const temas = TEMAS.map((t) => ({
   ej: datos.ejemplos[t.n] || null,
 }));
 const TOTAL = miles(estructura.total);
-const N_CALLEJERO = todasLasPreguntas(() => 0.5).length;
+const N_CALLEJERO = callejero.total;
 const CALLEJERO = miles(N_CALLEJERO);
 const TODAS = miles(estructura.total + N_CALLEJERO);
 
@@ -34,7 +34,7 @@ const FAQ = [
   ["¿Cuánto cuesta?", "Nada. Todo es gratis, también el callejero y los simulacros. Solo necesitas una cuenta de Google para guardar tu avance."],
   ["¿Las preguntas están hechas con inteligencia artificial?", "Sí, y lo contamos. La IA nos permite cubrir los 40 temas enteros, pero cada pregunta está atada a una frase concreta de la norma o del manual, que ves al corregir. Si algo no cuadra, lo señalas con un botón y lo revisamos."],
   ["¿De dónde salen las preguntas?", "Del temario oficial: las leyes y normas que cita el Anexo I de la convocatoria, los temas de la Escuela de Bomberos de Zaragoza y los manuales técnicos de referencia. Cada pregunta lleva la frase exacta del texto en la que se basa."],
-  ["¿Entra el callejero?", `Sí. Las ${CALLES.length} calles del Anexo III con su entrada y su salida y los ${POLIGONOS.length} polígonos industriales: ${CALLEJERO} preguntas y un simulacro de 50 preguntas en 30 minutos.`],
+  ["¿Entra el callejero?", `Sí, con el Anexo III rectificado el 1 de diciembre de 2026: las ${callejero.anexo.vias} vías, los ${callejero.anexo.poligonos} polígonos, la malla básica y los puntos de referencia. ${CALLEJERO} preguntas de ubicación, disposición y trayecto, y un simulacro de 50 + 5 preguntas en 30 minutos con el reparto del examen de 2025.`],
   ["¿Cómo es el examen tipo test?", "Preguntas con tres opciones y una sola correcta. Cada acierto suma 0,10, cada fallo resta 0,025 y las preguntas en blanco no puntúan. El simulacro de la aplicación reproduce ese formato con 100 preguntas en 75 minutos, como en las convocatorias de 2019 y 2022."],
   ["¿Cuántos temas tiene la oposición de bombero de Zaragoza?", "40 temas: 8 de legislación (Parte I) y 32 técnicos (Parte II), según el Anexo I de la convocatoria publicada en el BOPZ núm. 170, de 27 de julio de 2026."],
   ["¿Es una web oficial?", "No. Es un proyecto independiente, sin relación con el Ayuntamiento de Zaragoza. Las bases y las fechas oficiales se publican en el Boletín Oficial de la Provincia de Zaragoza y en la sede electrónica del Ayuntamiento."],
@@ -158,7 +158,7 @@ export default async function Landing() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={fila}><div style={filaP}>1. ¿Puedo ver una pregunta antes de registrarme o pagar?</div><div style={filaR}>{aqui} sí, arriba tienes una, y otra, y otra.</div></div>
                 <div style={fila}><div style={filaP}>2. ¿Cada pregunta dice de qué frase oficial sale?</div><div style={filaR}>{aqui} sí, las {TOTAL}. La ves al corregir. En el examen no puntúa lo que alguien recuerda: puntúa lo que dice la norma.</div></div>
-                <div style={fila}><div style={filaP}>3. ¿Está hecho sobre las bases de 2026?</div><div style={filaR}>{aqui} sí. Los 40 temas del Anexo I y el callejero del Anexo III del BOPZ núm. 170, de 27 de julio de 2026.</div></div>
+                <div style={fila}><div style={filaP}>3. ¿Está hecho sobre las bases de 2026?</div><div style={filaR}>{aqui} sí. Los 40 temas del Anexo I y el callejero del Anexo III, con la rectificación del 1 de diciembre de 2026.</div></div>
                 <div style={fila}><div style={filaP}>4. ¿Qué pasa cuando encuentro un error?</div><div style={filaR}>{aqui} lo señalas con un botón, también en el callejero. Lo revisamos, se corrige para todos, te avisamos y queda en el registro de correcciones, con fecha.</div></div>
                 <div style={fila}><div style={filaP}>5. ¿Lo han medido con un examen de verdad?</div><div style={filaR}>{aqui} sí. De las 100 preguntas del examen oficial de 2022, 99 se pueden preparar con este banco. La que falta trata de un tema que ya no entra en 2026.</div></div>
               </div>
@@ -196,15 +196,15 @@ export default async function Landing() {
             <p style={kicker(K.amarillo)}>Segunda prueba del primer ejercicio</p>
             <h2 id="h-call" style={titulo(34, 48)}>El callejero, también gratis</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
-              {[[CALLES.length, "calles para practicar"], [POLIGONOS.length, "polígonos industriales"], [CALLEJERO, "preguntas de callejero"], ["50 / 30′", "simulacro: preguntas y minutos"]].map(([v, t]) => (
+              {[[callejero.anexo.vias, "vías del Anexo III"], [callejero.anexo.poligonos, "polígonos industriales"], [CALLEJERO, "preguntas de callejero"], ["50 / 30′", "simulacro: preguntas y minutos"]].map(([v, t]) => (
                 <div key={t} style={{ border: "1px solid #3A4048", borderRadius: 6, padding: "14px 16px" }}>
                   <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 36 }}>{v}</div>
                   <div style={{ fontSize: 14, color: "#C9CED4" }}>{t}</div>
                 </div>
               ))}
             </div>
-            <p style={{ margin: 0, fontSize: 15, color: "#C9CED4", maxWidth: 720 }}>El Anexo III cambió el 1 de diciembre de 2026 y estamos rehaciendo el callejero con la lista nueva, la malla básica y los sentidos de circulación oficiales.</p>
-            <Recorridos recorridos={datos.recorridos} />
+            <p style={{ margin: 0, fontSize: 15, color: "#C9CED4", maxWidth: 760 }}>Con el Anexo III rectificado el 1 de diciembre de 2026, la malla básica de la Ordenanza de Movilidad y los sentidos de circulación de la capa municipal. Preguntas de ubicación, disposición y trayecto como las del examen de 2025, cada una con su explicación, y una ficha de estudio por vía. Origen de los datos: Ayuntamiento de Zaragoza (2024).</p>
+            <EjemplosCallejero ejemplos={callejero.ejemplos} total={CALLEJERO} />
             <a href="/callejero" style={{ fontWeight: 700, color: K.amarillo }}>Cómo es la prueba y qué ha cambiado →</a>
           </div>
         </section>

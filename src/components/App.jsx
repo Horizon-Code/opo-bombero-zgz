@@ -11,6 +11,7 @@ import {
   getProgreso, getMisAvisos, getProgresoCallejero,
 } from "../lib/supabase";
 import { Callejero } from "./Callejero";
+import { progresoDelBanco } from "../lib/callejero";
 import { AvisosResueltos } from "./Avisos";
 import { Temario, useEstadoTemas } from "./Temario";
 import { Insignia, Marca } from "./Insignia";
@@ -81,7 +82,7 @@ export default function App() {
         setResultados(r); setMarcas(m); setProgreso(pg);
         setReady(true);
         getMisAvisos().then((a) => { if (!cancelado) setAvisos(a); }); // no bloquea la carga si falla
-        getProgresoCallejero().then((p) => { if (!cancelado) setProgresoCallejero(p); });
+        getProgresoCallejero().then((p) => { if (!cancelado) setProgresoCallejero(progresoDelBanco(p)); });
       } catch (e) {
         console.error("Carga inicial:", e);
         if (!cancelado) setErrorCarga(true);

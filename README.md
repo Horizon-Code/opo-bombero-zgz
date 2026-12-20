@@ -30,6 +30,17 @@ Sin IA ni API de pago: el temario es fijo y las preguntas salen del corpus (`cor
 - Modo **práctica** (corrige cada pregunta con explicación y la frase del temario) o **examen** (corrige al final, 45 s por pregunta, se puede dejar en blanco).
 - **Simulacro oficial**: 20 preguntas de la Parte I y 80 de la Parte II repartidas entre los 40 temas, 75 minutos, +0,10 / −0,025 / 0.
 
+### Callejero (segunda prueba del primer ejercicio)
+Banco fijo de preguntas sobre el Anexo III vigente (rectificación del BOPZ nº 277, de 1/12/2026), la malla básica de la OMU 2024 y los puntos de referencia de la base 9.4.C, en tres tipos como el examen del 29/03/2025: ubicación, disposición y trayecto. Lógica en `src/lib/callejero.js` (funciones puras, con tests) y pantalla en `src/components/Callejero.jsx`.
+- **Simulacro**: 50 + 5 de reserva en 30 minutos con el reparto de 2025 (25 ubicación —24 + el hueco de «otro»—, 17 disposición, 8 trayecto; reserva 2 + 2 + 1), nota sobre 5 (+0,10 / −0,025), apto con 2,5. La reserva no puntúa. No repite preguntas entre simulacros hasta agotar las de su tipo (`progreso_callejero.en_simulacros`).
+- **Práctica** por tipo y subtipo, **repaso de falladas** y **fichas de estudio** por vía, punto y polígono (solo relaciones sin duda).
+- **Retirada automática**: una pregunta con avisos abiertos de 2 o más usuarios deja de salir hasta resolverlos (`callejero_retiradas()`, migración 14).
+- Los datos no van en el paquete: `public/datos/callejero-banco.<huella>.json` y `callejero-estudio.<huella>.json` se descargan al abrir la pestaña y se guardan en caché para siempre (la huella cambia si cambia el contenido). Se regeneran con:
+```bash
+node scripts/generar-callejero.mjs <banco.json> <carpeta fase 1> <carpeta investigación>
+```
+  Añadir preguntas (p. ej. más trayectos) es solo volver a ejecutarlo con el banco nuevo: los ids son estables y el progreso se conserva.
+
 ### El Panel: saber si vas al ritmo
 Motor en `src/lib/juego.js` (funciones puras, con tests) y pantalla en `src/components/Juego.jsx`. Tablas: migración 11.
 - **Liebre**: el alumno pone una fecha objetivo y la app le dice cuántos días va por delante o por detrás, y cuándo acabaría a su ritmo.
@@ -44,7 +55,7 @@ Motor en `src/lib/juego.js` (funciones puras, con tests) y pantalla en `src/comp
 
 ### 1. Supabase
 1. Crea un proyecto en https://supabase.com (el plan gratuito sirve).
-2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_13.sql` (si ya tenías la app, solo las que te falten).
+2. SQL Editor → ejecuta, en orden, `supabase/schema.sql` y de `migracion_2.sql` a `migracion_14.sql` (si ya tenías la app, solo las que te falten).
 3. Project Settings → API: copia la **URL**, la **anon key** y la **service role key** (esta última solo para cargar el banco, nunca en Vercel ni en git).
 
 ### 2. Login con Google

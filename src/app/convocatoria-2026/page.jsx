@@ -34,7 +34,7 @@ export default function Convocatoria() {
         <strong>El plazo para apuntarse ya ha terminado</strong> (fue del 15 de septiembre al 5 de octubre de 2026). A fecha de esta página, el Ayuntamiento todavía no ha publicado la lista provisional de personas admitidas y excluidas. Es el siguiente paso, y lo actualizaremos aquí en cuanto salga.
       </p>
       <p style={aviso}>
-        <strong>Ojo: el 1 de diciembre de 2026 se rectificaron los anexos I y III</strong> (BOPZ núm. 277). El tema 32 pasa a las guías del ERC (ya no las de la AHA de 2020), el tema 33 a la última versión de ITLS, el tema 34 deja fuera el manual de IPSIGE y el callejero del Anexo III cambia: ahora es una lista de vías sin entrada ni salida. Nuestras preguntas de los temas ya siguen el temario nuevo, y el <a href="/callejero">callejero</a> lo estamos rehaciendo con el anexo nuevo.
+        <strong>Ojo: el 1 de diciembre de 2026 se rectificaron los anexos I y III</strong> (BOPZ núm. 277). El tema 32 pasa a las guías del ERC (ya no las de la AHA de 2020), el tema 33 a la última versión de ITLS, el tema 34 deja fuera el manual de IPSIGE y el callejero del Anexo III cambia: ahora es una lista de vías sin entrada ni salida. Nuestras preguntas de los temas ya siguen el temario nuevo, y el <a href="/callejero">callejero</a> ya está hecho con el anexo nuevo.
       </p>
 
       <h2>La convocatoria en cifras</h2>

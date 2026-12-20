@@ -1,383 +1,273 @@
-// Callejero de la prueba de conocimiento del Municipio (Anexo III de las bases de 2026).
-// Las preguntas no se guardan en ningún sitio: se generan en el momento a partir de la tabla
-// oficial CALLE / ENTRADA / SALIDA y de la lista de polígonos, con 3 opciones como el examen.
-import datos from "../data/callejero.json";
+// Callejero: segunda prueba del primer ejercicio (base 9.4.C). Banco fijo de preguntas sobre el Anexo III
+// vigente (rectificación del BOPZ nº 277, de 1/12/2026), la malla básica y los puntos de referencia.
+// Funciones puras (sin React ni Supabase) para poder probarlas con `npm test`. Los datos no van en el
+// paquete: se descargan al abrir la pestaña (ver cargarBanco y src/lib/callejeroDatos.js).
 
-export const CALLES = datos.calles;        // [{ id, calle, entrada, salida }]
-export const POLIGONOS = datos.poligonos;  // [{ id, nombre, situacion }]
-export const FUENTE = datos.fuente;
-export const NO_TIENE = "NO TIENE";
-
-// El Anexo usa el formato de nomenclátor («MINA, LA», «SERVET, MIGUEL»). Para leer y preguntar se usa
-// el nombre natural («La Mina», «Miguel Servet»), con las abreviaturas desarrolladas (ver datos.nombres).
-const NOMBRES = datos.nombres || {};
-export const txt = (s) => NOMBRES[s] || s;
-// dentro de una frase: «la calle del Tercer Milenio», «entrada por de las Damas» → en minúscula
-const f = (s) => txt(s).replace(/^(De|Del) /, (m) => m.toLowerCase());
-// en mitad de una frase: «en la calle de las Damas» (en vez de «en De las Damas»); G, al empezar una frase
-const g = (s) => (/^(De|Del) /.test(txt(s)) ? `la calle ${f(s)}` : txt(s));
-const G = (s) => { const t = g(s); return t.charAt(0).toUpperCase() + t.slice(1); };
-
-// Comparar nombres sin acentos, mayúsculas ni signos («ATARÉS, JOSÉ» = «ATARÉS JOSÉ»)
-export const norm = (s) =>
-  String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9Ñ]+/g, " ").trim();
-
-const barajar = (a, rnd = Math.random) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
-// clave de comparación: el nombre natural normalizado (así «ATARÉS JOSÉ» y «ATARÉS, JOSÉ» son la misma calle)
-const cacheClave = new Map();
-const clave = (s) => { let k = cacheClave.get(s); if (k === undefined) { k = norm(txt(s)); cacheClave.set(s, k); } return k; };
-const unicos = (arr) => { const vistos = new Set(); return arr.filter((x) => { const k = clave(x); if (!k || vistos.has(k)) return false; vistos.add(k); return true; }); };
-
-// ---- índices ----
-const filasPorCalle = new Map(); // nombre normalizado → filas (hay calles con dos tramos, p. ej. MAYOR o HISPANIDAD)
-for (const c of CALLES) { const k = clave(c.calle); if (!filasPorCalle.has(k)) filasPorCalle.set(k, []); filasPorCalle.get(k).push(c); }
-
-// Grafo «está cerca de»: cada calle con su entrada y su salida. Los distractores salen de los
-// vecinos (misma zona de la ciudad), que es lo que hace dudar de verdad; si no hay bastantes, del total.
-const vecinos = new Map();
-const unir = (a, b) => {
-  if (!a || !b || a === NO_TIENE || b === NO_TIENE) return;
-  const ka = clave(a), kb = clave(b);
-  if (ka === kb) return;
-  if (!vecinos.has(ka)) vecinos.set(ka, new Map());
-  if (!vecinos.has(kb)) vecinos.set(kb, new Map());
-  vecinos.get(ka).set(kb, b); vecinos.get(kb).set(ka, a);
+/* ---------------- formato de la prueba (base 9.4.C y examen del 29/03/2025) ---------------- */
+export const PRUEBA = {
+  preguntas: 50, reserva: 5, minutos: 30,
+  acierto: 0.1, fallo: 0.025, maximo: 5, minimo: 2.5,
 };
-for (const c of CALLES) { unir(c.calle, c.entrada); unir(c.calle, c.salida); unir(c.entrada, c.salida); }
-const TODOS_LOS_NOMBRES = unicos(CALLES.flatMap((c) => [c.calle, c.entrada, c.salida]).filter((x) => x !== NO_TIENE));
-
-const cacheCercanos = new Map();
-function cercanos(nombre, profundidad = 2) {
-  const ck = `${profundidad}|${nombre}`;
-  if (cacheCercanos.has(ck)) return cacheCercanos.get(ck);
-  const inicio = clave(nombre), vistos = new Set([inicio]), out = [];
-  let frontera = [inicio];
-  for (let d = 0; d < profundidad; d++) {
-    const sig = [];
-    for (const k of frontera) for (const [kv, v] of vecinos.get(k) || []) if (!vistos.has(kv)) { vistos.add(kv); out.push(v); sig.push(kv); }
-    frontera = sig;
-  }
-  cacheCercanos.set(ck, out);
-  return out;
-}
-
-// Dos opciones incorrectas que no sean ninguna respuesta válida, preferiblemente de la zona
-function distractores(validas, cerca, pool, rnd) {
-  const prohibidas = new Set(validas.map(clave));
-  const ok = (x) => x && x !== NO_TIENE && !prohibidas.has(clave(x));
-  const elegidas = unicos(barajar(cerca.filter(ok), rnd)).slice(0, 2);
-  if (elegidas.length < 2) {
-    const ya = new Set(elegidas.map(clave));
-    elegidas.push(...unicos(barajar(pool.filter((x) => ok(x) && !ya.has(clave(x))), rnd)).slice(0, 2 - elegidas.length));
-  }
-  return elegidas;
-}
-
-function montar({ id, item, tipo, enunciado, correcta, malas, explicacion, rnd }) {
-  if (malas.length < 2) return null;
-  const opciones = barajar([correcta, ...malas], rnd).map(txt);
-  return { id, item, tipo, pregunta: enunciado, opciones, correcta: opciones.indexOf(txt(correcta)), explicacion, tema: "Callejero", etiqueta: ETIQUETA[tipo] };
-}
-
-const ETIQUETA = {
-  entrada: "Callejero · Entrada de la calle",
-  salida: "Callejero · Salida de la calle",
-  tramo: "Callejero · Qué calle va de… a…",
-  poligono: "Polígonos industriales · Situación",
-  poligono_inv: "Polígonos industriales · Cuál está ahí",
-  conecta: "Callejero · Calles que dan a…",
-  intrusa: "Callejero · La que no encaja",
-  cadena: "Callejero · Encadenar calles",
-  enlace: "Callejero · Unir calles",
-  ruta: "Callejero · Ruta entre calles",
+// Reparto del examen de 2025: 24 ubicación, 17 disposición, 8 trayecto y 1 «otro» (código de carretera).
+// El banco no tiene «otro»: ese hueco lo cubre una de ubicación. Reserva: 2 + 2 + 1.
+export const REPARTO = { ubicacion: 25, disposicion: 17, trayecto: 8 };
+export const REPARTO_RESERVA = { ubicacion: 2, disposicion: 2, trayecto: 1 };
+export const TIPOS = ["ubicacion", "disposicion", "trayecto"];
+export const NOMBRE_TIPO = { ubicacion: "Ubicación", disposicion: "Disposición", trayecto: "Trayecto" };
+export const NOMBRE_SUBTIPO = {
+  direccion_de_punto: "Dirección de un punto de referencia",
+  distrito_de_punto: "Distrito de un punto de referencia",
+  distrito_de_via: "Distrito de una vía",
+  via_en_distrito: "Qué vía está en un distrito",
+  via_mas_proxima_a_punto: "Vía más próxima a un punto",
+  via_mas_proxima_a_via: "Vía más próxima a otra vía",
+  orientacion_relativa: "Qué está más al norte, sur, este u oeste",
+  poligono_mas_cercano: "Polígono más cercano a un punto",
+  poligono_situacion: "Situación de un polígono",
+  poligono_distrito: "Distrito de un polígono",
+  poligono_barrio: "Barrio rural de un polígono",
+  cruza_con: "Con qué vía se cruza",
+  no_cruza: "Qué vía no se cruza",
+  interseccion: "Con qué vía forma intersección",
+  desemboca_en: "Dónde desemboca",
+  empieza_o_acaba: "Qué vía empieza o acaba en otra",
+  paralela: "Vías paralelas",
+  perpendicular: "Vías perpendiculares",
+  malla_basica: "Malla básica",
+  sentido: "Sentido de circulación",
+  calle_intermedia: "Por qué calle pasar",
+  recorrido_posible: "Recorrido posible sin contravenir las normas",
 };
-const explicaCalle = (c) => `Anexo III: calle ${f(c.calle)} — entrada por ${g(c.entrada)}${c.salida === NO_TIENE ? ", sin salida" : ` y salida por ${g(c.salida)}`}. En el Anexo aparece como «${c.calle}».`;
+export const nombreSubtipo = (s) => NOMBRE_SUBTIPO[s] || s.replace(/_/g, " ");
 
-// ---- generadores por tipo (cada uno devuelve null si la pregunta saldría ambigua) ----
-const GEN = {
-  entrada(c, rnd) {
-    const validas = filasPorCalle.get(clave(c.calle)).map((f) => f.entrada); // si la calle tiene dos tramos, ninguna entrada suya puede ser distractor
-    if (validas.some((v) => clave(v) === clave(c.calle))) return null;       // «MAYOR entra por MAYOR»: no se pregunta
-    return montar({
-      id: `entrada:${c.id}`, item: c.id, tipo: "entrada", rnd,
-      enunciado: `¿Cuál es la entrada de la calle ${f(c.calle)}?`,
-      correcta: c.entrada, malas: distractores([...validas, c.calle, c.salida], cercanos(c.calle), TODOS_LOS_NOMBRES, rnd),
-      explicacion: explicaCalle(c),
-    });
-  },
-  salida(c, rnd) {
-    if (c.salida === NO_TIENE) return null;
-    const validas = filasPorCalle.get(clave(c.calle)).map((f) => f.salida);
-    if (validas.some((v) => clave(v) === clave(c.calle))) return null;
-    return montar({
-      id: `salida:${c.id}`, item: c.id, tipo: "salida", rnd,
-      enunciado: `¿Cuál es la salida de la calle ${f(c.calle)}?`,
-      correcta: c.salida, malas: distractores([...validas, c.calle, c.entrada], cercanos(c.calle), TODOS_LOS_NOMBRES, rnd),
-      explicacion: explicaCalle(c),
-    });
-  },
-  tramo(c, rnd) {
-    if (c.salida === NO_TIENE || clave(c.entrada) === clave(c.salida)) return null;
-    // todas las calles que van entre esas dos (en cualquier sentido) son válidas: ninguna puede ser distractor
-    const validas = CALLES.filter((x) => {
-      const e = clave(x.entrada), s = clave(x.salida), a = clave(c.entrada), b = clave(c.salida);
-      return (e === a && s === b) || (e === b && s === a);
-    }).map((x) => x.calle);
-    if (unicos(validas).length > 1) return null; // dos calles distintas unen lo mismo: pregunta ambigua
-    const cerca = [...cercanos(c.entrada, 1), ...cercanos(c.salida, 1)].filter((x) => filasPorCalle.has(clave(x)));
-    return montar({
-      id: `tramo:${c.id}`, item: c.id, tipo: "tramo", rnd,
-      enunciado: `¿Qué calle tiene la entrada por ${g(c.entrada)} y la salida por ${g(c.salida)}?`,
-      correcta: c.calle, malas: distractores([...validas, c.entrada, c.salida], cerca, CALLES.map((x) => x.calle), rnd),
-      explicacion: explicaCalle(c),
-    });
-  },
-  poligono(p, rnd) {
-    const otras = POLIGONOS.map((x) => x.situacionTxt);
-    // mismo tipo de vía primero (otra carretera y km), para que no se adivine por la forma
-    const via = (t) => norm(t).split(" ")[0];
-    const cerca = otras.filter((t) => via(t) === via(p.situacionTxt));
-    return montar({
-      id: `poligono:${p.id}`, item: p.id, tipo: "poligono", rnd,
-      enunciado: `¿Dónde está el ${p.nombreTxt}?`,
-      correcta: p.situacionTxt, malas: distractores([p.situacionTxt], cerca, otras, rnd),
-      explicacion: `Anexo III: ${p.nombreTxt} — ${p.situacionTxt}. En el Anexo aparece como «${p.nombre}».`,
-    });
-  },
-  poligono_inv(p, rnd) {
-    // varios polígonos comparten situación (Malpica por calles, Empresarium e Insider…): ninguno de ellos puede ser distractor
-    const mismos = POLIGONOS.filter((x) => norm(x.situacionTxt) === norm(p.situacionTxt)).map((x) => x.nombreTxt);
-    const base = (t) => norm(t).replace(/^(POLIGONO|PARQUE)( INDUSTRIAL| EMPRESARIAL| TECNOLOGICO)? /, "").split(" ")[0]; // Malpica, Europa, Ruiseñores…: tampoco otra calle o fase del mismo
-    const libres = POLIGONOS.filter((x) => !mismos.some((m) => base(m) === base(x.nombreTxt)));
-    const via = (x) => norm(x.situacionTxt).split(" ")[0];
-    const cerca = libres.filter((x) => via(x) === via(p)).map((x) => x.nombreTxt); // otros de la misma carretera o tipo de vía
-    return montar({
-      id: `poligono_inv:${p.id}`, item: p.id, tipo: "poligono_inv", rnd,
-      enunciado: `¿Qué polígono está en ${p.situacionTxt}?`,
-      correcta: p.nombreTxt, malas: distractores(mismos, cerca, libres.map((x) => x.nombreTxt), rnd),
-      explicacion: `Anexo III: ${p.nombreTxt} — ${p.situacionTxt}. En el Anexo aparece como «${p.nombre}».`,
-    });
-  },
-};
+// Los ids del banco nuevo empiezan por «CJ-» (CJ-UBI-000001…). El progreso del callejero anterior
+// (ids «entrada:c012», «ruta:…») sigue en la tabla, pero ya no se usa.
+export const esIdBanco = (id) => typeof id === "string" && /^CJ-[A-Z][A-Z0-9]*-\d+$/.test(id); // CJ-UBI-…, CJ-TRY2-…
+export const PREFIJO_AVISO = "callejero:";
 
-// ---- relaciones entre calles (para conectar, encadenar y unir) ----
-// «x toca y» = en la tabla, la entrada o la salida de x es y. Solo sabemos dónde EMPIEZA y ACABA cada calle,
-// no sus cruces intermedios ni los sentidos de circulación: las rutas son de extremo a extremo.
-const toca = (fila, y) => clave(fila.entrada) === clave(y) || clave(fila.salida) === clave(y);
-const filas = (x) => filasPorCalle.get(clave(x)) || [];
-const enTabla = (x) => filasPorCalle.has(clave(x));
-const unidas = (x, y) => clave(x) !== clave(y) && (filas(x).some((r) => toca(r, y)) || filas(y).some((r) => toca(r, x)));
-function relacion(x, y) { // texto para la explicación
-  const r = filas(x).find((r) => toca(r, y));
-  if (r) return `${g(x)} tiene su ${clave(r.entrada) === clave(y) ? "entrada" : "salida"} en ${g(y)}`;
-  const r2 = filas(y).find((r) => toca(r, x));
-  return `${g(y)} tiene su ${clave(r2.entrada) === clave(x) ? "entrada" : "salida"} en ${g(x)}`;
-}
-const NOMBRES_TABLA = unicos(CALLES.map((c) => c.calle));
-const vecinasEnTabla = new Map(NOMBRES_TABLA.map((x) => [clave(x), NOMBRES_TABLA.filter((y) => unidas(x, y))]));
-const vecinas = (x) => vecinasEnTabla.get(clave(x)) || [];
+/* ---------------- carga de datos ---------------- */
+export const ORIGEN = "Origen de los datos: Ayuntamiento de Zaragoza (2024)";
+export const AVISO_SENTIDOS = "Los sentidos de circulación son los de la capa municipal de jerarquía viaria actualizada el 22/04/2025 (datos hasta el 31/08/2024): pueden haber cambiado desde entonces. En el examen valen los del Servicio de Movilidad en la fecha de la prueba.";
 
-// Calles a las que llegan muchas otras (Hispanidad, Madrid, Coso…): las que más se preguntan
-const llegan = new Map();
-for (const c of CALLES) for (const e of [c.entrada, c.salida]) {
-  if (e === NO_TIENE || clave(e) === clave(c.calle)) continue;
-  if (!llegan.has(clave(e))) llegan.set(clave(e), { nombre: e, calles: [] });
-  const l = llegan.get(clave(e)).calles;
-  if (!l.some((x) => clave(x) === clave(c.calle))) l.push(c.calle);
-}
-const HUBS = [...llegan.values()].filter((h) => h.calles.length >= 3).sort((a, b) => b.calles.length - a.calles.length);
-// Calles cerca de un hub que NO empiezan ni acaban en él (ni son sus propios extremos)
-const cacheNoLlegan = new Map();
-function noLlegan(h) {
-  if (cacheNoLlegan.has(h.nombre)) return cacheNoLlegan.get(h.nombre);
-  const prohibidas = new Set([clave(h.nombre), ...h.calles.map(clave), ...filas(h.nombre).flatMap((r) => [clave(r.entrada), clave(r.salida)])]);
-  const ok = (x) => enTabla(x) && !prohibidas.has(clave(x)) && !filas(x).some((r) => toca(r, h.nombre));
-  const cerca = unicos(h.calles.flatMap((x) => vecinas(x))).filter(ok);
-  const res = cerca.length >= 2 ? cerca : unicos([...cerca, ...NOMBRES_TABLA.filter(ok)]);
-  cacheNoLlegan.set(h.nombre, res);
-  return res;
-}
-const slug = (s) => clave(s).toLowerCase().replace(/ /g, "-").slice(0, 24);
-
-const GEN_REL = {
-  // ¿Cuál de estas calles empieza o termina en H?  (una pregunta por cada calle que llega al hub)
-  conecta(h, rnd) {
-    return h.calles.map((x) => montar({
-      id: `conecta:${slug(h.nombre)}:${slug(x)}`, item: `h-${slug(h.nombre)}`, tipo: "conecta", rnd,
-      enunciado: `¿Cuál de estas calles tiene su entrada o su salida en ${g(h.nombre)}?`,
-      correcta: x, malas: barajar(noLlegan(h), rnd).slice(0, 2),
-      explicacion: `Según el Anexo III, ${relacion(x, h.nombre)}. Las otras dos no empiezan ni acaban en ${g(h.nombre)}.`,
-    })).filter(Boolean).map((q) => ({ ...q, meta: { hub: h.nombre } }));
-  },
-  // ¿Cuál NO llega a H?
-  intrusa(h, rnd) {
-    const [a, b] = barajar(h.calles, rnd);
-    const [x] = barajar(noLlegan(h), rnd);
-    if (!x || !b) return [];
-    const q = montar({
-      id: `intrusa:${slug(h.nombre)}`, item: `h-${slug(h.nombre)}`, tipo: "intrusa", rnd,
-      enunciado: `¿Cuál de estas calles NO tiene ni su entrada ni su salida en ${g(h.nombre)}?`,
-      correcta: x, malas: [a, b],
-      explicacion: `${G(a)} y ${g(b)} sí: ${relacion(a, h.nombre)}; ${relacion(b, h.nombre)}. ${G(x)} no empieza ni acaba en ${g(h.nombre)}.`,
-    });
-    return q ? [{ ...q, meta: { hub: h.nombre } }] : [];
-  },
-};
-
-// Encadenar: sales de A por su salida, que es la calle B; sigues por B hasta su salida. ¿Dónde llegas?
-function cadena(a, rnd) {
-  if (a.salida === NO_TIENE || filas(a.calle).length > 1) return null;
-  const fb = filas(a.salida);
-  if (fb.length !== 1) return null;                     // B tiene que estar en la tabla y ser un solo tramo
-  const b = fb[0];
-  if (b.salida === NO_TIENE || [a.calle, b.calle].some((x) => clave(x) === clave(b.salida))) return null;
-  const cerca = unicos([b.entrada, ...cercanos(b.salida, 1), ...cercanos(b.calle, 1)]);
-  return montar({
-    id: `cadena:${a.id}`, item: a.id, tipo: "cadena", rnd,
-    enunciado: `Recorres ${g(a.calle)} hasta su salida, que da a ${g(b.calle)}. Sigues por ${g(b.calle)} hasta su salida. ¿A qué calle llegas?`,
-    correcta: b.salida, malas: distractores([b.salida, a.calle, b.calle], cerca, TODOS_LOS_NOMBRES, rnd),
-    explicacion: `Anexo III: ${g(a.calle)} tiene la salida en ${g(b.calle)}, y ${g(b.calle)} va de ${g(b.entrada)} a ${g(b.salida)}.`,
-  });
-}
-
-// Unir: dos calles que no se tocan y una tercera que las enlaza (A — B — D)
-function enlaces() {
-  const out = [];
-  for (const a of NOMBRES_TABLA) {
-    const va = vecinas(a);
-    const dist2 = unicos(va.flatMap((b) => vecinas(b))).filter((d) => clave(d) !== clave(a) && !unidas(a, d));
-    if (!dist2.length) continue;
-    const d = dist2.sort((x, y) => clave(x).localeCompare(clave(y)))[0]; // destino fijo para que el id sea estable
-    const puentes = va.filter((b) => unidas(b, d));
-    out.push({ a, d, puentes });
-  }
-  return out;
-}
-const ENLACES = enlaces();
-function enlace({ a, d, puentes }, rnd) {
-  const b = barajar(puentes, rnd)[0];
-  const cerca = unicos([...vecinas(a), ...vecinas(d), ...cercanos(a, 2)]).filter(enTabla);
-  // incorrectas: calles que NO tocan a la vez A y D (si tocan una, mejor: hacen dudar)
-  const malas = distractores([...puentes, a, d], cerca, NOMBRES_TABLA, rnd).filter((x) => !(unidas(a, x) && unidas(x, d)));
-  const q = montar({
-    id: `enlace:${slug(a)}:${slug(d)}`, item: `e-${slug(a)}`, tipo: "enlace", rnd,
-    enunciado: `${G(a)} y ${g(d)} no se tocan. ¿Qué calle las une?`,
-    correcta: b, malas,
-    explicacion: `Según el Anexo III: ${relacion(a, b)}, y ${relacion(b, d)}.`,
-  });
-  return q && { ...q, meta: { a, d } };
-}
-// Ruta de 4 calles: A → B → C → D. Las incorrectas se rompen en algún tramo.
-const flecha = (xs) => xs.map(txt).join(" → ");
-const valida = (xs) => xs.every((x, i) => i === 0 || unidas(xs[i - 1], x));
-function rutas() {
-  const out = [];
-  for (const a of NOMBRES_TABLA) {
-    // BFS hasta distancia 3
-    const prev = new Map([[clave(a), null]]), nivel = new Map([[clave(a), 0]]), cola = [a];
-    while (cola.length) {
-      const x = cola.shift();
-      if (nivel.get(clave(x)) === 3) continue;
-      for (const y of vecinas(x)) if (!prev.has(clave(y))) { prev.set(clave(y), x); nivel.set(clave(y), nivel.get(clave(x)) + 1); cola.push(y); }
-    }
-    const d3 = NOMBRES_TABLA.filter((y) => nivel.get(clave(y)) === 3).sort((x, y) => clave(x).localeCompare(clave(y)));
-    if (!d3.length) continue;
-    const d = d3[0], camino = [d];
-    while (prev.get(clave(camino[0]))) camino.unshift(prev.get(clave(camino[0])));
-    out.push(camino); // [A, B, C, D]
-  }
-  return out;
-}
-const RUTAS = rutas();
-function ruta(camino, rnd) {
-  const [a, b, c, d] = camino;
-  const cerca = unicos([...vecinas(b), ...vecinas(c), ...cercanos(b, 1), ...cercanos(c, 1)]).filter(enTabla);
-  const rotas = [];
-  for (const x of barajar(cerca, rnd)) {
-    if (rotas.length >= 2) break;
-    for (const cand of barajar([[a, x, c, d], [a, b, x, d]], rnd)) {
-      if (new Set(cand.map(clave)).size < 4 || valida(cand)) continue;   // tiene que romperse en algún tramo
-      if (rotas.some((r) => flecha(r) === flecha(cand))) continue;
-      rotas.push(cand); break;
-    }
-  }
-  if (rotas.length < 2) return null;
-  const roto = (xs) => { const i = xs.findIndex((x, k) => k > 0 && !unidas(xs[k - 1], x)); return `${g(xs[i - 1])} y ${g(xs[i])} no se tocan`; };
-  const opciones = barajar([camino, ...rotas], rnd);
+// Pregunta del fichero (campos cortos) → pregunta de la app (la que entienden Quiz y los avisos)
+export function aPregunta(r, capas = {}) {
+  const fuentes = (r.f || []).map((k) => capas[k]).filter(Boolean);
+  const sentidos = (r.f || []).includes("jerarquia") || (r.f || []).includes("grafo");
   return {
-    id: `ruta:${slug(a)}:${slug(d)}`, item: `r-${slug(a)}`, tipo: "ruta",
-    pregunta: `¿Qué secuencia de calles lleva de ${g(a)} a ${g(d)}, pasando de una a otra por sus extremos?`,
-    opciones: opciones.map(flecha), correcta: opciones.indexOf(camino),
-    explicacion: `Según el Anexo III: ${relacion(a, b)}; ${relacion(b, c)}; ${relacion(c, d)}. En las otras, ${rotas.map(roto).join("; en la otra, ")}.`,
-    tema: "Callejero", etiqueta: ETIQUETA.ruta,
+    id: r.id, tipo: r.t, subtipo: r.s, pregunta: r.p, opciones: r.o, correcta: r.c, explicacion: r.e,
+    entidades: r.en || [], examen2025: r.x || null,
+    tema: "Callejero", etiqueta: `Callejero · ${NOMBRE_TIPO[r.t] || r.t} · ${nombreSubtipo(r.s)}`,
+    origen: `${ORIGEN}: ${fuentes.map((c) => `${c.capa} (${c.fecha})`).join("; ")}.${sentidos ? " Sentidos de 2024-2025: pueden haber cambiado." : ""}`,
   };
 }
 
-export const TIPOS_CALLE = ["entrada", "salida", "tramo"];
-export const TIPOS_RELACION = ["conecta", "intrusa", "cadena", "enlace", "ruta"];
-export const TIPOS_POLIGONO = ["poligono", "poligono_inv"];
-export const itemPorId = Object.fromEntries([...CALLES, ...POLIGONOS].map((x) => [x.id, x]));
+export function prepararBanco(json) {
+  if (!json || !Array.isArray(json.preguntas)) throw new Error("El fichero del callejero no tiene preguntas");
+  const preguntas = json.preguntas.map((r) => aPregunta(r, json.capas));
+  return { version: json.version, preguntas, porId: Object.fromEntries(preguntas.map((q) => [q.id, q])) };
+}
 
-// Todas las preguntas posibles (para validar y para las estadísticas)
-export function todasLasPreguntas(rnd = Math.random, tipos = null) {
-  const quiero = (t) => !tipos || tipos.includes(t);
-  const out = [];
-  for (const c of CALLES) for (const t of TIPOS_CALLE) if (quiero(t)) { const q = GEN[t](c, rnd); if (q) out.push(q); }
-  for (const p of POLIGONOS) for (const t of TIPOS_POLIGONO) if (quiero(t)) { const q = GEN[t](p, rnd); if (q) out.push(q); }
-  for (const h of HUBS) {
-    if (quiero("conecta")) out.push(...GEN_REL.conecta(h, rnd));
-    if (quiero("intrusa")) out.push(...GEN_REL.intrusa(h, rnd));
+// Descarga el banco una sola vez por sesión (el fichero lleva su huella en el nombre: la caché del navegador lo guarda)
+const cache = new Map();
+export function cargarBanco(url, fetchImpl = globalThis.fetch) {
+  if (!cache.has(url)) {
+    const p = fetchImpl(url)
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status} al cargar ${url}`); return r.json(); })
+      .then(prepararBanco);
+    p.catch(() => cache.delete(url)); // si falla, el siguiente intento vuelve a pedirlo
+    cache.set(url, p);
   }
-  if (quiero("cadena")) for (const c of CALLES) { const q = cadena(c, rnd); if (q) out.push(q); }
-  if (quiero("enlace")) for (const e of ENLACES) { const q = enlace(e, rnd); if (q) out.push(q); }
-  if (quiero("ruta")) for (const r of RUTAS) { const q = ruta(r, rnd); if (q) out.push(q); }
+  return cache.get(url);
+}
+export function cargarJson(url, fetchImpl = globalThis.fetch) {
+  if (!cache.has(url)) {
+    const p = fetchImpl(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status} al cargar ${url}`); return r.json(); });
+    p.catch(() => cache.delete(url));
+    cache.set(url, p);
+  }
+  return cache.get(url);
+}
+
+/* ---------------- retirada automática por avisos ---------------- */
+export const UMBRAL_RETIRADA = 2; // avisos pendientes de usuarios distintos
+// Lo mismo que hace la función callejero_retiradas() de la migración 14, para los tests y por si se
+// necesita calcular a partir de las filas: { pregunta_id, user_id, estado }
+export function retiradasDeAvisos(filas, umbral = UMBRAL_RETIRADA) {
+  const usuarios = new Map();
+  for (const a of filas || []) {
+    if (typeof a.pregunta_id !== "string" || !a.pregunta_id.startsWith(PREFIJO_AVISO)) continue;
+    if (a.estado !== "pendiente" && a.estado !== "revisada") continue;
+    const id = a.pregunta_id.slice(PREFIJO_AVISO.length);
+    if (!usuarios.has(id)) usuarios.set(id, new Set());
+    usuarios.get(id).add(a.user_id);
+  }
+  return new Set([...usuarios].filter(([, u]) => u.size >= umbral).map(([id]) => id));
+}
+// Respuesta de la RPC (lista de ids, con o sin prefijo; o filas { id }) → Set de ids del banco
+export function idsRetirados(respuesta) {
+  const out = new Set();
+  for (const x of respuesta || []) {
+    const id = typeof x === "string" ? x : x?.id ?? x?.callejero_retiradas ?? x?.pregunta_id;
+    if (typeof id === "string") out.add(id.startsWith(PREFIJO_AVISO) ? id.slice(PREFIJO_AVISO.length) : id);
+  }
+  return out;
+}
+export const visibles = (preguntas, retiradas = new Set()) => preguntas.filter((q) => !retiradas.has(q.id));
+
+/* ---------------- azar reproducible ---------------- */
+export function azar(semilla = Date.now()) { // mulberry32
+  let a = semilla >>> 0;
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export const barajar = (arr, rnd = Math.random) => { const x = [...arr]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+
+// Dos preguntas «se pisan» si comparten 2 o más vías o puntos (p. ej. tres preguntas con las mismas
+// tres calles): en el mismo test, una daría pistas de la otra.
+const sePisan = (a, b) => { let n = 0; const s = new Set(a.entidades); for (const e of b.entidades) if (s.has(e) && ++n >= 2) return true; return false; };
+
+/* ---------------- simulacro ---------------- */
+// usos: { [id]: nº de simulacros en que ya salió }. Se eligen primero las que han salido menos veces:
+// ninguna se repite entre simulacros hasta que se agotan las de su tipo, y entonces empieza otra vuelta.
+function elegirDeTipo(pool, n, usos, rnd, ya) {
+  const porNivel = new Map();
+  for (const q of barajar(pool, rnd)) { const k = usos[q.id] || 0; if (!porNivel.has(k)) porNivel.set(k, []); porNivel.get(k).push(q); }
+  const out = [];
+  for (const k of [...porNivel.keys()].sort((a, b) => a - b)) {
+    const nivel = porNivel.get(k);
+    for (const evitar of [true, false]) { // primero sin pisarse; si no llegan, aunque se pisen (antes que repetir)
+      for (const q of nivel) {
+        if (out.length >= n) return out;
+        if (out.includes(q) || (evitar && [...ya, ...out].some((x) => sePisan(x, q)))) continue;
+        out.push(q);
+      }
+    }
+  }
   return out;
 }
 
-// ---- progreso: por pregunta (id «tipo:item») ----
+export function elegirSimulacro({ preguntas, usos = {}, retiradas = new Set(), rnd = Math.random, reparto = REPARTO, reserva = REPARTO_RESERVA }) {
+  const disp = visibles(preguntas, retiradas);
+  const titulares = [], reservas = [];
+  for (const t of TIPOS) {
+    const pool = disp.filter((q) => q.tipo === t);
+    const quiero = (reparto[t] || 0) + (reserva[t] || 0);
+    const elegidas = elegirDeTipo(pool, quiero, usos, rnd, [...titulares, ...reservas]);
+    if (elegidas.length < quiero) throw new Error(`No hay bastantes preguntas de ${NOMBRE_TIPO[t]} para el simulacro (${elegidas.length} de ${quiero})`);
+    titulares.push(...elegidas.slice(0, reparto[t] || 0));
+    reservas.push(...elegidas.slice(reparto[t] || 0));
+  }
+  return [
+    ...barajar(titulares, rnd).map((q) => ({ ...q, reserva: false })),
+    ...barajar(reservas, rnd).map((q, i) => ({ ...q, reserva: true, etiqueta: `Reserva R${i + 1} · ${NOMBRE_TIPO[q.tipo]} · ${nombreSubtipo(q.subtipo)}` })),
+  ];
+}
+export const sumarUsos = (usos, preguntas) => { const u = { ...usos }; for (const q of preguntas) u[q.id] = (u[q.id] || 0) + 1; return u; };
+
+// Nota sobre 5 según la base 9.4.C: +0,10 por acierto, −0,025 por fallo, en blanco 0. Mínimo 2,5.
+export function notaPrueba(aciertos, fallos) {
+  const bruta = aciertos * PRUEBA.acierto - fallos * PRUEBA.fallo;
+  const nota = Math.max(0, Math.round(bruta * 1000) / 1000);
+  return { nota, apto: nota >= PRUEBA.minimo };
+}
+// Corrige un simulacro: las de reserva no puntúan (en el examen solo sustituyen a las que anule el tribunal)
+export function corregirSimulacro(preguntas, respuestas) {
+  const cuenta = () => ({ aciertos: 0, fallos: 0, blancos: 0, total: 0 });
+  const titular = cuenta(), reserva = cuenta(), porTipo = Object.fromEntries(TIPOS.map((t) => [t, cuenta()]));
+  preguntas.forEach((q, i) => {
+    const r = respuestas[i];
+    const k = r == null ? "blancos" : r === q.correcta ? "aciertos" : "fallos";
+    const c = q.reserva ? reserva : titular;
+    c[k]++; c.total++;
+    if (!q.reserva) { porTipo[q.tipo][k]++; porTipo[q.tipo].total++; }
+  });
+  return { ...titular, ...notaPrueba(titular.aciertos, titular.fallos), porTipo, reserva };
+}
+
+/* ---------------- práctica y repaso ---------------- */
 // progreso: { [id]: { vistas, aciertos, ultimo_resultado, ultima_fecha } }
+export const CRITERIOS = [
+  ["inteligente", "Inteligente (falladas y no vistas primero)"],
+  ["nuevas", "Solo no vistas"],
+  ["falladas", "Solo falladas"],
+  ["azar", "Al azar"],
+];
 function peso(p, criterio) {
   if (criterio === "azar") return 1;
   if (!p || !p.vistas) return criterio === "falladas" ? 0 : 4;
   if (p.ultimo_resultado === false) return criterio === "nuevas" ? 0 : 6;
-  if (criterio !== "inteligente") return 0;
-  return p.aciertos < p.vistas ? 2 : 1;
+  if (criterio === "inteligente") return p.aciertos < p.vistas ? 2 : 1;
+  return 0; // nuevas, falladas y pendientes: las que ya tienes bien no salen
 }
-
-// Elige n preguntas de los tipos pedidos, sin repetir calle o polígono en el mismo test
-export function elegirPreguntas({ n = 20, tipos = [...TIPOS_CALLE, ...TIPOS_RELACION, ...TIPOS_POLIGONO], criterio = "inteligente", progreso = {} }) {
-  const candidatas = todasLasPreguntas(Math.random, tipos);
-  const puntuadas = candidatas
+// Con «todos los tipos», la práctica sigue el reparto del examen (25/17/8 de cada 50) aunque el banco tenga otra proporción.
+export function repartoPractica(n, reparto = REPARTO) {
+  const total = Object.values(reparto).reduce((a, b) => a + b, 0);
+  const cuenta = Object.fromEntries(Object.entries(reparto).map(([t, k]) => [t, Math.floor((n * k) / total)]));
+  let resto = n - Object.values(cuenta).reduce((a, b) => a + b, 0);
+  for (const t of Object.keys(reparto).sort((a, b) => ((n * reparto[b]) / total % 1) - ((n * reparto[a]) / total % 1))) { if (resto-- <= 0) break; cuenta[t]++; }
+  return cuenta;
+}
+export function elegirPractica(opciones) {
+  const { tipo = null, subtipo = null, n = 20, rnd = Math.random } = opciones;
+  if (tipo || subtipo) return elegirPracticaDe(opciones);
+  const cuenta = repartoPractica(n);
+  let out = [];
+  for (const t of TIPOS) out = out.concat(elegirPracticaDe({ ...opciones, tipo: t, n: cuenta[t] }));
+  if (out.length < n) { // si un tipo no da para su parte, se completa con los demás
+    const ya = new Set(out.map((q) => q.id));
+    out = out.concat(elegirPracticaDe({ ...opciones, n: n - out.length, preguntas: opciones.preguntas.filter((q) => !ya.has(q.id)) }));
+  }
+  return barajar(out, rnd);
+}
+function elegirPracticaDe({ preguntas, tipo = null, subtipo = null, n = 20, criterio = "inteligente", progreso = {}, retiradas = new Set(), rnd = Math.random }) {
+  const pool = visibles(preguntas, retiradas).filter((q) => (!tipo || q.tipo === tipo) && (!subtipo || q.subtipo === subtipo));
+  const orden = pool
     .map((q) => ({ q, w: peso(progreso[q.id], criterio) }))
     .filter((x) => x.w > 0)
-    .map((x) => ({ q: x.q, k: Math.pow(Math.random(), 1 / x.w) }))
-    .sort((a, b) => b.k - a.k);
-  const items = new Set(), out = [];
-  for (const { q } of puntuadas) {
+    .map((x) => ({ q: x.q, k: Math.pow(rnd(), 1 / x.w) }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.q);
+  const out = [];
+  for (const evitar of [true, false]) for (const q of orden) {
     if (out.length >= n) break;
-    if (items.has(q.item)) continue;
-    items.add(q.item); out.push(q);
+    if (out.includes(q) || (evitar && out.some((x) => sePisan(x, q)))) continue;
+    out.push(q);
   }
-  return barajar(out);
+  return barajar(out, rnd);
+}
+export const falladas = (preguntas, progreso, retiradas = new Set()) =>
+  visibles(preguntas, retiradas).filter((q) => progreso[q.id]?.ultimo_resultado === false);
+
+// Avance por tipo: vistas y bien (última respuesta correcta)
+export function avance(preguntas, progreso, retiradas = new Set()) {
+  const out = Object.fromEntries(TIPOS.map((t) => [t, { total: 0, vistas: 0, bien: 0, falladas: 0 }]));
+  for (const q of visibles(preguntas, retiradas)) {
+    const s = out[q.tipo]; if (!s) continue;
+    s.total++;
+    const p = progreso[q.id];
+    if (p?.vistas) { s.vistas++; if (p.ultimo_resultado) s.bien++; else s.falladas++; }
+  }
+  return out;
 }
 
-// Simulacro con el formato previsto de la prueba: 50 preguntas, 3 opciones, 30 minutos.
-// Reparto aproximado: 25 de calles, 15 de relaciones entre calles y 10 de polígonos.
-export function simulacroCallejero(progreso = {}) {
-  const calles = elegirPreguntas({ n: 25, tipos: TIPOS_CALLE, criterio: "azar", progreso });
-  const rel = elegirPreguntas({ n: 15, tipos: TIPOS_RELACION, criterio: "azar", progreso }).filter((q) => !calles.some((c) => c.item === q.item));
-  const pols = elegirPreguntas({ n: 10, tipos: TIPOS_POLIGONO, criterio: "azar", progreso });
-  return barajar([...calles, ...rel, ...pols]);
-}
+// Solo el progreso del banco actual (el del callejero anterior se queda en la tabla sin usarse)
+export const progresoDelBanco = (progreso) => Object.fromEntries(Object.entries(progreso || {}).filter(([id]) => esIdBanco(id)));
 
-// Estado de dominio: una calle está dominada si la última vez acertó todas las preguntas suyas que ha visto
-export function estadoItems(progreso) {
-  const porItem = {};
-  for (const [id, p] of Object.entries(progreso)) {
-    const item = id.split(":")[1];
-    const s = (porItem[item] ||= { vistas: 0, aciertos: 0, fallada: false });
-    s.vistas += p.vistas; s.aciertos += p.aciertos;
-    if (p.ultimo_resultado === false) s.fallada = true;
-  }
-  return porItem;
+// Filas de progreso tras contestar: [{ q, r }] → filas para progreso_callejero
+export function filasProgreso(pares, prev, fecha, { simulacro = false } = {}) {
+  return pares.map(({ q, r }) => {
+    const p = prev[q.id] || { vistas: 0, aciertos: 0, en_simulacros: 0 };
+    const ok = r === q.correcta;
+    return {
+      pregunta_id: q.id, vistas: p.vistas + 1, aciertos: p.aciertos + (ok ? 1 : 0), ultimo_resultado: ok, ultima_fecha: fecha,
+      en_simulacros: (p.en_simulacros || 0) + (simulacro ? 1 : 0),
+    };
+  });
 }
+export const usosDeProgreso = (progreso) => Object.fromEntries(Object.entries(progreso || {}).filter(([, p]) => p.en_simulacros > 0).map(([id, p]) => [id, p.en_simulacros]));
+
+/* ---------------- texto ---------------- */
+// 3,275 → «3,275»; 2,5 → «2,50» (la nota puede tener tres decimales: cada fallo resta 0,025)
+export const fmtNota = (n) => { const r = Math.round(n * 1000) / 1000; return (Math.abs(r * 100 - Math.round(r * 100)) < 1e-6 ? r.toFixed(2) : r.toFixed(3)).replace(".", ","); };
+export const fmtMiles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export const coincide = (texto, consulta) => { const q = norm(consulta).trim(); return !q || norm(texto).includes(q); };
