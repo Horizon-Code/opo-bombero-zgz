@@ -85,6 +85,10 @@ const mismoNombre = new Map(dudosos.mismo_nombre_otro_tipo.map((x) => [x.via, x.
 const polBaja = new Set(dudosos.poligonos_confianza_baja.map((x) => x.poligono));
 const puntoAviso = new Map(dudosos.puntos_con_aviso.map((x) => [x.punto, x.avisos]));
 
+// Nombres que el paso a minúsculas o las fuentes escriben mal (se corrigen en todo lo que se publica)
+const ERRATAS = [[/\bRoca I Junyent\b/g, "Roca i Junyent"]];
+const corrige = (_k, v) => (typeof v === "string" ? ERRATAS.reduce((t, [re, bien]) => t.replace(re, bien), v) : v);
+
 // «CIUDAD DEL TRANSPORTE» → «Ciudad del Transporte»
 const MENORES = new Set(["de", "del", "la", "las", "los", "el", "y", "en"]);
 const capital = (s) => String(s || "").toLowerCase().split(" ")
@@ -152,7 +156,7 @@ const estudio = {
 const dirDatos = join(RAIZ, "public", "datos");
 mkdirSync(dirDatos, { recursive: true });
 const escribirConHuella = (base, obj) => {
-  const texto = JSON.stringify(obj);
+  const texto = JSON.stringify(obj, corrige);
   const huella = createHash("sha256").update(texto).digest("hex").slice(0, 10);
   const nombre = `${base}.${huella}.json`;
   for (const f of readdirSync(dirDatos)) if (f.startsWith(`${base}.`) && f !== nombre) unlinkSync(join(dirDatos, f));
@@ -182,7 +186,7 @@ const resumen = {
   capas,
   ejemplos,
 };
-writeFileSync(join(RAIZ, "src", "data", "callejero-resumen.json"), JSON.stringify(resumen, null, 1) + "\n");
+writeFileSync(join(RAIZ, "src", "data", "callejero-resumen.json"), JSON.stringify(resumen, corrige, 1) + "\n");
 
 const viasPorN = new Map();
 for (const v of vias.filter((x) => x.en_anexo)) { const n = v.anexo[0].n; if (!viasPorN.has(n)) viasPorN.set(n, []); viasPorN.get(n).push(v); }
@@ -209,7 +213,7 @@ const anexo = {
   lista1997: vias.filter((v) => v.en_anexo && v.tambien_lista_1997).map((v) => v.nombre_con_tipo).sort((a, b) => a.localeCompare(b, "es")),
   puntos: puntos.map((p) => ({ cat: CATEGORIA[p.categoria] || p.categoria, nombre: p.nombre, direccion: p.direccion, distrito: p.distrito?.nombre || null })),
 };
-writeFileSync(join(RAIZ, "src", "data", "callejero-anexo.json"), JSON.stringify(anexo) + "\n");
+writeFileSync(join(RAIZ, "src", "data", "callejero-anexo.json"), JSON.stringify(anexo, corrige) + "\n");
 
 const kb = (b) => `${(b / 1024).toFixed(0)} KB`;
 console.log(`Banco: ${preguntas.length} preguntas (${Object.entries(resumen.porTipo).map(([k, v]) => `${k} ${v}`).join(", ")}) → public/datos/${fBanco.nombre} (${kb(fBanco.bytes)})`);
