@@ -417,6 +417,7 @@ export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir }) {
           <div style={{ background: "#F4F6F7", borderLeft: `4px solid ${elegida === q.correcta ? C.green : C.red}`, padding: "10px 12px", fontSize: 14 }}>
             <strong>{elegida === q.correcta ? "Correcta." : elegida == null ? `En blanco. Era la ${LETRAS[q.correcta]}).` : `Incorrecta. Era la ${LETRAS[q.correcta]}).`}</strong> {q.explicacion}
             {q.cita && <div style={{ marginTop: 8, fontSize: 13, color: C.inkSoft, fontStyle: "italic" }}>Temario: «{q.cita}»</div>}
+            {q.origen && <div style={{ marginTop: 8, fontSize: 12, color: C.inkSoft }}>{q.origen}</div>}
           </div>
           <button onClick={siguiente} style={{ ...btnStyle(), marginTop: 12 }}>{idx + 1 >= total ? "Ver resultado" : "Siguiente"}</button>
         </div>
@@ -458,7 +459,7 @@ export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir }) {
 }
 
 /* ============ RESULTADO ============ */
-export function Resultado({ quiz, senalar, onVolver, onRepetir, onPlan = null }) {
+export function Resultado({ quiz, senalar, onVolver, onRepetir, onPlan = null, textoVolver = "Volver al temario" }) {
   const { aciertos, fallos, blancos, nota, porTema } = quiz.resultado;
   const total = quiz.preguntas.length;
   const examen100 = total === 100;
@@ -479,7 +480,7 @@ export function Resultado({ quiz, senalar, onVolver, onRepetir, onPlan = null })
         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           {fallidas.length > 0 && <button onClick={() => onRepetir(fallidas.map(({ q }) => q.id))} style={btnStyle(C.steel)}>Repasar las {fallidas.length} falladas</button>}
           {onPlan && <button onClick={onPlan} style={btnStyle(C.ink, C.yellow)}>Volver al plan de hoy</button>}
-          <button onClick={onVolver} style={btnStyle()}>Volver al temario</button>
+          <button onClick={onVolver} style={btnStyle()}>{textoVolver}</button>
         </div>
       </Card>
 
@@ -506,6 +507,7 @@ export function Resultado({ quiz, senalar, onVolver, onRepetir, onPlan = null })
               {r != null && <div style={{ color: C.red }}>Tu respuesta: {LETRAS[r]}) {q.opciones[r]}</div>}
               <div style={{ color: C.green }}>Correcta: {LETRAS[q.correcta]}) {q.opciones[q.correcta]}</div>
               <div style={{ color: C.inkSoft, marginTop: 4 }}>{q.explicacion}</div>
+              {q.origen && <div style={{ color: C.inkSoft, marginTop: 4, fontSize: 12 }}>{q.origen}</div>}
               {senalar && <SenalarPregunta q={q} user={senalar.user} aviso={senalar.avisoPor[idAviso(q)]} onAviso={senalar.onAviso} />}
             </div>
           ))}

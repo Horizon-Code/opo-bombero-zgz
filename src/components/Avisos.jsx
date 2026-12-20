@@ -42,8 +42,8 @@ const MOTIVOS = [
 const MOTIVO_TEXTO = Object.fromEntries(MOTIVOS);
 
 const FUENTES_CALLEJERO = [
-  ["norma", "Anexo III de las bases (BOPZ 170, 27/07/2026)", "Anexo III: la calle … tiene entrada por … y salida por …"],
-  ["web_oficial", "Web oficial", "Callejero del Ayuntamiento de Zaragoza"],
+  ["norma", "Anexo III, malla básica u otra norma", "Anexo III (BOPZ 277, 1/12/2026), OMU…"],
+  ["web_oficial", "Web oficial o mapa", "Callejero del Ayuntamiento, señal de dirección prohibida en…"],
   ["otra", "Otra fuente", "Dónde lo has visto"],
 ];
 const FUENTES = [
@@ -170,7 +170,7 @@ export function SenalarPregunta({ q, revelar = true, user, aviso, onAviso }) {
           </div>
           <p style={{ fontSize: 13, margin: "6px 0 0", padding: "8px 10px", background: "#FFF6DB", border: `1px solid ${C.yellow}`, borderRadius: 4 }}>
             {cj
-              ? "No hace falta que subas nada: dinos qué pone el Anexo III para esa calle o polígono y lo comprobamos."
+              ? "No hace falta que subas nada: dinos qué has visto (una calle que no cruza, un sentido que ha cambiado…) y lo comprobamos. Si dos personas avisan de la misma pregunta, deja de salir hasta revisarla."
               : "No hace falta que subas nada: con la ley y el artículo, o el manual y la página, lo comprobamos."}
           </p>
 

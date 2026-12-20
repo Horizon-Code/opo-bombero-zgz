@@ -1,6 +1,6 @@
 import { C } from "../ui";
 import { estructura, bloquesDeTema, idsDeBloques } from "../../lib/banco";
-import { todasLasPreguntas } from "../../lib/callejero";
+import { TOTAL_CALLEJERO as TOTAL_CJ } from "../../lib/callejeroDatos";
 import * as J from "../../lib/juego";
 
 export const E = J.ESTADO;
@@ -15,7 +15,7 @@ export const fechaPista = (f, ref) => (String(f).slice(0, 4) === String(ref).sli
 export const nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
 export const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 export const fmtN = (n) => Math.round(n).toLocaleString("es-ES");
-export const TOTAL_CALLEJERO = todasLasPreguntas().length;
+export const TOTAL_CALLEJERO = TOTAL_CJ; // banco del callejero nuevo (ids «CJ-…»)
 export const pc = (x) => Math.round(x * 100);
 // La ruta: en qué orden se estudian los temas
 export const RUTA_RECOMENDADA = J.rutaCortosPrimero(estructura.temas.map((t) => ({ n: t.n, ids: idsDeBloques(bloquesDeTema(t.n)) })));
