@@ -42,7 +42,7 @@ export const nombreSubtipo = (s) => NOMBRE_SUBTIPO[s] || s.replace(/_/g, " ");
 
 // Los ids del banco nuevo empiezan por «CJ-» (CJ-UBI-000001…). El progreso del callejero anterior
 // (ids «entrada:c012», «ruta:…») sigue en la tabla, pero ya no se usa.
-export const esIdBanco = (id) => typeof id === "string" && /^CJ-(UBI|DIS|TRA)-\d+$/.test(id);
+export const esIdBanco = (id) => typeof id === "string" && /^CJ-[A-Z][A-Z0-9]*-\d+$/.test(id); // CJ-UBI-…, CJ-TRY2-…
 export const PREFIJO_AVISO = "callejero:";
 
 /* ---------------- carga de datos ---------------- */
@@ -198,7 +198,27 @@ function peso(p, criterio) {
   if (criterio === "inteligente") return p.aciertos < p.vistas ? 2 : 1;
   return 0; // nuevas, falladas y pendientes: las que ya tienes bien no salen
 }
-export function elegirPractica({ preguntas, tipo = null, subtipo = null, n = 20, criterio = "inteligente", progreso = {}, retiradas = new Set(), rnd = Math.random }) {
+// Con «todos los tipos», la práctica sigue el reparto del examen (25/17/8 de cada 50) aunque el banco tenga otra proporción.
+export function repartoPractica(n, reparto = REPARTO) {
+  const total = Object.values(reparto).reduce((a, b) => a + b, 0);
+  const cuenta = Object.fromEntries(Object.entries(reparto).map(([t, k]) => [t, Math.floor((n * k) / total)]));
+  let resto = n - Object.values(cuenta).reduce((a, b) => a + b, 0);
+  for (const t of Object.keys(reparto).sort((a, b) => ((n * reparto[b]) / total % 1) - ((n * reparto[a]) / total % 1))) { if (resto-- <= 0) break; cuenta[t]++; }
+  return cuenta;
+}
+export function elegirPractica(opciones) {
+  const { tipo = null, subtipo = null, n = 20, rnd = Math.random } = opciones;
+  if (tipo || subtipo) return elegirPracticaDe(opciones);
+  const cuenta = repartoPractica(n);
+  let out = [];
+  for (const t of TIPOS) out = out.concat(elegirPracticaDe({ ...opciones, tipo: t, n: cuenta[t] }));
+  if (out.length < n) { // si un tipo no da para su parte, se completa con los demás
+    const ya = new Set(out.map((q) => q.id));
+    out = out.concat(elegirPracticaDe({ ...opciones, n: n - out.length, preguntas: opciones.preguntas.filter((q) => !ya.has(q.id)) }));
+  }
+  return barajar(out, rnd);
+}
+function elegirPracticaDe({ preguntas, tipo = null, subtipo = null, n = 20, criterio = "inteligente", progreso = {}, retiradas = new Set(), rnd = Math.random }) {
   const pool = visibles(preguntas, retiradas).filter((q) => (!tipo || q.tipo === tipo) && (!subtipo || q.subtipo === subtipo));
   const orden = pool
     .map((q) => ({ q, w: peso(progreso[q.id], criterio) }))

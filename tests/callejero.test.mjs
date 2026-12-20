@@ -218,3 +218,21 @@ test("el progreso del callejero anterior no cuenta", () => {
   const p = progresoDelBanco({ "entrada:c012": { vistas: 3 }, "ruta:a:b": { vistas: 1 }, "CJ-UBI-000001": { vistas: 1 } });
   assert.deepEqual(Object.keys(p), ["CJ-UBI-000001"]);
 });
+
+test("ids de la segunda tanda de trayectos (CJ-TRY2-…) son del banco", () => {
+  assert.ok(esIdBanco("CJ-TRY2-000001"));
+  assert.ok(esIdBanco("CJ-UBI-000001"));
+  assert.ok(!esIdBanco("entrada:c167"));
+});
+
+test("práctica con todos los tipos: reparto del examen aunque el banco tenga más trayectos", async () => {
+  const { elegirPractica, repartoPractica } = await import("../src/lib/callejero.js");
+  assert.deepEqual(repartoPractica(50), { ubicacion: 25, disposicion: 17, trayecto: 8 });
+  assert.deepEqual(repartoPractica(20), { ubicacion: 10, disposicion: 7, trayecto: 3 });
+  const mk = (tipo, i) => ({ id: `CJ-X${tipo[0].toUpperCase()}-${i}`, tipo, subtipo: "s", entidades: [`${tipo}${i}`], opciones: ["a", "b", "c"], correcta: 0 });
+  const preguntas = [...Array(100)].map((_, i) => mk("ubicacion", i)).concat([...Array(100)].map((_, i) => mk("disposicion", i)), [...Array(300)].map((_, i) => mk("trayecto", i)));
+  const sel = elegirPractica({ preguntas, n: 20, criterio: "azar", rnd: (() => { let x = 1; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })() });
+  const c = sel.reduce((a, q) => ({ ...a, [q.tipo]: (a[q.tipo] || 0) + 1 }), {});
+  assert.equal(sel.length, 20);
+  assert.deepEqual(c, { ubicacion: 10, disposicion: 7, trayecto: 3 });
+});
