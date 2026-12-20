@@ -1,6 +1,6 @@
 {
  "version": "2026-12-20",
- "banco": "/datos/callejero-banco.30b1024277.json",
+ "banco": "/datos/callejero-banco.5c5a0d866a.json",
  "estudio": "/datos/callejero-estudio.23cf496260.json",
  "total": 2096,
  "porTipo": {
@@ -86,7 +86,7 @@
     "Calle Lago"
    ],
    "correcta": 0,
-   "explicacion": "Pregunta P15 del examen del 29/03/2025 (respuesta A en la plantilla definitiva). Desde el punto de la ficha oficial, la Avenida Pablo Gargallo está a 55 m; la Calle Lago, a 315 m, y la Avenida la Almozara, a 242 m.",
+   "explicacion": "Pregunta P15 del examen del 29/03/2025 (misma respuesta que la plantilla definitiva). Desde el punto de la ficha oficial, la Avenida Pablo Gargallo está a 55 m; la Calle Lago, a 315 m, y la Avenida la Almozara, a 242 m.",
    "capas": [
     "vias",
     "distritos",
