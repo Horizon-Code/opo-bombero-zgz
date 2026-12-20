@@ -1,12 +1,12 @@
 {
- "version": "2026-12-20",
- "banco": "/datos/callejero-banco.b53392f97c.json",
- "estudio": "/datos/callejero-estudio.45ebbfb8ef.json",
- "total": 2096,
+ "version": "2026-12-20c",
+ "banco": "/datos/callejero-banco.54db97cdf3.json",
+ "estudio": "/datos/callejero-estudio.fdee8f91d7.json",
+ "total": 2391,
  "porTipo": {
   "ubicacion": 1160,
   "disposicion": 708,
-  "trayecto": 228
+  "trayecto": 523
  },
  "porSubtipo": {
   "ubicacion:direccion_de_punto": 38,
@@ -29,8 +29,8 @@
   "disposicion:paralela": 87,
   "disposicion:perpendicular": 17,
   "disposicion:sentido": 39,
-  "trayecto:calle_intermedia": 147,
-  "trayecto:recorrido_posible": 81
+  "trayecto:calle_intermedia": 291,
+  "trayecto:recorrido_posible": 232
  },
  "anexo": {
   "vias": 407,
@@ -72,6 +72,10 @@
   "grafo": {
    "capa": "red dirigida de la fase 1 (urbanismo:Vias + idezar_base:JERARQUIA_VIARIA)",
    "fecha": "sentidos: ficha 22/04/2025, cobertura hasta 31/08/2024; callejero 19/12/2026"
+  },
+  "osm": {
+   "capa": "OpenStreetMap: calzadas separadas, nodos, sentidos y prohibiciones de giro (solo para comprobar y vetar; © colaboradores de OpenStreetMap, ODbL)",
+   "fecha": "descarga del 20/12/2026 (base 2026-12-20T10:53:02Z)"
   }
  },
  "ejemplos": [
@@ -120,7 +124,7 @@
     "Calle Marqués de la Cadena"
    ],
    "correcta": 2,
-   "explicacion": "La ruta más corta respetando los sentidos oficiales (1,4 km) pasa por la Calle Marqués de la Cadena: Calle Valle de Broto → Calle Marqués de la Cadena → Plaza W. Amadeo Mozart → Avenida Cataluña. Pasar por la Calle Valle de Gistaín o por la Plaza Belén supondría al menos un 25 % más de recorrido.",
+   "explicacion": "La ruta más corta respetando los sentidos oficiales (1,6 km) pasa por la Calle Marqués de la Cadena. Pasar por la Calle Valle de Gistaín o por la Plaza Belén supondría al menos un 25 % más de recorrido.",
    "capas": [
     "grafo",
     "jerarquia",

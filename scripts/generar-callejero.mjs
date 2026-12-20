@@ -42,13 +42,13 @@ const anexoPol = csv(join(invest, "anexo3-vigente-poligonos.csv"));
 const mallaCsv = csv(join(invest, "malla-basica.csv"));
 
 const TIPOS = ["ubicacion", "disposicion", "trayecto"];
-const PREFIJO = { ubicacion: "CJ-UBI-", disposicion: "CJ-DIS-", trayecto: "CJ-TRA-" };
+const PREFIJO = { ubicacion: ["CJ-UBI-"], disposicion: ["CJ-DIS-"], trayecto: ["CJ-TRA-", "CJ-TRY2-"] }; // CJ-TRY2: 2.ª tanda de trayectos
 
 /* ---------------- 1. banco ---------------- */
 const capas = {};
 const preguntas = banco.preguntas.map((q) => {
   if (!TIPOS.includes(q.tipo)) throw new Error(`${q.id}: tipo desconocido ${q.tipo}`);
-  if (!q.id.startsWith(PREFIJO[q.tipo])) throw new Error(`${q.id}: el id no corresponde al tipo ${q.tipo}`);
+  if (!(PREFIJO[q.tipo] || []).some((p) => q.id.startsWith(p))) throw new Error(`${q.id}: el id no corresponde al tipo ${q.tipo}`);
   if (q.id.length > 40) throw new Error(`${q.id}: id de más de 40 caracteres (no cabe en progreso_callejero)`);
   if (!Array.isArray(q.opciones) || q.opciones.length !== 3) throw new Error(`${q.id}: no tiene 3 opciones`);
   if (![0, 1, 2].includes(q.correcta)) throw new Error(`${q.id}: correcta fuera de rango`);
