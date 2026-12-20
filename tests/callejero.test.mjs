@@ -188,7 +188,8 @@ test("retirada: avisos abiertos de 2 o más usuarios distintos", () => {
 });
 
 test("una pregunta retirada no sale en simulacros, prácticas ni repasos", () => {
-  const ret = new Set(Q.filter((q) => q.tipo === "trayecto").slice(0, 200).map((q) => q.id)); // quedan 28 trayectos
+  const tray = Q.filter((q) => q.tipo === "trayecto");
+  const ret = new Set(tray.slice(0, tray.length - 28).map((q) => q.id)); // quedan 28 trayectos, sea cual sea el tamaño del banco
   for (let k = 0; k < 5; k++) {
     const s = elegirSimulacro({ preguntas: Q, retiradas: ret, rnd: azar(k) });
     assert.ok(s.every((q) => !ret.has(q.id)));
