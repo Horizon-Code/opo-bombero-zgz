@@ -321,5 +321,5 @@ test("ruta: validez y avisos", () => {
   assert.ok(!rutaValida(null));
   // en el orden oficial, el 24 va antes que el 33, que conviene hacer primero
   assert.deepEqual(avisosRuta(rutaOficial()), [{ tema: 24, antes: 33 }]);
-  assert.deepEqual(REQUISITOS[24], [21, 33]);
+  assert.deepEqual(REQUISITOS[24], [33]);
 });
