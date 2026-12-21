@@ -184,7 +184,7 @@ export function avance(creditos, pesos = null) {
 // Qué tema conviene tener hecho antes de cuál. Sale de los apartados compartidos de estructura.json
 // (comparten 80 preguntas o más, o el 10 % del tema), más dos de criterio: hidráulica antes que
 // bombas (29 → 30) y vehículos I antes que vehículos II (12 → 13).
-export const REQUISITOS = { 13: [12], 14: [17], 15: [14], 16: [14], 19: [14], 24: [21, 33], 30: [29], 38: [8], 39: [9], 40: [9] };
+export const REQUISITOS = { 13: [12], 15: [14], 16: [14], 24: [21, 33], 30: [29], 38: [8], 39: [9], 40: [9] };
 
 // Ruta recomendada: primero los temas cortos, respetando los requisitos. En cada paso elige el tema
 // disponible que menos preguntas NUEVAS pide para dominarse (las compartidas con temas ya hechos no
