@@ -4,7 +4,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { C, FONT_BODY, FONT_DISPLAY, Card, H2, Vacio, inputStyle, btnStyle } from "./ui";
+import { C, FONT_BODY, FONT_DISPLAY, Card, H2, Vacio, Beta, inputStyle, btnStyle } from "./ui";
+import { SugerirMapa } from "./Avisos";
 import { coincide } from "../lib/callejero";
 import { resumen, mapaCallejero } from "../lib/callejeroDatos";
 import {
@@ -243,7 +244,7 @@ function ponerCapas(m, datos, conTexto) {
 }
 
 /* ============ explorar ============ */
-export function ExplorarMapa({ inicial = null, onFicha }) {
+export function ExplorarMapa({ inicial = null, onFicha, senalar }) {
   const { datos, error, reintentar } = useDatosMapa();
   const [foco, setFoco] = useState(inicial);
   const [buscar, setBuscar] = useState("");
@@ -257,7 +258,7 @@ export function ExplorarMapa({ inicial = null, onFicha }) {
 
   return (
     <Card>
-      <H2>Callejero en 3D</H2>
+      <H2>Callejero en 3D <Beta /></H2>
       <p style={{ fontSize: 14, margin: "0 0 10px", color: C.inkSoft }}>
         Busca una vía, un parque o un polígono, o pulsa sobre el mapa. «Recorrer la calle» te lleva por ella de punta a punta entre los edificios, y «Ver fotos a pie de calle» abre Google Street View en ese sitio.
       </p>
@@ -282,6 +283,7 @@ export function ExplorarMapa({ inicial = null, onFicha }) {
             </div>
             <Mapa datos={datos} foco={foco} soloMalla={soloMalla} onElegir={setFoco} alto="min(68vh, 560px)" />
             {x && (x.tipo !== "via" || x.anexo) && <button onClick={() => onFicha(x.tipo, x.id)} style={{ ...btnStyle("transparent", C.steel), border: `1px solid ${C.steel}`, fontSize: 13, padding: "6px 12px", marginTop: 10 }}>Ver la ficha de {x.nom}</button>}
+            <SugerirMapa user={senalar.user} onAviso={senalar.onAviso} lugar={x} />
             <p style={{ fontSize: 12, color: C.inkSoft, margin: "10px 0 0" }}>
               En amarillo, la malla básica; en azul, el resto del Anexo III; en rojo, los parques de bomberos. Las calles destacadas son las del callejero oficial. El plano y los edificios de fondo son de OpenStreetMap y las fotos, de Google: sirven para orientarte, pero pueden no estar al día. {resumen.anexo.poligonos - datos.poligonos.length} polígonos no salen porque no tienen una ubicación oficial publicada.
             </p>
@@ -292,12 +294,18 @@ export function ExplorarMapa({ inicial = null, onFicha }) {
 }
 
 /* ============ junto a una pregunta ya corregida ============ */
-export function MapaPregunta({ q }) {
+export function MapaPregunta({ q, senalar }) {
   const { datos, error, reintentar } = useDatosMapa();
   const marcas = useMemo(() => (datos ? papeles(q, datos) : null), [datos, q]);
   const [foco, setFoco] = useState(null);
   if (error) return <p style={{ fontSize: 14, color: C.red }}>No se pudo cargar el mapa. <button onClick={reintentar} style={{ ...btnStyle(), fontSize: 13, padding: "4px 10px" }}>Reintentar</button></p>;
   if (!marcas) return <p style={{ fontSize: 14, color: C.inkSoft }}>Cargando el mapa…</p>;
   if (!Object.keys(marcas).length) return <p style={{ fontSize: 14, color: C.inkSoft }}>Esta pregunta no tiene ninguna calle ni punto que situar en el mapa.</p>;
-  return <Mapa datos={datos} marcas={marcas} foco={foco && marcas[foco] ? foco : null} fondo={false} onElegir={(id) => marcas[id] && setFoco(id)} alto={380} />;
+  const elegido = foco && marcas[foco] ? foco : null;
+  return (
+    <>
+      <Mapa datos={datos} marcas={marcas} foco={elegido} fondo={false} onElegir={(id) => marcas[id] && setFoco(id)} alto={380} />
+      <SugerirMapa user={senalar.user} onAviso={senalar.onAviso} lugar={elegido ? datos.porId[elegido] : null} preguntaId={q.id} />
+    </>
+  );
 }

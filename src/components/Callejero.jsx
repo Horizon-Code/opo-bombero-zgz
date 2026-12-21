@@ -5,7 +5,7 @@
 // puntos de referencia. El banco y las fichas se descargan al abrir la pestaña (no van en el paquete inicial).
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
-import { C, FONT_DISPLAY, FONT_BODY, Card, H2, StripeBar, Vacio, inputStyle, btnStyle, hoy } from "./ui";
+import { C, FONT_DISPLAY, FONT_BODY, Card, H2, StripeBar, Vacio, Beta, inputStyle, btnStyle, hoy } from "./ui";
 import { Quiz, Resultado } from "./Temario";
 import { esCallejero, idAviso, SenalarPregunta } from "./Avisos";
 import { addResultado, guardarProgresoCallejero, getCallejeroRetiradas } from "../lib/supabase";
@@ -125,7 +125,7 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
 
   if (quiz && !quiz.resultado)
     return <Quiz quiz={quiz} senalar={senalar} onRespuesta={(q, r) => registrar([{ q, r }])} onTerminar={terminar} onSalir={() => setQuiz(null)}
-      extra={(q) => <VerEnMapa q={q} abierto={conMapa} onAbrir={setConMapa} />} />;
+      extra={(q) => <VerEnMapa q={q} senalar={senalar} abierto={conMapa} onAbrir={setConMapa} />} />;
   if (quiz && quiz.resultado && quiz.simulacro)
     return <ResultadoSimulacro quiz={quiz} senalar={senalar} onVolver={() => setQuiz(null)}
       onRepetir={(ids) => empezar(quiz.preguntas.filter((q) => ids.includes(q.id)).map((q) => ({ ...q, reserva: false, etiqueta: q.etiqueta.replace(/^Reserva R\d · /, "Callejero · ") })), { titulo: "Callejero · repaso del simulacro" })} />;
@@ -145,7 +145,7 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
           Entran las {fmtN(resumen.anexo.vias)} vías y los {resumen.anexo.poligonos} polígonos del Anexo III (rectificación del 1/12/2026), la malla básica, los parques, las juntas y los demás puntos de referencia.
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} role="tablist" aria-label="Qué hacer">
-          {[["practicar", "Practicar y simulacro"], ["estudiar", "Estudiar fichas"], ["mapa", "Mapa 3D"]].map(([id, t]) => (
+          {[["practicar", "Practicar y simulacro"], ["estudiar", "Estudiar fichas"], ["mapa", <>Mapa 3D <Beta /></>]].map(([id, t]) => (
             <button key={id} role="tab" aria-selected={vista === id} onClick={() => { setFoco(null); setVista(id); }}
               style={{ padding: "6px 14px", borderRadius: 4, fontFamily: FONT_DISPLAY, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", fontSize: 14, border: `2px solid ${C.ink}`, background: vista === id ? C.ink : "transparent", color: vista === id ? C.yellow : C.ink }}>
               {t}
@@ -163,7 +163,7 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
       ) : vista === "estudiar" ? (
         <Estudio inicial={foco} onMapa={(tipo, id) => { setFoco({ tipo, id }); setVista("mapa"); }} />
       ) : vista === "mapa" ? (
-        <ExplorarMapa inicial={foco?.id} onFicha={(tipo, id) => { setFoco({ tipo, id }); setVista("estudiar"); }} />
+        <ExplorarMapa senalar={senalar} inicial={foco?.id} onFicha={(tipo, id) => { setFoco({ tipo, id }); setVista("estudiar"); }} />
       ) : !banco ? (
         <Card><p style={{ margin: 0, color: C.inkSoft }}>Cargando las {fmtN(resumen.total)} preguntas del callejero…</p></Card>
       ) : (
@@ -177,16 +177,16 @@ export function Callejero({ user, progreso, setProgreso, resultados, setResultad
 }
 
 // Botón «Ver en el mapa 3D» de una pregunta ya corregida (nunca antes: el mapa da la respuesta)
-function VerEnMapa({ q, abierto: abiertoFuera = null, onAbrir = null }) {
+function VerEnMapa({ q, senalar, abierto: abiertoFuera = null, onAbrir = null }) {
   const [propio, setPropio] = useState(false);
   const abierto = onAbrir ? abiertoFuera : propio;
   const poner = onAbrir || setPropio;
   return (
     <div style={{ marginTop: 10 }}>
       <button onClick={() => poner(!abierto)} aria-expanded={abierto} style={{ ...btnStyle("transparent", C.steel), border: `1px solid ${C.steel}`, fontSize: 13, padding: "6px 12px", marginBottom: abierto ? 10 : 0 }}>
-        {abierto ? "Cerrar el mapa" : "Ver en el mapa 3D"}
+        {abierto ? "Cerrar el mapa" : <>Ver en el mapa 3D <Beta /></>}
       </button>
-      {abierto && <MapaPregunta q={q} />}
+      {abierto && <MapaPregunta q={q} senalar={senalar} />}
     </div>
   );
 }
@@ -357,7 +357,7 @@ function ResultadoSimulacro({ quiz, senalar, onVolver, onRepetir }) {
             {r == null && <div style={{ color: C.inkSoft, fontStyle: "italic" }}>En blanco</div>}
             <div style={{ color: C.ink, marginTop: 6, background: "#F4F6F7", padding: "8px 10px", borderLeft: `4px solid ${r === q.correcta ? C.green : C.red}` }}>{q.explicacion}</div>
             <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 4 }}>{q.origen}</div>
-            <VerEnMapa q={q} />
+            <VerEnMapa q={q} senalar={senalar} />
             <SenalarPregunta q={q} user={senalar.user} aviso={senalar.avisoPor[idAviso(q)]} onAviso={senalar.onAviso} />
           </div>
         ))}
@@ -415,7 +415,7 @@ function Estudio({ inicial = null, onMapa }) {
       {ficha && sel.tipo === "punto" && <FichaPunto p={ficha} Via={Via} onCerrar={() => setSel(null)} />}
       {ficha && sel.tipo === "poligono" && <FichaPoligono p={ficha} Lista={Lista} onCerrar={() => setSel(null)} />}
       {ficha && !(sel.tipo === "poligono" && ficha.confianza === "baja") && (
-        <button onClick={() => onMapa(sel.tipo, sel.id)} style={{ ...btnStyle(C.ink, C.yellow), justifySelf: "start" }}>Ver en el mapa 3D</button>
+        <button onClick={() => onMapa(sel.tipo, sel.id)} style={{ ...btnStyle(C.ink, C.yellow), justifySelf: "start" }}>Ver en el mapa 3D <Beta /></button>
       )}
       <Card>
         <H2>Estudiar el Anexo III</H2>

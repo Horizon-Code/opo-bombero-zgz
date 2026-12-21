@@ -85,6 +85,18 @@ select resolver_callejero('callejero:entrada:c012', 'corregida', 'Tenías razón
 select resolver_callejero('callejero:entrada:c012', 'descartada', 'El Anexo III dice exactamente eso: entrada por ….');
 ```
 
+### Sugerencias sobre el mapa 3D (beta)
+Llegan a la misma tabla con el id `callejero:mapa:…`, una por envío. El texto está en `comentario`; el sitio o la pregunta, en `contexto`. Con `motivo = 'errata'`, el usuario dice que algo está mal; con `otro`, es una idea.
+```sql
+select created_at, motivo, comentario, contexto->>'pregunta' as donde, pregunta_id
+from public.reportes_preguntas where pregunta_id like 'callejero:mapa:%' and estado in ('pendiente', 'revisada')
+order by created_at;
+```
+Se cierran igual que los del callejero, con el `pregunta_id` que devuelve la consulta:
+```sql
+select resolver_callejero('callejero:mapa:…', 'corregida', 'Hecho: ….');
+```
+
 ## 3. Ojo con el import
 Cada pregunta corregida con `resolver_pregunta` queda marcada (`banco_preguntas.editada_at`) y
 `scripts/importar-banco.mjs` **no la sobrescribe**. Lleva también la corrección al corpus

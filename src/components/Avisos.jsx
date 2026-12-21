@@ -7,6 +7,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { C, FONT_DISPLAY, FONT_BODY, Card, H2, Vacio, inputStyle, btnStyle } from "./ui";
 import { Marca } from "./Insignia";
+import { esSugerenciaMapa, sugerenciaMapa, MOTIVOS_MAPA } from "../lib/callejeroMapa";
 import { reportarPregunta, getPreguntasPorIds, getCorrecciones, marcarAvisosVistos } from "../lib/supabase";
 
 const LETRAS = "abc";
@@ -193,6 +194,69 @@ export function SenalarPregunta({ q, revelar = true, user, aviso, onAviso }) {
   );
 }
 
+/* ============ SUGERENCIAS SOBRE EL MAPA 3D (beta) ============ */
+// lugar: la vía o el punto elegido en el mapa · preguntaId: si el mapa está abierto junto a una pregunta
+export function SugerirMapa({ user, onAviso, lugar = null, preguntaId = null }) {
+  const [abiertoF, setAbiertoF] = useState(false);
+  const [motivo, setMotivo] = useState("otro");
+  const [comentario, setComentario] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [msg, setMsg] = useState(null); // { ok, texto }
+
+  const enviar = async () => {
+    if (enviando) return;
+    if (!comentario.trim()) { setMsg({ ok: false, texto: "Escribe qué cambiarías o qué has visto mal." }); return; }
+    setEnviando(true); setMsg(null);
+    try {
+      const fila = await reportarPregunta(sugerenciaMapa({ motivo, comentario, lugar, preguntaId }), user.id);
+      onAviso?.(fila);
+      setAbiertoF(false); setComentario(""); setMotivo("otro");
+      setMsg({ ok: true });
+    } catch (e) {
+      console.error("sugerencia del mapa:", e);
+      setMsg({ ok: false, texto: "No se pudo enviar. Inténtalo de nuevo en un momento." });
+    }
+    setEnviando(false);
+  };
+
+  return (
+    <div style={{ marginTop: 10 }}>
+      {!abiertoF && (
+        <button onClick={() => { setMsg(null); setAbiertoF(true); }} aria-expanded={false}
+          style={{ background: "none", border: "none", padding: "4px 0", fontSize: 13, fontFamily: FONT_BODY, color: C.inkSoft, textDecoration: "underline", textUnderlineOffset: 3 }}>
+          ⚑ Enviar una sugerencia sobre el mapa
+        </button>
+      )}
+      {msg?.ok && (
+        <div role="status" style={{ marginTop: 4, padding: "10px 12px", background: "#E6F2EA", borderLeft: `4px solid ${C.green}`, borderRadius: 4, fontSize: 14 }}>
+          <strong style={{ color: C.green }}>✓ Sugerencia enviada.</strong> Gracias. Verás en qué estado está en «Mis avisos».
+        </div>
+      )}
+      {abiertoF && (
+        <div style={{ marginTop: 4, padding: 12, background: "#F4F6F7", border: `1px solid ${C.line}`, borderRadius: 5 }}>
+          <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
+            <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 4, padding: 0 }}>El mapa 3D está en pruebas. ¿Qué nos quieres contar?</legend>
+            {MOTIVOS_MAPA.map(([v, t]) => (
+              <label key={v} style={{ fontSize: 14, display: "flex", alignItems: "center", gap: 8, padding: "4px 0", cursor: "pointer" }}>
+                <input type="radio" name="motivo-mapa" value={v} checked={motivo === v} onChange={() => setMotivo(v)} style={{ width: 16, height: 16, margin: 0 }} />{t}
+              </label>
+            ))}
+          </fieldset>
+          <textarea value={comentario} onChange={(e) => { setComentario(e.target.value); setMsg(null); }} maxLength={1000} rows={3}
+            aria-label="Tu sugerencia" placeholder={motivo === "errata" ? "Qué está mal y en qué calle" : "Qué cambiarías o qué echas en falta"}
+            style={{ ...inputStyle, width: "100%", boxSizing: "border-box", marginTop: 8, resize: "vertical" }} />
+          {lugar && <p style={{ fontSize: 12, color: C.inkSoft, margin: "4px 0 0" }}>Se envía con el sitio que tienes elegido: {lugar.nom}.</p>}
+          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+            <button onClick={enviar} disabled={enviando} style={{ ...btnStyle(), padding: "6px 14px", fontSize: 13, opacity: enviando ? 0.6 : 1 }}>{enviando ? "Enviando…" : "Enviar"}</button>
+            <button onClick={() => { setAbiertoF(false); setMsg(null); }} style={{ ...btnStyle("transparent", C.inkSoft), border: `1px solid ${C.line}`, padding: "6px 14px", fontSize: 13 }}>Cancelar</button>
+          </div>
+          {msg && !msg.ok && <p role="alert" style={{ fontSize: 13, margin: "8px 0 0", color: C.red }}>{msg.texto}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ============ qué cambió en una pregunta ============ */
 function textoOpcion(opciones, i) {
   return i == null || !opciones ? "" : `${LETRAS[i]}) ${opciones[i] ?? ""}`;
@@ -285,7 +349,7 @@ export function AvisosResueltos({ avisos, onVer, onVistos }) {
               {ok ? "✓ Tu aviso ha servido" : "Revisamos tu aviso"}
             </div>
             <p style={{ fontSize: 14, margin: "6px 0 0" }}>
-              {ok
+              {esSugerenciaMapa(a.pregunta_id) ? (ok ? "Hemos cambiado el mapa 3D con lo que nos contaste." : "Hemos leído tu sugerencia sobre el mapa 3D y, de momento, se queda como está.") : ok
                 ? <>Corregida la pregunta <strong>{a.pregunta_id}</strong>{deDonde(p)}. Ahora está bien para todos los opositores.</>
                 : <>La pregunta <strong>{a.pregunta_id}</strong>{deDonde(p)} se queda como está.</>}
             </p>
@@ -402,7 +466,7 @@ export function MisAvisos({ avisos, onVolver, onRepasar, onVistos, cargando }) {
                     {p ? p.pregunta : "…"}
                   </div>
                   <div style={{ fontSize: 12, color: C.inkSoft }}>
-                    Tu aviso: {MOTIVO_TEXTO[a.motivo] || a.motivo}
+                    {esSugerenciaMapa(a.pregunta_id) ? `Tu sugerencia: ${a.comentario || ""}` : `Tu aviso: ${MOTIVO_TEXTO[a.motivo] || a.motivo}`}
                     {a.opcion_propuesta != null && ` · propones la ${LETRAS[a.opcion_propuesta]})`}
                     {a.fuente_ref && ` · ${a.fuente_ref}`}
                   </div>

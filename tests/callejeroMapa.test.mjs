@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepararBanco } from "../src/lib/callejero.js";
-import { prepararMapa, metros, rumbo, giro, lineaPrincipal, puntoEn, miraEn, largo, papeles, caja, urlStreetView, urlStreetViewIncrustado } from "../src/lib/callejeroMapa.js";
+import { prepararBanco, retiradasDeAvisos } from "../src/lib/callejero.js";
+import { prepararMapa, metros, rumbo, giro, lineaPrincipal, puntoEn, miraEn, largo, papeles, caja, urlStreetView, urlStreetViewIncrustado, sugerenciaMapa, esSugerenciaMapa } from "../src/lib/callejeroMapa.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => JSON.parse(readFileSync(join(RAIZ, r), "utf8"));
@@ -74,4 +74,17 @@ test("colores de una pregunta: si la opción correcta nombra una vía o un punto
 test("enlaces a Street View: latitud primero y rumbo entre −180 y 180", () => {
   assert.match(urlStreetView([-0.88, 41.65], 270), /map_action=pano&viewpoint=41\.650000,-0\.880000&heading=-90/);
   assert.match(urlStreetViewIncrustado([-0.88, 41.65], 90, "a b"), /streetview\?key=a%20b&location=41\.650000,-0\.880000&heading=90/);
+});
+
+test("sugerencias del mapa: caben en la tabla, cada una con su id, y no retiran preguntas", () => {
+  const a = sugerenciaMapa({ motivo: "otro", comentario: "Más zoom", lugar: mapa.vias[0] }, 1, () => 0);
+  const b = sugerenciaMapa({ motivo: "errata", comentario: "Falta una calle", preguntaId: "CJ-UBI-000001" }, 1, () => 0.5);
+  for (const s of [a, b]) {
+    assert.ok(esSugerenciaMapa(s.preguntaId) && s.preguntaId.length <= 120);
+    assert.ok(JSON.stringify(s.contexto).length < 4000);
+  }
+  assert.notEqual(a.preguntaId, b.preguntaId);
+  assert.equal(a.contexto.lugar, mapa.vias[0].id);
+  const filas = [a, b].map((s, i) => ({ pregunta_id: s.preguntaId, user_id: `u${i}`, estado: "pendiente" }));
+  assert.equal(retiradasDeAvisos(filas).size, 0);
 });

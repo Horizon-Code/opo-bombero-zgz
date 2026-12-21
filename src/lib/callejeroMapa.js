@@ -99,6 +99,21 @@ export function papeles(q, mapa) {
   return out;
 }
 
+/* ---------------- sugerencias sobre el mapa ---------------- */
+// Van a la misma tabla que los avisos de preguntas (reportes_preguntas) con el id «callejero:mapa:…». Cada una
+// lleva un id distinto: una persona puede enviar varias y no cuentan para la retirada automática de preguntas.
+export const PREFIJO_MAPA = "callejero:mapa:";
+export const esSugerenciaMapa = (id) => typeof id === "string" && id.startsWith(PREFIJO_MAPA);
+export const MOTIVOS_MAPA = [["otro", "Tengo una sugerencia"], ["errata", "Hay algo mal en el mapa"]];
+export function sugerenciaMapa({ motivo, comentario, lugar = null, preguntaId = null }, ahora = Date.now(), rnd = Math.random) {
+  const donde = lugar ? lugar.nom : preguntaId ? `pregunta ${preguntaId}` : null;
+  return {
+    preguntaId: `${PREFIJO_MAPA}${ahora.toString(36)}-${Math.floor(rnd() * 36 ** 4).toString(36).padStart(4, "0")}`,
+    motivo, comentario,
+    contexto: { pregunta: `Mapa 3D${donde ? ` · ${donde}` : ""}`, etiqueta: "Mapa 3D", lugar: lugar?.id || null, pregunta_id: preguntaId },
+  };
+}
+
 /* ---------------- Google Street View ---------------- */
 const n6 = (n) => n.toFixed(6);
 // Enlace normal de Google Maps: gratis y sin clave. Se abre en otra pestaña (o en la app de Google Maps).
