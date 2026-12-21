@@ -9,9 +9,10 @@
 //   public/datos/callejero-banco.<huella>.json    preguntas recortadas a lo que usa la pantalla (se descarga
 //                                                 solo al abrir la pestaña Callejero)
 //   public/datos/callejero-estudio.<huella>.json  fichas del modo estudio (solo al abrir «Estudiar»)
+//   public/datos/callejero-mapa.<huella>.json     geometría de vías, puntos y polígonos (solo al abrir el mapa 3D)
 //   src/data/callejero-resumen.json               cifras, nombres de los ficheros y ejemplos (pequeño: va en el paquete)
 //   src/data/callejero-anexo.json                 lista del Anexo III, malla y puntos para la página /callejero (solo servidor)
-// Borra las versiones anteriores de los dos ficheros de public/datos. Añadir preguntas (p. ej. trayectos nuevos)
+// Borra las versiones anteriores de los tres ficheros de public/datos. Añadir preguntas (p. ej. trayectos nuevos)
 // es volver a ejecutarlo con el banco nuevo: los ids son estables y el progreso de cada usuario se conserva.
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -86,7 +87,10 @@ const polBaja = new Set(dudosos.poligonos_confianza_baja.map((x) => x.poligono))
 const puntoAviso = new Map(dudosos.puntos_con_aviso.map((x) => [x.punto, x.avisos]));
 
 // Nombres que el paso a minúsculas o las fuentes escriben mal (se corrigen en todo lo que se publica)
-const ERRATAS = [[/\bRoca I Junyent\b/g, "Roca i Junyent"]];
+const ERRATAS = [
+  [/\bRoca I Junyent\b/g, "Roca i Junyent"],
+  [/(?<!\p{L})(?:Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii|Xiii|Xiv|Xv|Xvi)(?!\p{L})/gu, (n) => n.toUpperCase()], // «Juan Pablo Ii» → «Juan Pablo II»
+];
 const corrige = (_k, v) => (typeof v === "string" ? ERRATAS.reduce((t, [re, bien]) => t.replace(re, bien), v) : v);
 
 // «CIUDAD DEL TRANSPORTE» → «Ciudad del Transporte»
@@ -166,6 +170,24 @@ const escribirConHuella = (base, obj) => {
 const fBanco = escribirConHuella("callejero-banco", { version: banco.version, fuente: banco.fuente, capas, preguntas });
 const fEstudio = escribirConHuella("callejero-estudio", estudio);
 
+// Mapa 3D: geometría de las vías que salen en las fichas o en las preguntas, y situación de puntos y polígonos.
+// Los polígonos sin ubicación oficial (confianza baja) no se ponen en el mapa.
+const geoms = new Map(leer(join(fase1, "vias_geometria.geojson")).features.map((f) => [f.properties.id, f.geometry]));
+const r5 = (p) => [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]; // 5 decimales: 1 m
+const enMapa = new Set([...Object.keys(nombres), ...preguntas.flatMap((q) => q.en).filter((id) => porId[id])]);
+const mapa = {
+  version: banco.version,
+  origen: estudio.origen,
+  vias: vias.filter((v) => enMapa.has(v.id)).map((v) => {
+    const g = geoms.get(v.id);
+    if (!g) throw new Error(`${v.id}: sin geometría para el mapa`);
+    return { id: v.id, nom: v.nombre_con_tipo, anexo: !!v.en_anexo, malla: !!v.malla_omu_2024, g: (g.type === "LineString" ? [g.coordinates] : g.coordinates).map((l) => l.map(r5)) };
+  }),
+  puntos: puntos.map((p) => ({ id: p.id, nom: p.nombre, cat: CATEGORIA[p.categoria] || p.categoria, dir: p.direccion, p: r5(p.lonlat) })),
+  poligonos: poligonos.filter((p) => !polBaja.has(p.id) && p.lonlat).map((p) => ({ id: p.id, nom: `Polígono ${nombrePol(p.denominacion)}`, p: r5(p.lonlat) })),
+};
+const fMapa = escribirConHuella("callejero-mapa", mapa);
+
 /* ---------------- 4. resumen (va en el paquete) y anexo (solo la página) ---------------- */
 const cuenta = (f) => preguntas.reduce((m, q) => { const k = f(q); m[k] = (m[k] || 0) + 1; return m; }, {});
 // Ejemplos fijos para la web (uno por tipo, riesgo bajo o ya revisados); si alguno desaparece del banco, el primero del tipo
@@ -179,6 +201,7 @@ const resumen = {
   version: banco.version,
   banco: `/datos/${fBanco.nombre}`,
   estudio: `/datos/${fEstudio.nombre}`,
+  mapa: `/datos/${fMapa.nombre}`,
   total: preguntas.length,
   porTipo: cuenta((q) => q.t),
   porSubtipo: cuenta((q) => `${q.t}:${q.s}`),
@@ -218,4 +241,5 @@ writeFileSync(join(RAIZ, "src", "data", "callejero-anexo.json"), JSON.stringify(
 const kb = (b) => `${(b / 1024).toFixed(0)} KB`;
 console.log(`Banco: ${preguntas.length} preguntas (${Object.entries(resumen.porTipo).map(([k, v]) => `${k} ${v}`).join(", ")}) → public/datos/${fBanco.nombre} (${kb(fBanco.bytes)})`);
 console.log(`Estudio: ${fichasVias.length} vías, ${fichasPuntos.length} puntos, ${fichasPol.length} polígonos → public/datos/${fEstudio.nombre} (${kb(fEstudio.bytes)})`);
+console.log(`Mapa: ${mapa.vias.length} vías, ${mapa.puntos.length} puntos, ${mapa.poligonos.length} polígonos → public/datos/${fMapa.nombre} (${kb(fMapa.bytes)})`);
 console.log(`Anexo para /callejero: ${anexo.vias.length} vías, ${anexo.poligonos.length} polígonos, ${anexo.mallaFueraDelAnexo.length} vías de malla fuera del anexo`);

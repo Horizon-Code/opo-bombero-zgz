@@ -33,6 +33,9 @@ export function H2({ children }) {
     </h2>
   );
 }
+export function Beta() {
+  return <span title="En pruebas: cuéntanos qué mejorar" style={{ display: "inline-block", background: C.yellow, color: C.ink, fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 11, letterSpacing: 0.8, lineHeight: 1.4, textTransform: "uppercase", padding: "1px 6px", borderRadius: 3, verticalAlign: "middle" }}>Beta</span>;
+}
 export function StripeBar({ pct, color = C.red }) {
   const p = Math.max(0, Math.min(100, pct || 0));
   return (

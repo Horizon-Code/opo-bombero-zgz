@@ -7,3 +7,4 @@ export { resumen };
 export const TOTAL_CALLEJERO = resumen.total;
 export const bancoCallejero = () => cargarBanco(resumen.banco);
 export const estudioCallejero = () => cargarJson(resumen.estudio);
+export const mapaCallejero = () => cargarJson(resumen.mapa);

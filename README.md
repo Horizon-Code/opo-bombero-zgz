@@ -34,8 +34,9 @@ Sin IA ni API de pago: el temario es fijo y las preguntas salen del corpus (`cor
 Banco fijo de preguntas sobre el Anexo III vigente (rectificación del BOPZ nº 277, de 1/12/2026), la malla básica de la OMU 2024 y los puntos de referencia de la base 9.4.C, en tres tipos como el examen del 29/03/2025: ubicación, disposición y trayecto. Lógica en `src/lib/callejero.js` (funciones puras, con tests) y pantalla en `src/components/Callejero.jsx`.
 - **Simulacro**: 50 + 5 de reserva en 30 minutos con el reparto de 2025 (25 ubicación —24 + el hueco de «otro»—, 17 disposición, 8 trayecto; reserva 2 + 2 + 1), nota sobre 5 (+0,10 / −0,025), apto con 2,5. La reserva no puntúa. No repite preguntas entre simulacros hasta agotar las de su tipo (`progreso_callejero.en_simulacros`).
 - **Práctica** por tipo y subtipo, **repaso de falladas** y **fichas de estudio** por vía, punto y polígono (solo relaciones sin duda).
+- **Mapa 3D** (`src/components/MapaCallejero.jsx`, funciones puras en `src/lib/callejeroMapa.js`): el Anexo III, la malla y los puntos sobre un plano con edificios (MapLibre + OpenFreeMap, sin clave). Permite recorrer una calle con la cámara y saltar a Google Street View. También se abre desde cada ficha y desde cada pregunta ya corregida, nunca antes de contestar. Con `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, Street View se ve dentro de la página; sin ella, en otra pestaña.
 - **Retirada automática**: una pregunta con avisos abiertos de 2 o más usuarios deja de salir hasta resolverlos (`callejero_retiradas()`, migración 14).
-- Los datos no van en el paquete: `public/datos/callejero-banco.<huella>.json` y `callejero-estudio.<huella>.json` se descargan al abrir la pestaña y se guardan en caché para siempre (la huella cambia si cambia el contenido). Se regeneran con:
+- Los datos no van en el paquete: `public/datos/callejero-banco.<huella>.json`, `callejero-estudio.<huella>.json` y `callejero-mapa.<huella>.json` se descargan al abrir cada vista y se guardan en caché para siempre (la huella cambia si cambia el contenido). Se regeneran con:
 ```bash
 node scripts/generar-callejero.mjs <banco.json> <carpeta fase 1> <carpeta investigación>
 ```
