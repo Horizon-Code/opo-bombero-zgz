@@ -1,7 +1,8 @@
 {
  "version": "2026-12-20c",
  "banco": "/datos/callejero-banco.54db97cdf3.json",
- "estudio": "/datos/callejero-estudio.fdee8f91d7.json",
+ "estudio": "/datos/callejero-estudio.d07b165630.json",
+ "mapa": "/datos/callejero-mapa.995a567dd3.json",
  "total": 2391,
  "porTipo": {
   "ubicacion": 1160,

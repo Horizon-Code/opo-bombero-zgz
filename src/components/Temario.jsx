@@ -327,7 +327,8 @@ function FilaTema({ t, sb, abiertos, toggleAbierto, marcado, toggleMarcado, carg
 /* ============ TEST EN CURSO ============ */
 const fmtReloj = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir }) {
+// extra(q): algo más que enseñar bajo la explicación, solo en práctica y ya contestada (el mapa del callejero)
+export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir, extra = null }) {
   const examen = quiz.modo === "examen";
   const total = quiz.preguntas.length;
   const [idx, setIdx] = useState(0);
@@ -420,6 +421,7 @@ export function Quiz({ quiz, senalar, onRespuesta, onTerminar, onSalir }) {
             {q.origen && <div style={{ marginTop: 8, fontSize: 12, color: C.inkSoft }}>{q.origen}</div>}
           </div>
           <button onClick={siguiente} style={{ ...btnStyle(), marginTop: 12 }}>{idx + 1 >= total ? "Ver resultado" : "Siguiente"}</button>
+          {extra && <React.Fragment key={q.id}>{extra(q)}</React.Fragment>}
         </div>
       )}
 

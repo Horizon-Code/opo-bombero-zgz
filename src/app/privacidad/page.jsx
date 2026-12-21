@@ -41,8 +41,11 @@ export default function Privacidad() {
       <h2>Tus derechos</h2>
       <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:rubenpasamarsanchez@gmail.com">rubenpasamarsanchez@gmail.com</a>. Si no quedas conforme, puedes reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 
+      <h2>Mapa del callejero</h2>
+      <p>Al abrir el mapa 3D, tu navegador descarga el plano de <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a>, que recibe tu dirección IP como cualquier web que visitas. Si además pulsas «Ver fotos a pie de calle», se abre Google Street View y se aplica la <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad de Google</a>, que puede usar sus propias cookies. No enviamos a ninguno de los dos tu nombre, tu correo ni tus respuestas.</p>
+
       <h2>Cookies</h2>
-      <p>Solo usamos las cookies técnicas imprescindibles para mantener tu sesión iniciada. No usamos cookies de analítica ni de publicidad.</p>
+      <p>Solo usamos las cookies técnicas imprescindibles para mantener tu sesión iniciada. No usamos cookies de analítica ni de publicidad. Google Street View puede poner las suyas, solo si lo abres tú.</p>
     </PaginaTexto>
   );
 }
